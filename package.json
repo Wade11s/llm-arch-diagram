@@ -35,6 +35,7 @@
     "golden:check": "bun examples/golden.ts",
     "golden:update": "bun examples/golden.ts --update",
     "cli": "bun cli/render.ts",
+    "consumer:check": "bun scripts/consumer-check.ts",
     "check": "bun run typecheck && bun run text-width:check && bun test && bun run examples && bun run golden:check"
   },
   "peerDependencies": {

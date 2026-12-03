@@ -65,7 +65,7 @@ export const doc = diagram({
         },
         {
           type: 'prose',
-          text: 'Describe what the model does, not where it sits. The package derives every rectangle and wire. Add an override only for a deliberate exception. Completion criterion: the document is a `DiagramDoc` value with unique ids and every anchor naming a real main-column node.',
+          text: 'Describe what the model does, not where it sits. The package derives every rectangle and wire. Add an override only for a deliberate exception. Completion criterion: the document is a `DiagramDoc` value with unique ids and every anchor naming a declared main-column node or a detail panel.',
         },
       ],
     },
