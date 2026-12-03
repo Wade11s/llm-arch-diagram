@@ -79,13 +79,15 @@ export const llama3_8b: DiagramDoc = diagram({
     note({
       id: 'heads-note',
       anchor: 'attention',
-      position: 'right',
+      position: 'above-right',
+      align: 'end',
       text: [em('32'), ' heads'],
     }),
     note({
       id: 'hidden-note',
-      anchor: 'feed-forward',
-      position: 'right',
+      anchor: 'ffn-detail',
+      position: 'below-right',
+      align: 'end',
       text: ['Hidden layer', br(), 'dimension of ', em('14,336')],
     }),
     note({

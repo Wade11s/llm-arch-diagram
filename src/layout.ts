@@ -53,16 +53,16 @@ interface RoleStyle {
 
 const ROLES: Readonly<Record<OperationRole, RoleStyle>> = {
   io: { size: -2, weight: PLAIN, height: 63, minWidth: 255, inset: 24, tone: 'plain', expert: false },
-  embedding: { size: 1, weight: PLAIN, height: 68, minWidth: 385, inset: 40, tone: 'plain', expert: false },
-  norm: { size: 0, weight: PLAIN, height: 65, minWidth: 254, inset: 24, tone: 'plain', expert: false },
-  attention: { size: 0, weight: PLAIN, height: 130, minWidth: 350, inset: 28, tone: 'dark', expert: false },
+  embedding: { size: 1, weight: PLAIN, height: 68, minWidth: 385, inset: 0, tone: 'plain', expert: false },
+  norm: { size: 0, weight: PLAIN, height: 65, minWidth: 254, inset: 0, tone: 'plain', expert: false },
+  attention: { size: 0, weight: PLAIN, height: 130, minWidth: 350, inset: 0, tone: 'dark', expert: false },
   ffn: { size: 0, weight: PLAIN, height: 63, minWidth: 254, inset: 20, tone: 'muted', expert: false },
   moe: { size: -2, weight: PLAIN, height: 61, minWidth: 254, inset: 20, tone: 'muted', expert: false },
   router: { size: -4, weight: PLAIN, height: 66, minWidth: 148, inset: 18, tone: 'accent', expert: true },
   expert: { size: -5, weight: PLAIN, height: 60, minWidth: 252, inset: 18, tone: 'muted', expert: true },
-  output: { size: 0, weight: PLAIN, height: 63, minWidth: 255, inset: 24, tone: 'plain', expert: false },
+  output: { size: 0, weight: PLAIN, height: 63, minWidth: 255, inset: 0, tone: 'plain', expert: false },
   generic: { size: -2, weight: PLAIN, height: 65, minWidth: 255, inset: 24, tone: 'plain', expert: false },
-  side: { size: 0, weight: PLAIN, height: 65, minWidth: 210, inset: 24, tone: 'plain', expert: false },
+  side: { size: 0, weight: PLAIN, height: 65, minWidth: 225, inset: 0, tone: 'plain', expert: false },
 };
 
 function rect(x: number, y: number, width: number, height: number): Rect {
@@ -596,9 +596,13 @@ class Scene {
     for (const [index, detail] of this.doc.details.entries()) {
       const path = `details[${index}]`;
       const size = this.bodySize(detail.body);
+      const anchor = this.rectOf(detail.anchor);
+      const top = this.doc.details.length === 1 && anchor !== undefined
+        ? Math.max(cursor, Math.round(anchor.y + (anchor.height >> 1) - (size.height >> 1) - this.m.gaps.note))
+        : cursor;
       const origin = rect(
         this.m.canvas.width - this.m.canvas.right - size.width,
-        cursor,
+        top,
         size.width,
         size.height,
       );
@@ -696,9 +700,9 @@ class Scene {
     return 66;
   }
 
-  private partWidth(label: RichText): number {
+  private partWidth(label: RichText, minimum = 200): number {
     const measured = measureRichText(label, this.m.type.node - 4, PLAIN);
-    return Math.max(200, Math.max(...measured.lines) + 2 * (20 + this.m.panel.border) + WIDTH_SLACK);
+    return Math.max(minimum, Math.max(...measured.lines) + 2 * (20 + this.m.panel.border) + WIDTH_SLACK);
   }
 
   private partPart(label: RichText, tone: BoxTone, expert = false): PlacedPart {
@@ -809,7 +813,7 @@ class Scene {
     const sum = rect(centerX - (sumSize >> 1), origin.y + 100, sumSize, sumSize);
     const shared = rect(origin.x + pad, origin.y + MOE_EXPERT_Y, expertWidth, expertHeight);
     const routed = rect(right(shared) + 112, origin.y + MOE_EXPERT_Y, expertWidth, expertHeight);
-    const routerWidth = Math.max(148, this.partWidth(body.router.label));
+    const routerWidth = this.partWidth(body.router.label, 148);
     const router = rect(
       centerX - (routerWidth >> 1),
       origin.y + MOE_ROUTER_Y,
@@ -880,7 +884,7 @@ class Scene {
         {
           paint: 'text',
           runs: detail.title,
-          tone: 'accent',
+          tone: 'ink',
           align: 'end',
           fontSize: this.m.type.node + 4,
           weight: STRONG,
@@ -973,7 +977,7 @@ class Scene {
     outside: Rect,
   ): Rect {
     const gap = this.m.gaps.note;
-    const above = Math.round(outside.y - this.m.gaps.detail - size.height);
+    const above = Math.round(anchor.y - this.m.gaps.band - size.height);
     const rightX = Math.round(right(outside) + gap);
     const leftX = Math.round(outside.x - gap - size.width);
     const belowY = Math.round(Math.max(bottom(anchor), bottom(outside)) + gap);
@@ -990,13 +994,13 @@ class Scene {
       case 'above':
         return rect(this.aligned(note, anchor, size.width), above, size.width, size.height);
       case 'above-right':
-        return rect(anchorRight, above, size.width, size.height);
+        return rect(note.align === 'end' ? rightX : anchorRight, above, size.width, size.height);
       case 'below-left':
         return rect(anchorLeft, belowY, size.width, size.height);
       case 'below':
         return rect(this.aligned(note, anchor, size.width), belowY, size.width, size.height);
       case 'below-right':
-        return rect(anchorRight, belowY, size.width, size.height);
+        return rect(note.align === 'end' ? Math.round(right(anchor) - size.width) : anchorRight, belowY, size.width, size.height);
       default: {
         const _exhaustive: never = note.position;
         return _exhaustive;
@@ -1067,7 +1071,7 @@ class Scene {
       this.axis - (width >> 1),
       bottom(main.rect) + this.m.gaps.entrance,
       width,
-      measured.count * this.m.type.line,
+      measured.count * this.m.type.line + 4,
     );
     this.add(this.doc.id, `${this.doc.id}#entrance`, 'entrance', 'decoration', area, {
       paint: 'text',

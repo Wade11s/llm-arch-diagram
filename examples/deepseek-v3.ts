@@ -148,7 +148,7 @@ export const deepseekV3: DiagramDoc = diagram({
       anchor: 'moe-detail',
       position: 'below',
       align: 'end',
-      text: ['Resource savings:'],
+      text: [em('Resource savings:')],
       bullets: [
         ['Model size is ', em('671B')],
         ['but only ', em('1 (shared) + 8 experts'), br(), 'active per token'],
