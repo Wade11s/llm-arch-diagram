@@ -4,794 +4,647 @@ import {
   DEFAULT_METRICS,
   br,
   checkDiagram,
+  checkPlaced,
   detail,
   diagram,
   em,
-  junction,
   layoutDiagram,
   moe,
   note,
   operation,
+  parseDiagram,
   residual,
-  row,
   stack,
   swiglu,
 } from '../src/index.ts';
 import type {
   DiagramDoc,
-  FlowNode,
   NonEmpty,
+  FlowNode,
   PlacedDiagram,
   PlacedNode,
   Rect,
-  Wire,
 } from '../src/index.ts';
 
+const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
+
 function doc(main: NonEmpty<FlowNode>, extra: Partial<Parameters<typeof diagram>[0]> = {}): DiagramDoc {
-  return diagram({ id: 'doc', title: ['Doc'], accent: 'blue', main, ...extra });
+  return diagram({
+    id: 'probe',
+    title: ['Probe'],
+    palette: PALETTE,
+    main,
+    ...extra,
+  });
 }
 
-function placed(docValue: DiagramDoc): PlacedDiagram {
-  return layoutDiagram(docValue);
+function find(placed: PlacedDiagram, key: string): PlacedNode {
+  const node = placed.nodes.find((entry) => entry.key === key);
+  if (node === undefined) throw new Error(`missing ${key}`);
+  return node;
 }
 
-function byId(placedValue: PlacedDiagram, id: string): PlacedNode {
-  const found = placedValue.nodes.find((node) => node.key === id);
-  if (found === undefined) throw new Error(`no placed node ${id}`);
-  return found;
-}
-
-function container(placedValue: PlacedDiagram, id: string, kind: PlacedNode['kind']): PlacedNode {
-  const found = placedValue.nodes.find((node) => node.id === id && node.kind === kind);
-  if (found === undefined) throw new Error(`no ${kind} ${id}`);
-  return found;
-}
-
-function wires(placedValue: PlacedDiagram, kind: Wire['kind']): readonly Wire[] {
-  return placedValue.wires.filter((wire) => wire.kind === kind);
-}
-
-function inside(area: Rect, outer: Rect): boolean {
+function inside(outer: Rect, inner: Rect): boolean {
   return (
-    area.x >= outer.x &&
-    area.y >= outer.y &&
-    area.x + area.width <= outer.x + outer.width &&
-    area.y + area.height <= outer.y + outer.height
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
   );
 }
 
-function intersects(first: Rect, second: Rect): boolean {
-  return (
-    Math.min(first.x + first.width, second.x + second.width) > Math.max(first.x, second.x) &&
-    Math.min(first.y + first.height, second.y + second.height) > Math.max(first.y, second.y)
-  );
-}
+describe('simple main column', () => {
+  test('document order runs top to bottom on the one main axis and flow arrows point up', () => {
+    const value = doc([
+      operation({ id: 'upper', role: 'norm', label: ['Upper'] }),
+      operation({ id: 'lower', role: 'norm', label: ['Lower'] }),
+    ]);
+    const placed = layoutDiagram(value);
+    const upper = find(placed, 'upper').rect;
+    const lower = find(placed, 'lower').rect;
 
-const attention = operation({ id: 'attn', role: 'attention', label: ['Self ', em('attention')] });
-const ffn = operation({ id: 'ffn', role: 'ffn', label: ['SwiGLU FFN'], tone: 'muted' });
-
-describe('main column', () => {
-  test('document order runs top to bottom and flow arrows point up', () => {
-    const value = placed(
-      doc([
-        operation({ id: 'out', role: 'io', label: ['Logits'] }),
-        attention,
-        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-      ]),
-    );
-
-    const out = byId(value, 'out');
-    const attn = byId(value, 'attn');
-    const input = byId(value, 'input');
-
-    expect(out.rect.y).toBeLessThan(attn.rect.y);
-    expect(attn.rect.y).toBeLessThan(input.rect.y);
-    expect(out.rect.x).toBe(attn.rect.x);
-
-    const flows = wires(value, 'flow');
-    const intoAttention = flows.find((wire) => wire.from === 'input' && wire.to === 'attn');
-    expect(intoAttention).toBeDefined();
-
-    const points = intoAttention?.points ?? [];
-    const first = points[0];
-    const last = points[points.length - 1];
-    expect(first).toBeDefined();
-    expect(last).toBeDefined();
-    expect(last?.x).toBe(attn.rect.x + Math.round(attn.rect.width / 2));
-    expect(last?.y).toBe(attn.rect.y + attn.rect.height);
-    expect((last?.y ?? 0) < (first?.y ?? 0)).toBe(true);
+    expect(upper.y).toBeLessThan(lower.y);
+    expect(upper.x + (upper.width >> 1)).toBe(lower.x + (lower.width >> 1));
+    const flows = placed.wires.filter((wire) => wire.kind === 'flow');
+    expect(flows.map((wire) => [wire.from, wire.to])).toEqual([['lower', 'upper']]);
+    expect(flows[0]?.points[0]?.y).toBe(lower.y);
+    expect(flows[0]?.points[1]?.y).toBe(upper.y + upper.height);
   });
 
-  test('operations use the io height and the operation height', () => {
-    const value = placed(
-      doc([
-        operation({ id: 'a', role: 'attention', label: ['A'] }),
-        operation({ id: 'b', role: 'io', label: ['B'] }),
-      ]),
-    );
+  test('a title, the main flow, and the entrance share the axis', () => {
+    const value = doc([operation({ id: 'only', role: 'generic', label: ['Only'] })], {
+      entrance: ['Sample input text'],
+    });
+    const placed = layoutDiagram(value);
+    const centres = ['probe#title', 'only', 'probe#entrance'].map((key) => {
+      const area = find(placed, key).rect;
+      return area.x + (area.width >> 1);
+    });
 
-    expect(byId(value, 'a').rect.height).toBe(DEFAULT_METRICS.node.operationHeight);
-    expect(byId(value, 'b').rect.height).toBe(DEFAULT_METRICS.node.ioHeight);
+    expect(new Set(centres).size).toBe(1);
+    expect(find(placed, 'probe#entrance').rect.y).toBeGreaterThan(find(placed, 'only').rect.y);
   });
 
-  test('a junction is a square box centred in the column', () => {
-    const value = placed(
-      doc([
-        junction({ id: 'plus', operator: 'add' }),
-        operation({ id: 'below', role: 'generic', label: ['Below'] }),
-      ]),
-    );
+  test('nodes keep the natural width of their own role and text', () => {
+    const value = doc([
+      operation({ id: 'short', role: 'norm', label: ['A'] }),
+      operation({ id: 'long', role: 'norm', label: ['A much longer norm label'] }),
+      operation({ id: 'embed', role: 'embedding', label: ['Token embedding layer'] }),
+    ]);
+    const placed = layoutDiagram(value);
+    const width = (key: string): number => find(placed, key).rect.width;
 
-    const plus = byId(value, 'plus');
-    expect(plus.rect.width).toBe(DEFAULT_METRICS.node.junctionSize);
-    expect(plus.rect.height).toBe(DEFAULT_METRICS.node.junctionSize);
-    expect(plus.part).toEqual({ paint: 'operator', operator: 'add' });
+    expect(width('long')).toBeGreaterThan(width('short'));
+    expect(width('embed')).toBeGreaterThan(width('short'));
+    expect(find(placed, 'short').part.paint).toBe('box');
   });
 
-  test('a stack paints a panel and keeps its children inside with the repeat brace and count', () => {
-    const value = placed(
-      doc([
-        stack({
-          id: 'layers',
-          tone: 'contrast',
-          repeat: { times: 32 },
-          children: [attention, ffn],
-        }),
-        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-      ]),
+  test('attention grows with its lines and takes the dark fill', () => {
+    const one = layoutDiagram(
+      doc([operation({ id: 'attn', role: 'attention', label: ['Attention'] })]),
     );
-
-    const panel = container(value, 'layers', 'stack');
-    const attn = byId(value, 'attn');
-    const count = value.nodes.find((node) => node.key === 'layers#count');
-    const brace = value.nodes.find((node) => node.key === 'layers#brace');
-
-    expect(panel.part).toEqual({ paint: 'panel', tone: 'contrast', dashed: false });
-    expect(inside(attn.rect, panel.rect)).toBe(true);
-    expect(count?.part.paint).toBe('text');
-    expect(brace?.part.paint).toBe('brace');
-
-    if (count?.part.paint !== 'text' || brace === undefined || count === undefined) {
-      throw new Error('repeat marks missing');
-    }
-    expect(JSON.stringify(count.part.runs)).toContain('32');
-    expect(count.rect.x).toBeLessThan(brace.rect.x);
-    expect(brace.rect.y).toBe(attn.rect.y);
-    expect(attn.rect.width).toBeLessThan(panel.rect.width);
-  });
-
-  test('a residual adds a plus above its children and a bypass the bottom child owns', () => {
-    const value = placed(
-      doc([
-        residual({
-          id: 'block',
-          children: [
-            operation({ id: 'top', role: 'norm', label: ['Norm'] }),
-            operation({ id: 'bottom', role: 'ffn', label: ['FFN'] }),
-          ],
-        }),
-        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-      ]),
-    );
-
-    const block = container(value, 'block', 'residual');
-    const plus = byId(value, 'block#plus');
-    const top = byId(value, 'top');
-    const bottom = byId(value, 'bottom');
-
-    expect(plus.part).toEqual({ paint: 'operator', operator: 'add' });
-    expect(plus.rect.y).toBe(block.rect.y);
-    expect(plus.rect.y + plus.rect.height).toBeLessThanOrEqual(top.rect.y);
-    expect(top.rect.y).toBeLessThan(bottom.rect.y);
-
-    const bypass = wires(value, 'residual');
-    expect(bypass).toHaveLength(1);
-    const wire = bypass[0];
-    expect(wire?.from).toBe('bottom');
-    expect(wire?.to).toBe('block#plus');
-    const points = wire?.points ?? [];
-    expect(points[0]?.y).toBe(bottom.rect.y + bottom.rect.height);
-    expect(Math.max(...points.map((point) => point.x))).toBeGreaterThan(
-      block.rect.x + block.rect.width,
-    );
-  });
-
-  test('a row places children side by side and feeds them from one bus', () => {
-    const value = placed(
-      doc([
-        row({
-          id: 'pair',
-          children: [
-            operation({ id: 'left', role: 'ffn', label: ['Left'] }),
-            operation({ id: 'right', role: 'ffn', label: ['Right'] }),
-          ],
-        }),
-        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-      ]),
-    );
-
-    const left = byId(value, 'left');
-    const right = byId(value, 'right');
-    expect(left.rect.y).toBe(right.rect.y);
-    expect(left.rect.x + left.rect.width).toBeLessThan(right.rect.x);
-    expect(wires(value, 'bus')).toHaveLength(1);
-    expect(wires(value, 'flow').filter((wire) => wire.from === 'pair')).toHaveLength(2);
-  });
-
-  test('a side operation sits left of its anchor with a horizontal connector', () => {
-    const value = placed(
+    const two = layoutDiagram(
       doc([
         operation({
           id: 'attn',
           role: 'attention',
-          label: ['Attention'],
-          side: { id: 'rope', label: ['RoPE'] },
+          label: ['Masked ', em('grouped-query'), br(), 'attention'],
         }),
       ]),
     );
 
-    const attentionNode = byId(value, 'attn');
-    const side = byId(value, 'rope');
-    expect(side.rect.x).toBeLessThan(attentionNode.rect.x);
-    expect(side.rect.y + side.rect.height).toBeGreaterThan(attentionNode.rect.y);
-    expect(side.rect.y).toBeLessThan(attentionNode.rect.y + attentionNode.rect.height);
+    expect(find(two, 'attn').rect.height).toBeGreaterThan(find(one, 'attn').rect.height);
+    const part = find(two, 'attn').part;
+    if (part.paint !== 'box') throw new Error('box expected');
+    expect(part.tone).toBe('dark');
+  });
+});
 
-    const sideWires = wires(value, 'side');
-    expect(sideWires).toHaveLength(1);
-    expect(sideWires[0]?.from).toBe('rope');
-    expect(sideWires[0]?.to).toBe('attn');
-    const end = sideWires[0]?.points.at(-1);
-    expect(end?.x).toBe(attentionNode.rect.x);
+describe('containers', () => {
+  test('a nested stack paints two panels that hug their children', () => {
+    const value = doc([
+      stack({
+        id: 'outer',
+        tier: 'outer',
+        children: [
+          operation({ id: 'a', role: 'norm', label: ['A'] }),
+          stack({
+            id: 'inner',
+            tier: 'repeat',
+            repeat: { times: 32 },
+            children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
+          }),
+        ],
+      }),
+    ]);
+    const placed = layoutDiagram(value);
+    const outer = find(placed, 'outer');
+    const inner = find(placed, 'inner');
+
+    expect(outer.part.paint).toBe('panel');
+    expect(inner.part.paint).toBe('panel');
+    expect(inside(outer.rect, inner.rect)).toBe(true);
+    expect(inside(inner.rect, find(placed, 'b').rect)).toBe(true);
+    expect(checkDiagram(value)).toEqual([]);
+  });
+
+  test('the repeat count and brace sit outside the panel on its lower left', () => {
+    const value = doc([
+      stack({
+        id: 'inner',
+        tier: 'repeat',
+        repeat: { times: 61 },
+        children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
+      }),
+    ]);
+    const placed = layoutDiagram(value);
+    const panel = find(placed, 'inner').rect;
+    const count = find(placed, 'inner#count');
+    const brace = find(placed, 'inner#brace');
+
+    expect(count.part.paint).toBe('text');
+    expect(count.rect.x + count.rect.width).toBeLessThanOrEqual(panel.x + 12);
+    expect(count.rect.y).toBeGreaterThan(panel.y);
+    expect(JSON.stringify(count.part.paint === 'text' ? count.part.runs : [])).toContain('61');
+    expect(brace.part.paint).toBe('brace');
+    expect(brace.rect.x).toBeGreaterThanOrEqual(panel.x);
+    expect(brace.rect.y + brace.rect.height).toBeLessThanOrEqual(panel.y + panel.height);
+  });
+
+  test('a side input hangs left of its operation on a horizontal connector', () => {
+    const value = doc([
+      operation({
+        id: 'attn',
+        role: 'attention',
+        label: ['Attention'],
+        side: { id: 'rope', label: ['RoPE'] },
+      }),
+    ]);
+    const placed = layoutDiagram(value);
+    const attn = find(placed, 'attn').rect;
+    const rope = find(placed, 'rope').rect;
+    const wire = placed.wires.find((entry) => entry.kind === 'side');
+
+    expect(rope.x + rope.width).toBeLessThan(attn.x);
+    expect(rope.y).toBeLessThan(attn.y + attn.height);
+    expect(rope.y + rope.height).toBeGreaterThan(attn.y);
+    expect(wire?.from).toBe('rope');
+    expect(wire?.to).toBe('attn');
+    expect(new Set((wire?.points ?? []).map((entry) => entry.y)).size).toBe(1);
+  });
+});
+
+describe('residuals', () => {
+  test('a residual adds above its children and bypasses through the right lane', () => {
+    const value = doc([
+      stack({
+        id: 'blocks',
+        tier: 'repeat',
+        repeat: { times: 2 },
+        children: [
+          residual({
+            id: 'res',
+            children: [
+              operation({ id: 'upper', role: 'ffn', label: ['Feed forward'] }),
+              operation({ id: 'lower', role: 'norm', label: ['RMSNorm 2'] }),
+            ],
+          }),
+        ],
+      }),
+    ]);
+    const placed = layoutDiagram(value);
+    const sum = find(placed, 'res#plus').rect;
+    const upper = find(placed, 'upper').rect;
+    const panel = find(placed, 'blocks').rect;
+    const bypass = placed.wires.filter((wire) => wire.kind === 'residual');
+
+    expect(sum.y).toBeLessThan(upper.y);
+    expect(bypass).toHaveLength(1);
+    const points = bypass[0]?.points ?? [];
+    expect(points).toHaveLength(4);
+    expect(points[0]?.y).toBe(points[1]?.y);
+    expect(points[1]?.x).toBe(points[2]?.x);
+    expect(points[2]?.y).toBe(points[3]?.y);
+    expect(points[3]?.x).toBe(sum.x + sum.width);
+    expect(points[1]?.x).toBeGreaterThan(panel.x + panel.width / 2);
+    expect(points[1]?.x).toBeLessThan(panel.x + panel.width);
+    expect(checkDiagram(value)).toEqual([]);
+  });
+
+  test('the branch leaves the connector below the residual, not the child bottom', () => {
+    const value = doc([
+      stack({
+        id: 'blocks',
+        tier: 'repeat',
+        repeat: { times: 2 },
+        children: [
+          residual({
+            id: 'res',
+            children: [
+              operation({ id: 'upper', role: 'ffn', label: ['Feed forward'] }),
+              operation({ id: 'lower', role: 'norm', label: ['RMSNorm 2'] }),
+            ],
+          }),
+          operation({ id: 'next', role: 'norm', label: ['Next'] }),
+        ],
+      }),
+    ]);
+    const placed = layoutDiagram(value);
+    const tap = placed.wires.find((wire) => wire.kind === 'residual')?.points[0];
+    const lower = find(placed, 'lower').rect;
+    const nextNode = find(placed, 'next').rect;
+
+    expect(tap?.y).toBeGreaterThan(lower.y + lower.height);
+    expect(tap?.y).toBeLessThan(nextNode.y);
   });
 });
 
 describe('details', () => {
-  test('a detail sits in the right column and connects to its anchor', () => {
-    const value = placed(
-      doc([attention, ffn], {
+  function sample(): DiagramDoc {
+    return doc(
+      [
+        operation({ id: 'ffn', role: 'ffn', label: ['Feed forward'] }),
+        operation({ id: 'moe', role: 'moe', label: ['MoE'] }),
+      ],
+      {
         details: [
           detail({
-            id: 'ffn-detail',
+            id: 'swiglu-detail',
             anchor: 'ffn',
-            title: ['Feed forward'],
-            tone: 'accent',
+            title: ['Feed forward (SwiGLU) module'],
+            tone: 'neutral',
             body: swiglu({
-              input: ['x'],
-              activation: ['SiLU activation'],
-              gate: ['Gate'],
-              output: ['Down projection'],
+              id: 'swiglu',
+              input: { id: 'swiglu-input', label: ['Linear layer'] },
+              activation: { id: 'swiglu-activation', label: ['SiLU activation'] },
+              gate: { id: 'swiglu-gate', label: ['Linear layer'] },
+              output: { id: 'swiglu-output', label: ['Linear layer'] },
             }),
           }),
-        ],
-      }),
-    );
-
-    const panel = container(value, 'ffn-detail', 'detail');
-    const attentionNode = byId(value, 'attn');
-    expect(panel.rect.x).toBeGreaterThan(attentionNode.rect.x + attentionNode.rect.width);
-    expect(panel.part).toEqual({ paint: 'panel', tone: 'accent', dashed: true });
-
-    const detailWires = wires(value, 'detail');
-    expect(detailWires).toHaveLength(1);
-    expect(detailWires[0]?.from).toBe('ffn');
-    expect(detailWires[0]?.to).toBe('ffn-detail');
-
-    const body = value.nodes.filter((node) => node.key.includes('swiglu'));
-    expect(body.length).toBeGreaterThanOrEqual(5);
-    for (const node of body) {
-      expect(inside(node.rect, panel.rect)).toBe(true);
-    }
-
-    const multiply = value.nodes.find((node) => node.key === 'ffn-detail#swiglu-multiply');
-    expect(multiply?.part).toEqual({ paint: 'operator', operator: 'multiply' });
-    expect(value.nodes.some((node) => node.key === 'ffn-detail#swiglu-activation')).toBe(true);
-    expect(value.nodes.some((node) => node.key === 'ffn-detail#swiglu-gate')).toBe(true);
-  });
-
-  test('a MoE detail draws a router, two experts, badges, an ellipsis, and a sum', () => {
-    const value = placed(
-      doc([operation({ id: 'experts', role: 'moe', label: ['MoE'] })], {
-        details: [
           detail({
             id: 'moe-detail',
-            anchor: 'experts',
-            tone: 'neutral',
+            anchor: 'moe',
+            title: ['MoE layer'],
+            tone: 'accent',
             body: moe({
-              router: ['Router'],
-              shared: { label: ['Shared expert'], badge: 'shared' },
-              routed: { label: ['Routed experts'], badge: 'x8' },
+              id: 'moe-body',
+              router: { id: 'moe-router', label: ['Router'] },
+              shared: { id: 'shared-expert', label: ['Feed forward'], badge: '1' },
+              routed: { id: 'routed-expert', label: ['Feed forward'], badge: '256' },
             }),
           }),
         ],
-      }),
+      },
     );
+  }
 
-    const panel = container(value, 'moe-detail', 'detail');
-    const router = value.nodes.find((node) => node.key === 'moe-detail#moe-router');
-    const shared = value.nodes.find((node) => node.key === 'moe-detail#moe-shared');
-    const routed = value.nodes.find((node) => node.key === 'moe-detail#moe-routed');
-    const sum = value.nodes.find((node) => node.key === 'moe-detail#moe-sum');
-    const ellipsis = value.nodes.find((node) => node.key === 'moe-detail#moe-ellipsis');
-    const badges = value.nodes.filter((node) => node.part.paint === 'badge');
+  test('panels enter the right band in declaration order and stay in the canvas', () => {
+    const placed = layoutDiagram(sample());
+    const first = find(placed, 'swiglu-detail').rect;
+    const second = find(placed, 'moe-detail').rect;
 
-    expect(router).toBeDefined();
-    expect(shared).toBeDefined();
-    expect(routed).toBeDefined();
-    expect(ellipsis?.part.paint).toBe('ellipsis');
-    expect(sum?.part).toEqual({ paint: 'operator', operator: 'add' });
-    expect(badges.map((badge) => (badge.part.paint === 'badge' ? badge.part.text : ''))).toEqual([
-      'shared',
-      'x8',
-    ]);
-
-    if (router === undefined || shared === undefined || routed === undefined || sum === undefined) {
-      throw new Error('moe parts missing');
-    }
-    expect(inside(router.rect, panel.rect)).toBe(true);
-    expect(shared.rect.y).toBe(routed.rect.y);
-    expect(shared.rect.x).toBeLessThan(routed.rect.x);
-    expect(sum.rect.y).toBeLessThan(shared.rect.y);
-    expect(router.rect.y).toBeGreaterThan(shared.rect.y);
-    expect(sum.rect.x + sum.rect.width).toBeGreaterThan(shared.rect.x);
-    expect(sum.rect.x).toBeLessThan(routed.rect.x + routed.rect.width);
-
-    const routedBadge = badges[1];
-    const sharedBadge = badges[0];
-    expect(routedBadge).toBeDefined();
-    expect(sharedBadge).toBeDefined();
-    if (routedBadge === undefined || sharedBadge === undefined) throw new Error('badges missing');
-
-    expect(intersects(sharedBadge.rect, shared.rect)).toBe(false);
-    expect(intersects(routedBadge.rect, routed.rect)).toBe(false);
-    expect(sharedBadge.rect.y).toBeGreaterThanOrEqual(shared.rect.y + shared.rect.height);
-    expect(routedBadge.rect.y).toBeGreaterThanOrEqual(routed.rect.y + routed.rect.height);
-    expect(routedBadge.rect.x + routedBadge.rect.width).toBe(routed.rect.x + routed.rect.width);
-    expect(intersects(routedBadge.rect, router.rect)).toBe(false);
-    expect(inside(routedBadge.rect, panel.rect)).toBe(true);
-    expect(inside(sharedBadge.rect, panel.rect)).toBe(true);
+    expect(first.y).toBeLessThan(second.y);
+    expect(first.x + first.width).toBe(placed.width - DEFAULT_METRICS.canvas.right);
+    expect(second.x + second.width).toBe(placed.width - DEFAULT_METRICS.canvas.right);
+    expect(first.x).toBeGreaterThan(second.x);
+    expect(checkDiagram(sample())).toEqual([]);
   });
 
-  test('a detail body stack is laid out like the main column', () => {
-    const value = placed(
-      doc([attention], {
-        details: [
-          detail({
-            id: 'body-stack',
-            anchor: 'attn',
-            tone: 'neutral',
-            body: stack({
-              id: 'inner',
-              tone: 'neutral',
-              children: [operation({ id: 'inner-a', role: 'generic', label: ['Inner A'] })],
-            }),
+  test('a SwiGLU body draws its left column, its gate, and the multiply join', () => {
+    const placed = layoutDiagram(sample());
+    const input = find(placed, 'swiglu-input').rect;
+    const activation = find(placed, 'swiglu-activation').rect;
+    const output = find(placed, 'swiglu-output').rect;
+    const gate = find(placed, 'swiglu-gate').rect;
+    const multiply = find(placed, 'swiglu#multiply').rect;
+
+    expect(input.y).toBeGreaterThan(activation.y);
+    expect(activation.y).toBeGreaterThan(output.y);
+    expect(gate.x).toBeGreaterThan(activation.x + activation.width);
+    expect(gate.y).toBe(activation.y);
+    expect(multiply.x).toBeGreaterThan(activation.x);
+    expect(gate.y).toBeGreaterThan(multiply.y + multiply.height);
+
+    const wires = placed.wires.filter(
+      (wire) => wire.from === 'swiglu-gate' || wire.from === 'swiglu#multiply',
+    );
+    expect(wires).toHaveLength(2);
+    for (const wire of wires) expect(wire.arrow).toBe(false);
+  });
+
+  test('a MoE body fans out from the router and back into one plus', () => {
+    const placed = layoutDiagram(sample());
+    const shared = find(placed, 'shared-expert').rect;
+    const routed = find(placed, 'routed-expert').rect;
+    const sum = find(placed, 'moe-body#sum').rect;
+    const fan = placed.wires.filter((wire) => wire.from === 'moe-router');
+    const join = placed.wires.filter((wire) => wire.to === 'moe-body#sum' && wire.from !== 'moe-body');
+
+    expect(sum.y).toBeLessThan(shared.y);
+    expect(shared.y).toBe(routed.y);
+    expect(fan).toHaveLength(2);
+    expect(join).toHaveLength(2);
+    for (const wire of fan) {
+      const first = wire.points[0];
+      const last = wire.points[1];
+      expect(first?.x).not.toBe(last?.x);
+    }
+    expect(find(placed, 'shared-expert#badge').part.paint).toBe('badge');
+    expect(find(placed, 'moe-body#ellipsis').part.paint).toBe('ellipsis');
+  });
+
+  test('a detail may anchor a named part inside another detail', () => {
+    const value = doc([operation({ id: 'moe', role: 'moe', label: ['MoE'] })], {
+      details: [
+        detail({
+          id: 'swiglu-detail',
+          anchor: 'shared-expert',
+          tone: 'neutral',
+          body: swiglu({
+            id: 'swiglu',
+            input: { id: 'swiglu-input', label: ['Linear layer'] },
+            activation: { id: 'swiglu-activation', label: ['SiLU activation'] },
+            gate: { id: 'swiglu-gate', label: ['Linear layer'] },
+            output: { id: 'swiglu-output', label: ['Linear layer'] },
           }),
-        ],
-      }),
+        }),
+        detail({
+          id: 'moe-detail',
+          anchor: 'moe',
+          tone: 'accent',
+          body: moe({
+            id: 'moe-body',
+            router: { id: 'moe-router', label: ['Router'] },
+            shared: { id: 'shared-expert', label: ['Feed forward'], badge: '1' },
+            routed: { id: 'routed-expert', label: ['Feed forward'], badge: '256' },
+          }),
+        }),
+      ],
+    });
+    const placed = layoutDiagram(value);
+    const leader = placed.wires.find(
+      (wire) => wire.kind === 'detail' && wire.from === 'shared-expert',
     );
 
-    const panel = container(value, 'body-stack', 'detail');
-    const inner = container(value, 'inner', 'stack');
-    expect(inside(inner.rect, panel.rect)).toBe(true);
-    expect(inside(byId(value, 'inner-a').rect, inner.rect)).toBe(true);
+    expect(leader).toBeDefined();
+    expect(leader?.to).toBe('swiglu-detail');
+    expect(checkDiagram(value)).toEqual([]);
   });
 });
 
 describe('notes', () => {
-  test('left, right, and footer notes land in their lanes and keep their leaders', () => {
-    const value = placed(
-      doc(
-        [
-          operation({ id: 'out', role: 'io', label: ['Logits'] }),
-          operation({ id: 'attn', role: 'attention', label: ['Attention'] }),
-          operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-        ],
-        {
-          details: [
-            detail({
-              id: 'ffn-detail',
-              anchor: 'attn',
-              tone: 'neutral',
-              body: swiglu({
-                input: ['x'],
-                activation: ['SiLU'],
-                gate: ['Gate'],
-                output: ['Down'],
-              }),
-            }),
-          ],
-          notes: [
-            note({ id: 'left-note', anchor: 'attn', place: 'left', text: [em('32'), ' heads'] }),
-            note({ id: 'right-note', anchor: 'input', place: 'right', text: ['Embedding ', em('4096')] }),
-            note({ id: 'footer-note', place: 'footer', text: ['Sample input text'] }),
-          ],
-        },
-      ),
-    );
-
-    const left = byId(value, 'left-note');
-    const right = byId(value, 'right-note');
-    const footer = byId(value, 'footer-note');
-    const attn = byId(value, 'attn');
-    const input = byId(value, 'input');
-
-    expect(left.rect.x).toBe(DEFAULT_METRICS.canvas.marginX);
-    expect(right.rect.x).toBeGreaterThan(attn.rect.x + attn.rect.width);
-    expect(footer.rect.y).toBeGreaterThan(input.rect.y + input.rect.height);
-    expect(wires(value, 'note').map((wire) => wire.from).sort()).toEqual(['attn', 'input']);
-    expect(right.rect.y).toBeGreaterThanOrEqual(0);
-  });
-
-  test('an unanchored note is placed in sequence without a leader', () => {
-    const value = placed(
-      doc([attention], { notes: [note({ id: 'plain', place: 'left', text: ['Plain'] })] }),
-    );
-
-    expect(byId(value, 'plain').rect.x).toBe(DEFAULT_METRICS.canvas.marginX);
-    expect(wires(value, 'note')).toHaveLength(0);
-  });
-
-  test('a detail note sits in the detail column under the detail panel', () => {
-    const value = placed(
-      doc([attention], {
-        details: [
-          detail({
-            id: 'moe-detail',
-            anchor: 'attn',
-            tone: 'neutral',
-            body: moe({
-              router: ['Router'],
-              shared: { label: ['Shared'], badge: '1' },
-              routed: { label: ['Routed'], badge: '256' },
-            }),
-          }),
-        ],
-        notes: [
-          note({ id: 'savings', place: 'detail', text: ['Resource savings:'], bullets: [['One']] }),
-        ],
-      }),
-    );
-
-    const panel = container(value, 'moe-detail', 'detail');
-    const savings = byId(value, 'savings');
-
-    expect(savings.rect.x).toBe(panel.rect.x);
-    expect(savings.rect.width).toBe(DEFAULT_METRICS.columns.detail);
-    expect(savings.rect.y).toBeGreaterThan(panel.rect.y + panel.rect.height);
-    expect(wires(value, 'note')).toHaveLength(0);
-  });
-});
-
-describe('overrides', () => {
-  test('a size override changes only its target and the wires follow it', () => {
-    const base = placed(
-      doc(
-        [
-          operation({ id: 'a', role: 'generic', label: ['A'] }),
-          operation({ id: 'b', role: 'generic', label: ['B'] }),
-        ],
-        { overrides: { a: { kind: 'size', width: 300, height: 50 } } },
-      ),
-    );
-
-    expect(byId(base, 'a').rect.width).toBe(300);
-    expect(byId(base, 'a').rect.height).toBe(50);
-    expect(byId(base, 'b').rect.width).toBe(DEFAULT_METRICS.columns.main);
-    expect(byId(base, 'b').rect.height).toBe(DEFAULT_METRICS.node.operationHeight);
-
-    const fed = base.wires.find((wire) => wire.to === 'a' && wire.kind === 'flow');
-    expect(fed?.points.at(-1)?.y).toBe(byId(base, 'a').rect.y + 50);
-  });
-
-  test('a nudge moves its target and its subtree but no sibling', () => {
-    const plain = placed(
-      doc([
-        stack({ id: 'group', tone: 'neutral', children: [attention] }),
-        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-      ]),
-    );
-    const nudged = placed(
-      doc(
-        [
-          stack({ id: 'group', tone: 'neutral', children: [attention] }),
-          operation({ id: 'input', role: 'io', label: ['Tokens'] }),
-        ],
-        { overrides: { group: { kind: 'nudge', dx: 16, dy: 24 } } },
-      ),
-    );
-
-    expect(byId(nudged, 'group').rect.x).toBe(byId(plain, 'group').rect.x + 16);
-    expect(byId(nudged, 'group').rect.y).toBe(byId(plain, 'group').rect.y + 24);
-    expect(byId(nudged, 'attn').rect.x).toBe(byId(plain, 'attn').rect.x + 16);
-    expect(byId(nudged, 'attn').rect.y).toBe(byId(plain, 'attn').rect.y + 24);
-    expect(byId(nudged, 'input').rect).toEqual(byId(plain, 'input').rect);
-  });
-
-  test('overrides are applied in a stable order regardless of key order', () => {
-    const first = layoutDiagram(
-      doc(
-        [
-          operation({ id: 'a', role: 'generic', label: ['A'] }),
-          operation({ id: 'b', role: 'generic', label: ['B'] }),
-        ],
-        {
-          overrides: {
-            a: { kind: 'nudge', dx: 4, dy: 0 },
-            b: { kind: 'nudge', dx: 0, dy: 4 },
-          },
-        },
-      ),
-    );
-    const second = layoutDiagram(
-      doc(
-        [
-          operation({ id: 'a', role: 'generic', label: ['A'] }),
-          operation({ id: 'b', role: 'generic', label: ['B'] }),
-        ],
-        {
-          overrides: {
-            b: { kind: 'nudge', dx: 0, dy: 4 },
-            a: { kind: 'nudge', dx: 4, dy: 0 },
-          },
-        },
-      ),
-    );
-    expect(JSON.stringify(second)).toBe(JSON.stringify(first));
-  });
-});
-
-describe('repeat counts', () => {
-  function countRect(times: number): { readonly width: number; readonly x: number } {
-    const value = placed(
-      doc([
-        stack({ id: 'layers', tone: 'contrast', repeat: { times }, children: [attention] }),
-      ]),
-    );
-    const count = byId(value, 'layers#count');
-    return { width: count.rect.width, x: count.rect.x };
-  }
-
-  test('three-digit repeat counts fit their gutter and the brace follows the count', () => {
-    for (const times of [100, 256]) {
-      const value = placed(
-        doc([stack({ id: 'layers', tone: 'contrast', repeat: { times }, children: [attention] })]),
-      );
-      const count = byId(value, 'layers#count');
-      const brace = byId(value, 'layers#brace');
-
-      expect(checkDiagram(doc([stack({ id: 'layers', tone: 'contrast', repeat: { times }, children: [attention] })]))).toEqual([]);
-      expect(count.rect.width).toBeGreaterThanOrEqual(DEFAULT_METRICS.node.repeat);
-      expect(brace.rect.x).toBe(count.rect.x + count.rect.width);
-    }
-  });
-
-  test('a wider count grows the gutter instead of spilling', () => {
-    expect(countRect(256).width).toBeGreaterThan(countRect(32).width);
-    expect(countRect(32).width).toBe(DEFAULT_METRICS.node.repeat);
-  });
-});
-
-describe('canvas width', () => {
-  test('a width below the natural content width reports one root width diagnostic', () => {
-    const plain = doc([operation({ id: 'a', role: 'generic', label: ['A'] })]);
-    const narrow = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], { width: 640 });
-    const diagnostics = checkDiagram(narrow);
-    const natural = layoutDiagram(plain).width;
-
-    expect(diagnostics).toHaveLength(1);
-    expect(diagnostics[0]?.code).toBe('layout.outside-canvas');
-    expect(diagnostics[0]?.path).toBe('width');
-    expect(diagnostics[0]?.message).toContain('640');
-    expect(diagnostics[0]?.message).toContain(String(natural));
-    expect(diagnostics.some((entry) => entry.path === 'main[0]')).toBe(false);
-  });
-
-  test('a width at or above the natural width is accepted', () => {
-    const natural = layoutDiagram(doc([operation({ id: 'a', role: 'generic', label: ['A'] })])).width;
-    const exact = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], { width: natural });
-
-    expect(checkDiagram(exact)).toEqual([]);
-    expect(layoutDiagram(exact).width).toBe(natural);
-  });
-
-  test('an omitted width auto-sizes to at least the metrics minimum', () => {
-    const auto = layoutDiagram(doc([operation({ id: 'a', role: 'generic', label: ['A'] })]));
-
-    expect(auto.width).toBe(DEFAULT_METRICS.canvas.width);
-  });
-});
-
-describe('detail column reservation', () => {
-  test('a detail note reserves the detail column even without a detail panel', () => {
-    const value = doc([attention], {
-      notes: [note({ id: 'savings', place: 'detail', text: ['Resource savings:'] })],
+  test('a note keeps its own text size, hangs off its anchor, and carries no arrow', () => {
+    const value = doc([operation({ id: 'a', role: 'norm', label: ['A'] })], {
+      notes: [note({ id: 'heads', anchor: 'a', position: 'right', text: [em('32'), ' heads'] })],
     });
-    const noteRect = byId(placed(value), 'savings').rect;
+    const placed = layoutDiagram(value);
+    const anchor = find(placed, 'a').rect;
+    const heads = find(placed, 'heads').rect;
+    const leader = placed.wires.find((wire) => wire.kind === 'note');
 
-    expect(placed(value).width).toBeGreaterThanOrEqual(
-      noteRect.x + noteRect.width + DEFAULT_METRICS.canvas.marginX,
-    );
-    expect(checkDiagram(value)).toEqual([]);
+    expect(heads.x).toBeGreaterThan(anchor.x);
+    expect(heads.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
+    expect(leader?.arrow).toBeUndefined();
+    expect(leader?.points).toHaveLength(2);
   });
-});
 
-describe('row side lanes', () => {
-  test('two side operations in one row stack in the shared lane without overlap', () => {
-    const value = doc(
-      [
-        row({
-          id: 'pair',
-          children: [
-            operation({
-              id: 'left',
-              role: 'attention',
-              label: ['Left'],
-              side: { id: 'left-side', label: ['Left gate'] },
-            }),
-            operation({
-              id: 'right',
-              role: 'attention',
-              label: ['Right'],
-              side: { id: 'right-side', label: ['Right gate'] },
-            }),
+  test('a bullet list lands under its detail panel and wraps to one column', () => {
+    const value = doc([operation({ id: 'a', role: 'norm', label: ['A'] })], {
+      details: [
+        detail({
+          id: 'd',
+          anchor: 'a',
+          tone: 'neutral',
+          body: swiglu({
+            id: 'g',
+            input: { id: 'gi', label: ['In'] },
+            activation: { id: 'ga', label: ['SiLU'] },
+            gate: { id: 'gg', label: ['Gate'] },
+            output: { id: 'go', label: ['Out'] },
+          }),
+        }),
+      ],
+      notes: [
+        note({
+          id: 'list',
+          anchor: 'd',
+          position: 'below',
+          align: 'end',
+          text: ['Resource savings:'],
+          bullets: [
+            ['Model size is ', em('671B')],
+            ['but only ', em('1 (shared) + 8 experts'), ' active per token'],
+            ['only ', em('37B'), ' parameters are active per inference step'],
           ],
         }),
-        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
       ],
-    );
+    });
+    const placed = layoutDiagram(value);
+    const panel = find(placed, 'd').rect;
+    const list = find(placed, 'list');
 
-    const placedValue = placed(value);
-    const first = byId(placedValue, 'left-side').rect;
-    const second = byId(placedValue, 'right-side').rect;
-    const pair = container(placedValue, 'pair', 'row').rect;
-
+    expect(list.rect.y).toBeGreaterThan(panel.y + panel.height);
+    expect(list.rect.x + list.rect.width).toBe(panel.x + panel.width);
+    if (list.part.paint !== 'note') throw new Error('note expected');
+    expect(list.part.bullets.length).toBeGreaterThan(0);
+    expect(list.rect.width).toBeLessThanOrEqual(600);
     expect(checkDiagram(value)).toEqual([]);
-    expect(intersects(first, second)).toBe(false);
-    expect(first.x).toBe(second.x);
-    expect(first.y + first.height).toBeLessThanOrEqual(second.y);
-    expect(first.y).toBeGreaterThanOrEqual(pair.y);
-    expect(first.y + first.height).toBeLessThanOrEqual(pair.y + pair.height);
-    expect(second.y + second.height).toBeLessThanOrEqual(pair.y + pair.height);
-
-    const sideWires = wires(placedValue, 'side');
-    expect(sideWires.map((wire) => [wire.from, wire.to]).sort()).toEqual([
-      ['left-side', 'left'],
-      ['right-side', 'right'],
-    ]);
-    const intoLeft = sideWires.find((wire) => wire.from === 'left-side');
-    expect(intoLeft?.points.at(-1)?.x).toBe(byId(placedValue, 'left').rect.x);
-    expect(intoLeft?.points.at(-1)?.y).toBe(
-      byId(placedValue, 'left').rect.y + Math.round(byId(placedValue, 'left').rect.height / 2),
-    );
-  });
-});
-
-describe('title lines', () => {
-  const titleMetrics = DEFAULT_METRICS.type;
-
-  test('a two-line title occupies two title lines and pushes the content down', () => {
-    const one = placed(doc([attention], { title: ['One line'] }));
-    const two = placed(doc([attention], { title: ['First', br(), 'Second'] }));
-
-    expect(byId(one, 'doc#title').rect.height).toBe(titleMetrics.titleLine);
-    expect(byId(two, 'doc#title').rect.height).toBe(titleMetrics.titleLine * 2);
-    expect(byId(two, 'attn').rect.y - byId(one, 'attn').rect.y).toBe(titleMetrics.titleLine);
-    expect(checkDiagram(doc([attention], { title: ['First', br(), 'Second'] }))).toEqual([]);
   });
 
-  test('a note label that ends in br() does not measure a phantom line', () => {
-    const trailing = placed(
-      doc([attention], {
-        notes: [note({ id: 'n', place: 'footer', text: ['One', br(), 'Two', br()] })],
-      }),
-    );
-    const plain = placed(
-      doc([attention], { notes: [note({ id: 'n', place: 'footer', text: ['One', br(), 'Two'] })] }),
-    );
+  test('two notes with the same request do not overlap', () => {
+    const value = doc([operation({ id: 'a', role: 'norm', label: ['A'] })], {
+      notes: [
+        note({ id: 'one', anchor: 'a', position: 'right', text: ['First note'] }),
+        note({ id: 'two', anchor: 'a', position: 'right', text: ['Second note'] }),
+      ],
+    });
+    const placed = layoutDiagram(value);
+    const one = find(placed, 'one').rect;
+    const two = find(placed, 'two').rect;
 
-    expect(byId(trailing, 'n').rect.height).toBe(byId(plain, 'n').rect.height);
+    const apart =
+      two.y >= one.y + one.height ||
+      one.y >= two.y + two.height ||
+      two.x >= one.x + one.width ||
+      one.x >= two.x + two.width;
+    expect(apart).toBe(true);
+    expect(checkDiagram(value)).toEqual([]);
   });
 });
 
 describe('geometry diagnostics', () => {
-  test('text that does not fit its node is reported with its document path', () => {
-    const bad = doc([
+  function placedWith(nodes: readonly PlacedNode[]): PlacedDiagram {
+    return { width: 2000, height: 1000, nodes, wires: [] };
+  }
+
+  function boxAt(key: string, x: number, y: number, width: number, height: number): PlacedNode {
+    return {
+      key,
+      id: key as PlacedNode['id'],
+      path: key,
+      kind: 'operation',
+      rect: { x, y, width, height },
+      part: {
+        paint: 'box',
+        tone: 'plain',
+        align: 'center',
+        runs: ['Box'],
+        fontSize: 34,
+        weight: 400,
+        inset: 24,
+        radius: 30,
+      },
+    };
+  }
+
+  test('overlapping boxes are reported against the later path', () => {
+    const found = checkPlaced(placedWith([boxAt('a', 100, 100, 200, 80), boxAt('b', 150, 120, 200, 80)]));
+
+    expect(found.map((entry) => entry.code)).toEqual(['layout.overlap']);
+    expect(found[0]?.path).toBe('b');
+  });
+
+  test('a container and its own children never count as an overlap', () => {
+    const parent: PlacedNode = {
+      ...boxAt('panel', 100, 100, 400, 400),
+      path: 'main[0]',
+      kind: 'stack',
+      part: {
+        paint: 'panel',
+        fill: 'outer',
+        stroke: 'ink',
+        dashed: false,
+        radius: 50,
+        width: 5,
+      },
+    };
+    const child = { ...boxAt('child', 150, 150, 200, 80), path: 'main[0].children[0]' };
+    const attached = {
+      ...boxAt('child#badge', 300, 200, 54, 52),
+      path: 'main[0].children[0].badge',
+      kind: 'decoration' as const,
+      part: {
+        paint: 'badge' as const,
+        text: '1',
+        tone: 'ink' as const,
+        fontSize: 31,
+        weight: 700 as const,
+      },
+    };
+
+    expect(checkPlaced(placedWith([parent, child, attached]))).toEqual([]);
+  });
+
+  test('a node beyond the canvas is reported with its path', () => {
+    const found = checkPlaced(placedWith([boxAt('a', 1900, 100, 300, 80)]));
+
+    expect(found.map((entry) => entry.code)).toEqual(['layout.outside-canvas']);
+    expect(found[0]?.path).toBe('a');
+  });
+
+  test('text that does not fit its box is reported as an overflow', () => {
+    const node: PlacedNode = {
+      ...boxAt('wide', 100, 100, 200, 80),
+      part: {
+        paint: 'box',
+        tone: 'plain',
+        align: 'center',
+        runs: ['A label much wider than the box that holds it'],
+        fontSize: 34,
+        weight: 400,
+        inset: 10,
+        radius: 30,
+      },
+    };
+    const found = checkPlaced(placedWith([node]));
+
+    expect(found.map((entry) => entry.code)).toEqual(['text.overflow']);
+    expect(found[0]?.path).toBe('wide');
+  });
+
+  test('a real document reports nothing and a wide one leaves the canvas', () => {
+    const ok = doc([operation({ id: 'a', role: 'norm', label: ['A'] })]);
+    expect(checkDiagram(ok)).toEqual([]);
+
+    const huge = doc([
       operation({
-        id: 'wide',
+        id: 'huge',
         role: 'generic',
-        label: ['A label that is far too long to fit inside one main column node, which is a thing an author can still get wrong even when the column is wide'],
+        label: ['A label that is far too long to fit inside one main column node, which an author can still get wrong, and longer still so that the natural width passes the canvas edge entirely'],
       }),
     ]);
-
-    const diagnostics = checkDiagram(bad);
-    expect(diagnostics.some((entry) => entry.code === 'text.overflow')).toBe(true);
-    const overflow = diagnostics.find((entry) => entry.code === 'text.overflow');
-    expect(overflow?.path).toBe('main[0]');
-  });
-
-  test('a node pushed past the content width is reported at the root width', () => {
-    const outside = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], {
-      width: 640,
-      overrides: { a: { kind: 'nudge', dx: 400, dy: 0 } },
-    });
-
-    const diagnostics = checkDiagram(outside);
-    const found = diagnostics.find((entry) => entry.code === 'layout.outside-canvas');
-    expect(found?.path).toBe('width');
-    expect(diagnostics.some((entry) => entry.path === 'main[0]')).toBe(false);
-  });
-
-  test('overlapping boxes are reported against the later document path', () => {
-    const overlapping = doc(
-      [
-        operation({ id: 'a', role: 'generic', label: ['A'] }),
-        operation({ id: 'b', role: 'generic', label: ['B'] }),
-      ],
-      { overrides: { a: { kind: 'size', width: 420, height: 400 } } },
-    );
-
-    const diagnostics = checkDiagram(overlapping);
-    const found = diagnostics.find((entry) => entry.code === 'layout.overlap');
-    expect(found?.path).toBe('main[1]');
-    expect(found?.message).toContain('main[0]');
-  });
-
-  test('a clean document reports nothing', () => {
-    expect(checkDiagram(doc([attention, ffn]))).toEqual([]);
+    expect(checkDiagram(huge).some((entry) => entry.code === 'layout.outside-canvas')).toBe(true);
   });
 });
 
 describe('determinism', () => {
   test('layout is identical across runs and across a JSON round trip', () => {
-    const value = doc([
-      stack({
-        id: 'layers',
-        tone: 'contrast',
-        repeat: { times: 32 },
-        children: [attention, ffn],
-      }),
-      operation({ id: 'input', role: 'io', label: ['Tokens', br(), 'and text'] }),
-    ]);
-
-    const first = layoutDiagram(value);
-    const second = layoutDiagram(value);
-    expect(JSON.stringify(second)).toBe(JSON.stringify(first));
-    expect(JSON.stringify(layoutDiagram(JSON.parse(JSON.stringify(value))))).toBe(
-      JSON.stringify(first),
+    const value = doc(
+      [
+        stack({
+          id: 'decoder',
+          tier: 'outer',
+          children: [
+            operation({ id: 'a', role: 'norm', label: ['A'] }),
+            stack({
+              id: 'blocks',
+              tier: 'repeat',
+              repeat: { times: 12 },
+              children: [
+                residual({
+                  id: 'res',
+                  children: [
+                    operation({ id: 'upper', role: 'ffn', label: ['Upper'] }),
+                    operation({ id: 'lower', role: 'norm', label: ['Lower'] }),
+                  ],
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+      { notes: [note({ id: 'n', anchor: 'upper', position: 'right', text: ['Note'] })] },
     );
+
+    const first = JSON.stringify(layoutDiagram(value));
+    const second = JSON.stringify(layoutDiagram(value));
+    const roundTripped = JSON.stringify(layoutDiagram(parseDiagram(JSON.parse(JSON.stringify(value)))));
+
+    expect(second).toBe(first);
+    expect(roundTripped).toBe(first);
   });
 
   test('every coordinate, size, and wire point is an integer', () => {
-    const value = layoutDiagram(
-      doc([attention, ffn], {
-        details: [
-          detail({
-            id: 'd',
-            anchor: 'ffn',
-            tone: 'neutral',
-            body: moe({
-              router: ['Router'],
-              shared: { label: ['Shared'], badge: 'x1' },
-              routed: { label: ['Routed'], badge: 'x8' },
-            }),
+    const placed = layoutDiagram(
+      doc(
+        [
+          stack({
+            id: 'decoder',
+            tier: 'outer',
+            children: [
+              operation({
+                id: 'attn',
+                role: 'attention',
+                label: ['Masked ', em('grouped-query'), br(), 'attention'],
+                side: { id: 'rope', label: ['RoPE'] },
+              }),
+            ],
           }),
         ],
-        notes: [note({ id: 'n', place: 'footer', text: ['Note'] })],
-      }),
+        { entrance: ['Sample input text'] },
+      ),
     );
 
-    const numbers = [
-      value.width,
-      value.height,
-      ...value.nodes.flatMap((node) => [
-        node.rect.x,
-        node.rect.y,
-        node.rect.width,
-        node.rect.height,
-      ]),
-      ...value.wires.flatMap((wire) => wire.points.flatMap((point) => [point.x, point.y])),
-    ];
-    for (const number of numbers) {
-      expect(Number.isInteger(number)).toBe(true);
+    for (const node of placed.nodes) {
+      for (const value of [node.rect.x, node.rect.y, node.rect.width, node.rect.height]) {
+        expect(Number.isInteger(value)).toBe(true);
+      }
+    }
+    for (const wire of placed.wires) {
+      for (const entry of wire.points) {
+        expect(Number.isInteger(entry.x)).toBe(true);
+        expect(Number.isInteger(entry.y)).toBe(true);
+      }
     }
   });
 });

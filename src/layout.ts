@@ -1,22 +1,21 @@
 import type {
+  BoxTone,
   Detail,
   DetailBody,
   DiagramDoc,
   FlowNode,
-  Junction,
   Metrics,
   MoE,
-  NodeId,
   Note,
   Operation,
-  Override,
+  OperationRole,
   PlacedDiagram,
   PlacedNode,
+  PlacedNodeKind,
   PlacedPart,
   Point,
   Rect,
   RichText,
-  Row,
   Stack,
   SwiGLU,
   TextWeight,
@@ -27,1206 +26,1170 @@ import { DEFAULT_METRICS } from './metrics.ts';
 import { measureRichText, widthOf } from './text-width.ts';
 
 const PLAIN: TextWeight = 400;
+const STRONG: TextWeight = 700;
 
-type AnchorSide = 'top' | 'bottom' | 'left' | 'right' | 'center';
+/** Horizontal slack a box keeps beyond its measured text. */
+const WIDTH_SLACK = 8;
 
-interface Anchor {
-  readonly side: AnchorSide;
-  readonly offset?: number;
+/** Padding above the first child inside a detail body panel. */
+const BODY_PAD = 42;
+
+/** Vertical rhythm inside a detail body. */
+const ROW_GAP = 84;
+
+/**
+ * One row of the role table: the natural width band, the row height, the fill,
+ * and the type size a main-column box gets from its semantic role.
+ */
+interface RoleStyle {
+  readonly size: number;
+  readonly weight: TextWeight;
+  readonly height: number;
+  readonly minWidth: number;
+  readonly inset: number;
+  readonly tone: BoxTone;
+  readonly expert: boolean;
 }
 
-interface Placement {
-  readonly key: string;
-  readonly rect: Rect;
-  readonly exit: Anchor;
-  readonly entry: Anchor;
-  readonly items: readonly PlacedNode[];
-  readonly wires: readonly WireSpec[];
-}
-
-type WireSpec =
-  | {
-      readonly kind: 'flow';
-      readonly from: string;
-      readonly to: string;
-      readonly fromAnchor: Anchor;
-      readonly toAnchor: Anchor;
-    }
-  | { readonly kind: 'side' | 'detail' | 'note'; readonly from: string; readonly to: string }
-  | {
-      readonly kind: 'residual';
-      readonly from: string;
-      readonly to: string;
-      readonly lane: string;
-      readonly laneOffset: number;
-    }
-  | { readonly kind: 'feed'; readonly from: string; readonly to: string; readonly offset: number }
-  | {
-      readonly kind: 'bus';
-      readonly from: string;
-      readonly to: string;
-      readonly children: readonly string[];
-      readonly offset: number;
-    };
-
-const TOP: Anchor = { side: 'top' };
-const BOTTOM: Anchor = { side: 'bottom' };
+const ROLES: Readonly<Record<OperationRole, RoleStyle>> = {
+  io: { size: -2, weight: PLAIN, height: 63, minWidth: 255, inset: 24, tone: 'plain', expert: false },
+  embedding: { size: 1, weight: PLAIN, height: 68, minWidth: 385, inset: 40, tone: 'plain', expert: false },
+  norm: { size: 0, weight: PLAIN, height: 65, minWidth: 254, inset: 24, tone: 'plain', expert: false },
+  attention: { size: 0, weight: PLAIN, height: 130, minWidth: 350, inset: 28, tone: 'dark', expert: false },
+  ffn: { size: 0, weight: PLAIN, height: 63, minWidth: 254, inset: 20, tone: 'muted', expert: false },
+  moe: { size: -2, weight: PLAIN, height: 61, minWidth: 254, inset: 20, tone: 'muted', expert: false },
+  router: { size: -4, weight: PLAIN, height: 66, minWidth: 148, inset: 18, tone: 'accent', expert: true },
+  expert: { size: -5, weight: PLAIN, height: 60, minWidth: 252, inset: 18, tone: 'muted', expert: true },
+  output: { size: 0, weight: PLAIN, height: 63, minWidth: 255, inset: 24, tone: 'plain', expert: false },
+  generic: { size: -2, weight: PLAIN, height: 65, minWidth: 255, inset: 24, tone: 'plain', expert: false },
+  side: { size: 0, weight: PLAIN, height: 65, minWidth: 210, inset: 24, tone: 'plain', expert: false },
+};
 
 function rect(x: number, y: number, width: number, height: number): Rect {
   return { x, y, width, height };
 }
 
-function centerX(area: Rect): number {
-  return area.x + Math.round(area.width / 2);
+function left(area: Rect): number {
+  return area.x;
 }
 
-function centerY(area: Rect): number {
-  return area.y + Math.round(area.height / 2);
+function right(area: Rect): number {
+  return area.x + area.width;
 }
 
-function node(
-  id: NodeId,
-  key: string,
-  path: string,
-  kind: PlacedNode['kind'],
-  area: Rect,
-  part: PlacedPart,
-): PlacedNode {
-  return { key, id, path, kind, rect: area, part };
+function bottom(area: Rect): number {
+  return area.y + area.height;
 }
 
-function box(
-  id: NodeId,
-  key: string,
-  path: string,
-  area: Rect,
-  runs: RichText,
-  tone: 'plain' | 'muted' | 'emphasis',
-  fontSize: number,
-  weight: TextWeight = PLAIN,
-  align: 'center' | 'start' = 'center',
-): PlacedNode {
-  return node(id, key, path, 'operation', area, {
-    paint: 'box',
-    tone,
-    align,
-    runs,
-    fontSize,
-    weight,
-  });
+/** The flow axis of a rectangle. Placement keeps every rect centred here. */
+function axisOf(area: Rect): number {
+  return area.x + (area.width >> 1);
 }
 
-function text(
-  id: NodeId,
-  key: string,
-  path: string,
-  area: Rect,
-  runs: RichText,
-  tone: 'ink' | 'muted' | 'accent',
-  align: 'start' | 'center' | 'end',
-  fontSize: number,
-  weight: TextWeight,
-  lineHeight?: number,
-): PlacedNode {
-  return node(id, key, path, 'decoration', area, {
-    paint: 'text',
-    runs,
-    tone,
-    align,
-    fontSize,
-    weight,
-    ...(lineHeight !== undefined ? { lineHeight } : {}),
-  });
+function point(x: number, y: number): Point {
+  return { x: Math.round(x), y: Math.round(y) };
 }
 
-function operationHeight(node: Operation, m: Metrics): number {
-  return node.role === 'io' ? m.node.ioHeight : m.node.operationHeight;
+function crosses(first: Rect, second: Rect): boolean {
+  return (
+    Math.max(first.x, second.x) < Math.min(right(first), right(second)) &&
+    Math.max(first.y, second.y) < Math.min(bottom(first), bottom(second))
+  );
 }
 
-function flow(
-  lower: Placement,
-  upper: Placement,
-): Extract<WireSpec, { kind: 'flow' }> {
-  return {
-    kind: 'flow',
-    from: lower.key,
-    to: upper.key,
-    fromAnchor: lower.exit,
-    toAnchor: upper.entry,
-  };
+function union(first: Rect, second: Rect): Rect {
+  const x = Math.min(first.x, second.x);
+  const y = Math.min(first.y, second.y);
+  return rect(
+    x,
+    y,
+    Math.max(right(first), right(second)) - x,
+    Math.max(bottom(first), bottom(second)) - y,
+  );
 }
 
-function placeFlow(
-  flowNode: FlowNode,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  m: Metrics,
-  laneX: number | undefined,
-): Placement {
-  switch (flowNode.kind) {
-    case 'operation':
-      return placeOperation(flowNode, x, width, top, path, m, laneX);
-    case 'junction':
-      return placeJunction(flowNode, x, width, top, path, m);
-    case 'row':
-      return placeRow(flowNode, x, width, top, path, m, laneX);
-    case 'residual':
-      return placeResidual(flowNode, x, width, top, path, m, laneX);
-    case 'stack':
-      return placeStack(flowNode, x, width, top, path, m, laneX);
-    default: {
-      const _exhaustive: never = flowNode;
-      return _exhaustive;
-    }
+/** One placed flow node and the two points the vertical flow connects. */
+interface Item {
+  readonly id: string;
+  readonly head: Point;
+  readonly tail: Point;
+  readonly rect: Rect;
+  readonly open?: ResidualRecord;
+}
+
+/** The flow a list of siblings exposes to its parent. */
+type ListItem = Item;
+
+/** A residual waiting for the connector it taps and the lane it drives into. */
+interface ResidualRecord {
+  readonly id: string;
+  readonly key: string;
+  readonly sum: Rect;
+  readonly tail: Point;
+  laneX?: number;
+  /** The lowest visible edge of the structure this residual belongs to. */
+  floor?: number;
+  connectorY?: number;
+}
+
+/**
+ * Place a document.
+ *
+ * The main axis is fixed by the visual grammar, so the main column, the title,
+ * and the entrance share one vertical reference while the details fill the right
+ * band. Every size is content derived: a box measures its text, a panel measures
+ * its children, and a note measures its own lines.
+ */
+export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRICS): PlacedDiagram {
+  return new Scene(doc, metrics).build();
+}
+
+class Scene {
+  private readonly doc: DiagramDoc;
+  private readonly m: Metrics;
+  private readonly nodes: PlacedNode[] = [];
+  private readonly wires: Wire[] = [];
+  private readonly byKey = new Map<string, PlacedNode>();
+  private readonly outside: (Rect | undefined)[] = [];
+  private readonly residuals: ResidualRecord[] = [];
+  private readonly solids: Rect[] = [];
+  private readonly noteRects: Rect[] = [];
+  private readonly sides = new Set<string>();
+  private readonly axis: number;
+
+  constructor(doc: DiagramDoc, metrics: Metrics) {
+    this.doc = doc;
+    this.m = metrics;
+    this.axis = metrics.canvas.axis;
   }
-}
 
-function placeOperation(
-  op: Operation,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  m: Metrics,
-  laneX: number | undefined,
-  sideTop?: number,
-): Placement {
-  const height = operationHeight(op, m);
-  const area = rect(x, top, width, height);
-  const items = [
-    box(
-      op.id,
-      op.id,
+  build(): PlacedDiagram {
+    const title = this.placeTitle();
+    const top = Math.max(this.m.canvas.top, bottom(title) + this.m.gaps.band);
+    const main = this.placeList(this.doc.main, top, 'main', undefined);
+    this.placeEntrance(main);
+    this.placeDetails(top);
+    this.placeNotes();
+    this.finishResiduals();
+
+    const content = this.nodes.reduce((max, node) => Math.max(max, bottom(node.rect)), 0);
+    return {
+      width: this.m.canvas.width,
+      height: Math.max(content + this.m.canvas.bottom, this.m.canvas.top * 2),
+      nodes: this.nodes,
+      wires: this.wires,
+    };
+  }
+
+  // ---------------------------------------------------------------- primitives
+
+  private add(
+    id: string,
+    key: string,
+    path: string,
+    kind: PlacedNodeKind,
+    area: Rect,
+    part: PlacedPart,
+    container?: Rect,
+  ): PlacedNode {
+    const node: PlacedNode = {
+      key,
+      id: id as PlacedNode['id'],
       path,
-      area,
-      op.label,
-      op.tone ?? 'plain',
-      m.type.node,
-      PLAIN,
-      'center',
-    ),
-  ];
-  const wires: WireSpec[] = [];
-
-  if (op.side !== undefined) {
-    const sideHeight = m.node.operationHeight;
-    const sideX = laneX ?? x - m.gaps.row - m.columns.side;
-    const sideArea = rect(
-      sideX,
-      sideTop ?? top + Math.floor((height - sideHeight) / 2),
-      m.columns.side,
-      sideHeight,
-    );
-    items.push(
-      box(
-        op.side.id,
-        op.side.id,
-        `${path}.side`,
-        sideArea,
-        op.side.label,
-        'plain',
-        m.type.node,
-      ),
-    );
-    wires.push({ kind: 'side', from: op.side.id, to: op.id });
+      kind,
+      rect: area,
+      part,
+    };
+    this.nodes.push(node);
+    this.byKey.set(key, node);
+    this.outside.push(container);
+    if (part.paint !== 'none' && part.paint !== 'note') {
+      this.solids.push(area);
+    }
+    if (part.paint === 'note') {
+      this.noteRects.push(area);
+    }
+    return node;
   }
 
-  return { key: op.id, rect: area, exit: TOP, entry: BOTTOM, items, wires };
-}
-
-function placeJunction(
-  junctionNode: Junction,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  m: Metrics,
-): Placement {
-  const size = m.node.junctionSize;
-  const area = rect(x + Math.floor((width - size) / 2), top, size, size);
-  const items = [
-    node(junctionNode.id, junctionNode.id, path, 'junction', area, {
-      paint: 'operator',
-      operator: junctionNode.operator,
-    }),
-  ];
-  return { key: junctionNode.id, rect: area, exit: TOP, entry: BOTTOM, items, wires: [] };
-}
-
-function childHeight(child: Operation | Junction, m: Metrics): number {
-  return child.kind === 'junction' ? m.node.junctionSize : operationHeight(child, m);
-}
-
-function placeRow(
-  row: Row,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  m: Metrics,
-  laneX: number | undefined,
-): Placement {
-  const count = row.children.length;
-  const sideCount = row.children.filter(
-    (child) => child.kind === 'operation' && child.side !== undefined,
-  ).length;
-  const sideHeight = m.node.operationHeight;
-  const sideBand =
-    sideCount === 0 ? 0 : sideCount * sideHeight + (sideCount - 1) * m.gaps.badge;
-  const height = Math.max(sideBand, ...row.children.map((child) => childHeight(child, m)));
-  const slot = Math.floor((width - m.gaps.row * (count - 1)) / count);
-  const items: PlacedNode[] = [
-    node(row.id, row.id, path, 'row', rect(x, top, width, height), { paint: 'none' }),
-  ];
-  const wires: WireSpec[] = [];
-  const keys: string[] = [];
-  const sideBase = top + Math.floor((height - sideBand) / 2);
-  let sideIndex = 0;
-
-  row.children.forEach((child, index) => {
-    const slotX = x + index * (slot + m.gaps.row);
-    const childTop = top + Math.floor((height - childHeight(child, m)) / 2);
-    const childPath = `${path}.children[${index}]`;
-    let placed: Placement;
-    if (child.kind === 'junction') {
-      placed = placeJunction(child, slotX, slot, childTop, childPath, m);
-    } else {
-      const sideTop =
-        child.side === undefined
-          ? undefined
-          : sideBase + sideIndex++ * (sideHeight + m.gaps.badge);
-      placed = placeOperation(child, slotX, slot, childTop, childPath, m, laneX, sideTop);
-    }
-    items.push(...placed.items);
-    wires.push(...placed.wires);
-    keys.push(placed.key);
-  });
-
-  const offset = Math.floor(m.gaps.row / 2);
-  wires.push({ kind: 'bus', from: row.id, to: row.id, children: keys, offset });
-  for (const key of keys) {
-    wires.push({ kind: 'feed', from: row.id, to: key, offset });
-  }
-
-  return {
-    key: row.id,
-    rect: rect(x, top, width, height),
-    exit: TOP,
-    entry: { side: 'bottom', offset },
-    items,
-    wires,
-  };
-}
-
-function placeResidual(
-  residualNode: Extract<FlowNode, { kind: 'residual' }>,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  m: Metrics,
-  laneX: number | undefined,
-): Placement {
-  const size = m.node.junctionSize;
-  const plusKey = `${residualNode.id}#plus`;
-  const plusArea = rect(x + Math.floor((width - size) / 2), top, size, size);
-  const items: PlacedNode[] = [
-    node(residualNode.id, residualNode.id, path, 'residual', rect(x, top, width, 0), {
-      paint: 'none',
-    }),
-    node(residualNode.id, plusKey, `${path}.plus`, 'junction', plusArea, {
-      paint: 'operator',
-      operator: 'add',
-    }),
-  ];
-  const wires: WireSpec[] = [];
-  const placements: Placement[] = [];
-  let cursor = top + size + m.gaps.stack;
-
-  residualNode.children.forEach((child, index) => {
-    const placed = placeOperation(child, x, width, cursor, `${path}.children[${index}]`, m, laneX);
-    placements.push(placed);
-    items.push(...placed.items);
-    wires.push(...placed.wires);
-    cursor = placed.rect.y + placed.rect.height + m.gaps.row;
-  });
-
-  const height = cursor - m.gaps.row - top;
-  const container = items[0];
-  items[0] = { ...container, rect: rect(x, top, width, height) };
-
-  placements.forEach((placed, index) => {
-    if (index > 0) {
-      wires.push(flow(placed, placements[index - 1]));
-    }
-  });
-
-  const first = placements[0];
-  if (first !== undefined) {
-    wires.push({
-      kind: 'flow',
-      from: first.key,
-      to: plusKey,
-      fromAnchor: first.exit,
-      toAnchor: BOTTOM,
+  private wire(
+    from: string,
+    to: string,
+    kind: WireKind,
+    points: readonly Point[],
+    accent = false,
+    arrow = true,
+  ): void {
+    this.wires.push({
+      from,
+      to,
+      kind,
+      points: points.map((entry) => point(entry.x, entry.y)),
+      ...(accent ? { accent: true } : {}),
+      ...(arrow ? {} : { arrow: false as const }),
     });
   }
 
-  const last = placements[placements.length - 1];
-  if (last !== undefined) {
-    wires.push({
-      kind: 'residual',
-      from: last.key,
-      to: plusKey,
-      lane: residualNode.id,
-      laneOffset: m.lanes.residual,
-    });
+  private rectOf(key: string): Rect | undefined {
+    return this.byKey.get(key)?.rect;
   }
 
-  return {
-    key: residualNode.id,
-    rect: rect(x, top, width, height),
-    exit: TOP,
-    entry: BOTTOM,
-    items,
-    wires,
-  };
-}
-
-/** The count gutter: the measured "N ×" label, never narrower than the metrics minimum. */
-function repeatWidth(times: number, m: Metrics): number {
-  const [width] = measureRichText([{ em: String(times) }, ' ×'], m.type.note).lines;
-  return Math.max(m.node.repeat, width ?? 0);
-}
-
-function placeStack(
-  stackNode: Stack,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  m: Metrics,
-  laneX: number | undefined,
-): Placement {
-  const repeatGutter =
-    stackNode.repeat === undefined
-      ? 0
-      : repeatWidth(stackNode.repeat.times, m) + m.node.brace + m.gaps.stack;
-  const ownsLane = laneX === undefined && hasSideOps(stackNode.children);
-  const sideGutter = ownsLane ? m.columns.side + m.gaps.row : 0;
-  const innerLaneX = ownsLane ? x + m.panel.paddingX : laneX;
-  const gutter = repeatGutter + sideGutter;
-  const innerX = x + m.panel.paddingX + gutter;
-  const innerWidth = width - m.panel.paddingX * 2 - gutter;
-  const innerTop = top + m.panel.paddingY;
-  const sequence = placeSequence(
-    stackNode.children,
-    (index) => `${path}.children[${index}]`,
-    innerX,
-    innerWidth,
-    innerTop,
-    m,
-    innerLaneX,
-  );
-  const height = sequence.height + m.panel.paddingY * 2;
-  const area = rect(x, top, width, height);
-  const items: PlacedNode[] = [
-    node(stackNode.id, stackNode.id, path, 'stack', area, {
-      paint: 'panel',
-      tone: stackNode.tone,
-      dashed: false,
-    }),
-    ...sequence.items,
-  ];
-  const wires: WireSpec[] = [...sequence.wires];
-
-  if (stackNode.repeat !== undefined) {
-    const countWidth = repeatWidth(stackNode.repeat.times, m);
-    const braceArea = rect(
-      x + m.panel.paddingX + countWidth,
-      innerTop,
-      m.node.brace,
-      sequence.height,
-    );
-    items.push(
-      node(stackNode.id, `${stackNode.id}#brace`, `${path}.repeat`, 'decoration', braceArea, {
-        paint: 'brace',
-      }),
-    );
-    items.push(
-      text(
-        stackNode.id,
-        `${stackNode.id}#count`,
-        `${path}.repeat`,
-        rect(
-          x + m.panel.paddingX,
-          innerTop + Math.floor((sequence.height - m.type.line) / 2),
-          countWidth,
-          m.type.line,
-        ),
-        [{ em: String(stackNode.repeat.times) }, ' ×'],
-        'ink',
-        'end',
-        m.type.note,
-        PLAIN,
-      ),
-    );
-  }
-
-  return { key: stackNode.id, rect: area, exit: TOP, entry: BOTTOM, items, wires };
-}
-
-function placeSequence(
-  nodes: readonly FlowNode[],
-  pathAt: (index: number) => string,
-  x: number,
-  width: number,
-  top: number,
-  m: Metrics,
-  laneX: number | undefined,
-): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
-  const items: PlacedNode[] = [];
-  const wires: WireSpec[] = [];
-  const placements: Placement[] = [];
-  let cursor = top;
-
-  nodes.forEach((flowNode, index) => {
-    const placed = placeFlow(flowNode, x, width, cursor, pathAt(index), m, laneX);
-    placements.push(placed);
-    items.push(...placed.items);
-    wires.push(...placed.wires);
-    cursor = placed.rect.y + placed.rect.height + m.gaps.row;
-  });
-
-  placements.forEach((placed, index) => {
-    if (index > 0) {
-      wires.push(flow(placed, placements[index - 1]));
+  /** The outermost panel around a placed key, or its own rectangle. */
+  private outsideOf(key: string): Rect {
+    const index = this.nodes.findIndex((node) => node.key === key);
+    const own = index >= 0 ? this.nodes[index]?.rect : undefined;
+    if (own === undefined) {
+      throw new Error(`atlas-diagram: no placed node for ${key}`);
     }
-  });
-
-  return { items, wires, height: Math.max(0, cursor - m.gaps.row - top) };
-}
-
-function placeDetail(
-  detailNode: Detail,
-  x: number,
-  top: number,
-  path: string,
-  m: Metrics,
-): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
-  const width = m.columns.detail;
-  const headerHeight = detailNode.title === undefined ? 0 : m.node.detailHeader;
-  const bodyX = x + m.panel.paddingX;
-  const bodyTop = top + m.panel.paddingY + headerHeight;
-  const bodyWidth = width - m.panel.paddingX * 2;
-  const body = placeBody(detailNode.body, bodyX, bodyWidth, bodyTop, path, detailNode.id, m);
-  const height = m.panel.paddingY * 2 + headerHeight + body.height;
-
-  const items: PlacedNode[] = [
-    node(detailNode.id, detailNode.id, path, 'detail', rect(x, top, width, height), {
-      paint: 'panel',
-      tone: detailNode.tone,
-      dashed: true,
-    }),
-  ];
-
-  if (detailNode.title !== undefined) {
-    items.push(
-      text(
-        detailNode.id,
-        `${detailNode.id}#title`,
-        `${path}.title`,
-        rect(bodyX, top + m.panel.paddingY, bodyWidth, m.type.line),
-        detailNode.title,
-        'ink',
-        'start',
-        m.type.note,
-        m.type.strong,
-      ),
-    );
+    return (index >= 0 ? this.outside[index] : undefined) ?? own;
   }
 
-  return { items: [...items, ...body.items], wires: body.wires, height };
-}
+  // -------------------------------------------------------------------- title
 
-function placeBody(
-  body: DetailBody,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  owner: NodeId,
-  m: Metrics,
-): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
-  switch (body.kind) {
-    case 'stack': {
-      const placed = placeFlow(body, x, width, top, `${path}.body`, m, undefined);
-      return { items: placed.items, wires: placed.wires, height: placed.rect.height };
-    }
-    case 'swiglu':
-      return placeSwiGLU(body, x, width, top, `${path}.body`, owner, m);
-    case 'moe':
-      return placeMoE(body, x, width, top, `${path}.body`, owner, m);
-    default: {
-      const _exhaustive: never = body;
-      return _exhaustive;
-    }
-  }
-}
-
-function placeSwiGLU(
-  body: SwiGLU,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  owner: NodeId,
-  m: Metrics,
-): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
-  const height = m.node.operationHeight;
-  const gap = m.gaps.row;
-  const size = m.node.junctionSize;
-  const half = Math.floor((width - gap) / 2);
-
-  const outputKey = `${owner}#swiglu-output`;
-  const multiplyKey = `${owner}#swiglu-multiply`;
-  const bandKey = `${owner}#swiglu-band`;
-  const activationKey = `${owner}#swiglu-activation`;
-  const gateKey = `${owner}#swiglu-gate`;
-  const inputKey = `${owner}#swiglu-input`;
-
-  const outputArea = rect(x, top, width, height);
-  const multiplyArea = rect(x + Math.floor((width - size) / 2), top + height + gap, size, size);
-  const bandTop = top + height + gap + size + gap;
-  const activationArea = rect(x, bandTop, half, height);
-  const gateArea = rect(x + half + gap, bandTop, width - half - gap, height);
-  const inputTop = bandTop + height + gap;
-  const inputArea = rect(x, inputTop, width, height);
-
-  const items: PlacedNode[] = [
-    box(owner, outputKey, `${path}.output`, outputArea, body.output, 'plain', m.type.node),
-    node(owner, multiplyKey, `${path}.multiply`, 'junction', multiplyArea, {
-      paint: 'operator',
-      operator: 'multiply',
-    }),
-    node(owner, bandKey, `${path}.band`, 'row', rect(x, bandTop, width, height), { paint: 'none' }),
-    box(owner, activationKey, `${path}.activation`, activationArea, body.activation, 'plain', m.type.node),
-    box(owner, gateKey, `${path}.gate`, gateArea, body.gate, 'plain', m.type.node),
-    box(owner, inputKey, `${path}.input`, inputArea, body.input, 'plain', m.type.node),
-  ];
-
-  const offset = Math.floor(gap / 2);
-  const wires: WireSpec[] = [
-    {
-      kind: 'flow',
-      from: inputKey,
-      to: bandKey,
-      fromAnchor: TOP,
-      toAnchor: { side: 'bottom', offset },
-    },
-    { kind: 'bus', from: bandKey, to: bandKey, children: [activationKey, gateKey], offset },
-    { kind: 'feed', from: bandKey, to: activationKey, offset },
-    { kind: 'feed', from: bandKey, to: gateKey, offset },
-    {
-      kind: 'flow',
-      from: activationKey,
-      to: multiplyKey,
-      fromAnchor: TOP,
-      toAnchor: BOTTOM,
-    },
-    { kind: 'flow', from: gateKey, to: multiplyKey, fromAnchor: TOP, toAnchor: BOTTOM },
-    { kind: 'flow', from: multiplyKey, to: outputKey, fromAnchor: TOP, toAnchor: BOTTOM },
-  ];
-
-  return { items, wires, height: inputTop + height - top };
-}
-
-function placeMoE(
-  body: MoE,
-  x: number,
-  width: number,
-  top: number,
-  path: string,
-  owner: NodeId,
-  m: Metrics,
-): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
-  const height = m.node.operationHeight;
-  const gap = m.gaps.row;
-  const size = m.node.junctionSize;
-  const expertGap = m.gaps.stack;
-  const expertWidth = Math.floor((width - expertGap * 2 - m.node.ellipsis) / 2);
-  const bandTop = top + size + gap;
-
-  const sumKey = `${owner}#moe-sum`;
-  const bandKey = `${owner}#moe-experts`;
-  const sharedKey = `${owner}#moe-shared`;
-  const routedKey = `${owner}#moe-routed`;
-  const ellipsisKey = `${owner}#moe-ellipsis`;
-  const routerKey = `${owner}#moe-router`;
-
-  const sumArea = rect(x + Math.floor((width - size) / 2), top, size, size);
-  const sharedArea = rect(x, bandTop, expertWidth, height);
-  const routedArea = rect(x + width - expertWidth, bandTop, expertWidth, height);
-  const ellipsisWidth = routedArea.x - (sharedArea.x + sharedArea.width);
-  const ellipsisArea = rect(
-    sharedArea.x + sharedArea.width + Math.floor((ellipsisWidth - m.node.ellipsis) / 2),
-    bandTop + Math.floor((height - m.type.line) / 2),
-    m.node.ellipsis,
-    m.type.line,
-  );
-  const routerWidth = Math.floor(width / 2);
-  const badgeTop = bandTop + height + m.gaps.badge;
-  const routerTop = badgeTop + m.node.badge + gap;
-  const routerArea = rect(
-    x + Math.floor((width - routerWidth) / 2),
-    routerTop,
-    routerWidth,
-    height,
-  );
-
-  const items: PlacedNode[] = [
-    node(owner, sumKey, `${path}.sum`, 'junction', sumArea, { paint: 'operator', operator: 'add' }),
-    node(owner, bandKey, `${path}.experts`, 'row', rect(x, bandTop, width, height), { paint: 'none' }),
-    box(owner, sharedKey, `${path}.shared`, sharedArea, body.shared.label, 'plain', m.type.node),
-    box(owner, routedKey, `${path}.routed`, routedArea, body.routed.label, 'plain', m.type.node),
-    node(owner, ellipsisKey, `${path}.ellipsis`, 'decoration', ellipsisArea, {
-      paint: 'ellipsis',
-    }),
-    box(owner, routerKey, `${path}.router`, routerArea, body.router, 'plain', m.type.node),
-  ];
-
-  items.push(badge(owner, `${owner}#moe-shared-badge`, `${path}.shared.badge`, sharedArea, body.shared.badge, false, m));
-  items.push(badge(owner, `${owner}#moe-routed-badge`, `${path}.routed.badge`, routedArea, body.routed.badge, true, m));
-
-  const offset = Math.floor(gap / 2);
-  const wires: WireSpec[] = [
-    {
-      kind: 'flow',
-      from: routerKey,
-      to: bandKey,
-      fromAnchor: TOP,
-      toAnchor: { side: 'bottom', offset },
-    },
-    { kind: 'bus', from: bandKey, to: bandKey, children: [sharedKey, routedKey], offset },
-    { kind: 'feed', from: bandKey, to: sharedKey, offset },
-    { kind: 'feed', from: bandKey, to: routedKey, offset },
-    { kind: 'flow', from: sharedKey, to: sumKey, fromAnchor: TOP, toAnchor: BOTTOM },
-    { kind: 'flow', from: routedKey, to: sumKey, fromAnchor: TOP, toAnchor: BOTTOM },
-  ];
-
-  return { items, wires, height: routerArea.y + routerArea.height - top };
-}
-
-function badge(
-  owner: NodeId,
-  key: string,
-  path: string,
-  anchor: Rect,
-  label: string,
-  emphasis: boolean,
-  m: Metrics,
-): PlacedNode {
-  const width = Math.max(
-    m.node.badge,
-    widthOf(label, m.type.badge, m.type.strong) + m.node.badgePadding * 2,
-  );
-  return node(
-    owner,
-    key,
-    path,
-    'decoration',
-    rect(
-      anchor.x + anchor.width - width,
-      anchor.y + anchor.height + m.gaps.badge,
+  private placeTitle(): Rect {
+    const measured = measureRichText(this.doc.title, this.m.type.title, STRONG);
+    const width = Math.max(...measured.lines) + WIDTH_SLACK * 4;
+    const height = measured.count * this.m.type.titleLine;
+    const area = rect(
+      this.axis - (width >> 1),
+      Math.max(0, this.m.canvas.top - this.m.gaps.band - height),
       width,
-      m.node.badge,
-    ),
-    {
-      paint: 'badge',
-      text: label,
-      emphasis,
-      fontSize: m.type.badge,
-      weight: m.type.strong,
-    },
-  );
-}
-
-function noteHeight(note: Note, m: Metrics): number {
-  const lines =
-    (note.text === undefined ? 0 : measureRichText(note.text, m.type.note).count) +
-    (note.bullets ?? []).reduce(
-      (total, bullet) => total + measureRichText(bullet, m.type.note).count,
-      0,
+      height,
     );
-  const spelling = lines === 0 ? 1 : lines;
-  const gaps = note.text !== undefined && (note.bullets ?? []).length > 0 ? m.gaps.badge : 0;
-  return Math.max(m.node.noteMinHeight, spelling * m.type.line + gaps);
-}
+    this.add(
+      this.doc.id,
+      `${this.doc.id}#title`,
+      'title',
+      'decoration',
+      area,
+      {
+        paint: 'text',
+        runs: this.doc.title,
+        tone: 'title',
+        align: 'center',
+        fontSize: this.m.type.title,
+        weight: STRONG,
+        lineHeight: this.m.type.titleLine,
+      },
+    );
+    return area;
+  }
 
-function placeNote(
-  note: Note,
-  area: Rect,
-  path: string,
-  m: Metrics,
-): { readonly item: PlacedNode; readonly wires: readonly WireSpec[] } {
-  const item = node(note.id, note.id, path, 'note', area, {
-    paint: 'note',
-    ...(note.text !== undefined ? { runs: note.text } : {}),
-    bullets: note.bullets ?? [],
-    fontSize: m.type.note,
-    weight: PLAIN,
-  });
-  const wires: WireSpec[] =
-    note.anchor === undefined ? [] : [{ kind: 'note', from: note.anchor, to: note.id }];
-  return { item, wires };
-}
+  // --------------------------------------------------------------- main column
 
-function hasSideOps(nodes: readonly FlowNode[]): boolean {
-  return nodes.some((node) => {
+  private placeList(
+    children: readonly FlowNode[],
+    top: number,
+    path: string,
+    container: Rect | undefined,
+  ): ListItem {
+    let cursor = top;
+    let previous: { item: Item; node: FlowNode } | undefined;
+    let first: Item | undefined;
+    let last: Item | undefined;
+
+    for (const [index, child] of children.entries()) {
+      if (previous !== undefined) {
+        cursor = bottom(previous.item.rect) + gapBetween(previous.node, child, this.m);
+      }
+      const item = this.placeFlow(child, cursor, `${path}[${index}]`, container);
+      if (previous !== undefined) {
+        this.wire(child.id, previous.node.id, 'flow', [item.head, previous.item.tail]);
+        this.closeResidual(previous.item.open, item.head);
+      }
+      first ??= item;
+      previous = { item, node: child };
+      last = item;
+    }
+
+    if (first === undefined || last === undefined) {
+      throw new Error('atlas-diagram: a flow list is never empty');
+    }
+
+    return {
+      ...last,
+      head: first.head,
+      rect: last.rect,
+    };
+  }
+
+  private placeFlow(
+    node: FlowNode,
+    top: number,
+    path: string,
+    container: Rect | undefined,
+  ): Item {
     switch (node.kind) {
       case 'operation':
-        return node.side !== undefined;
-      case 'row':
+        return this.placeOperation(node, top, path, container);
       case 'residual':
+        return this.placeResidual(node, top, path, container);
       case 'stack':
-        return hasSideOps(node.children);
-      case 'junction':
-        return false;
+        return this.placeStack(node, top, path, container);
       default: {
         const _exhaustive: never = node;
         return _exhaustive;
       }
     }
-  });
-}
+  }
 
-function overridePath(id: string, paths: ReadonlyMap<string, string>): string | undefined {
-  return paths.get(id);
-}
+  private placeOperation(
+    node: Operation,
+    top: number,
+    path: string,
+    container: Rect | undefined,
+  ): Item {
+    const area = this.operationRect(node, top);
+    this.add(node.id, node.id, path, 'operation', area, this.boxPart(node.label, node.role), container);
 
-function applyOverrides(
-  items: readonly PlacedNode[],
-  overrides: Readonly<Record<string, Override>>,
-  paths: ReadonlyMap<string, string>,
-): readonly PlacedNode[] {
-  let next = [...items];
-
-  for (const key of Object.keys(overrides).sort()) {
-    const override = overrides[key];
-    const path = overridePath(key, paths);
-    if (override === undefined || path === undefined) continue;
-
-    if (override.kind === 'nudge') {
-      const dx = Math.round(override.dx);
-      const dy = Math.round(override.dy);
-      next = next.map((item) => {
-        const inside = item.path === path || item.path.startsWith(`${path}.`);
-        if (!inside) return item;
-        return {
-          ...item,
-          rect: rect(item.rect.x + dx, item.rect.y + dy, item.rect.width, item.rect.height),
-        };
-      });
-      continue;
+    if (node.side !== undefined) {
+      const sideArea = this.sideRect(node.side.label, area);
+      this.add(
+        node.side.id,
+        node.side.id,
+        `${path}.side`,
+        'operation',
+        sideArea,
+        this.sidePart(node.side.label),
+        container,
+      );
+      this.sides.add(node.side.id);
+      const lane = area.y + (area.height >> 1);
+      this.wire(node.side.id, node.id, 'side', [
+        point(right(sideArea), lane),
+        point(left(area), lane),
+      ]);
     }
 
-    const width = Math.max(1, Math.round(override.width));
-    const height = Math.max(1, Math.round(override.height));
-    next = next.map((item) =>
-      item.path === path ? { ...item, rect: rect(item.rect.x, item.rect.y, width, height) } : item,
+    const x = axisOf(area);
+    return {
+      id: node.id,
+      head: point(x, area.y),
+      tail: point(x, bottom(area)),
+      rect: area,
+    };
+  }
+
+  private operationRect(node: Operation, top: number): Rect {
+    const width = this.boxWidth(node.label, node.role);
+    const measured = measureRichText(node.label, this.fontSize(node.role), ROLES[node.role].weight);
+    const height =
+      node.role === 'attention'
+        ? measured.count * this.m.node.attentionLine + this.m.node.attentionPad
+        : ROLES[node.role].height + Math.max(0, measured.count - 1) * this.m.type.line;
+    return rect(this.axis - (width >> 1), top, width, height);
+  }
+
+  private sideRect(label: RichText, anchor: Rect): Rect {
+    const width = this.boxWidth(label, 'side');
+    const height = ROLES.side.height;
+    return rect(
+      left(anchor) - this.m.gaps.side - width,
+      anchor.y + ((anchor.height - height) >> 1),
+      width,
+      height,
     );
   }
 
-  return next;
-}
+  private fontSize(role: OperationRole): number {
+    return this.m.type.node + ROLES[role].size;
+  }
 
-function anchorPoint(area: Rect, anchor: Anchor): Point {
-  const x = centerX(area);
-  const y = centerY(area);
-  const offset = anchor.offset ?? 0;
-  switch (anchor.side) {
-    case 'top':
-      return { x, y: area.y + offset };
-    case 'bottom':
-      return { x, y: area.y + area.height + offset };
-    case 'left':
-      return { x: area.x + offset, y };
-    case 'right':
-      return { x: area.x + area.width + offset, y };
-    case 'center':
-      return { x: x + offset, y };
-    default: {
-      const _exhaustive: never = anchor.side;
-      return _exhaustive;
+  private boxWidth(label: RichText, role: OperationRole): number {
+    const style = ROLES[role];
+    const measured = measureRichText(label, this.fontSize(role), style.weight);
+    const widest = Math.max(...measured.lines);
+    return Math.max(
+      style.minWidth,
+      widest + 2 * (style.inset + this.m.panel.border) + WIDTH_SLACK,
+    );
+  }
+
+  private boxPart(label: RichText, role: OperationRole): PlacedPart {
+    const style = ROLES[role];
+    return {
+      paint: 'box',
+      tone: style.tone,
+      align: 'center',
+      runs: label,
+      fontSize: this.fontSize(role),
+      weight: style.weight,
+      inset: style.inset,
+      radius: style.expert ? this.m.panel.radius.expert : this.m.panel.radius.node,
+    };
+  }
+
+  private sidePart(label: RichText): PlacedPart {
+    return {
+      paint: 'box',
+      tone: ROLES.side.tone,
+      align: 'center',
+      runs: label,
+      fontSize: this.fontSize('side'),
+      weight: PLAIN,
+      inset: ROLES.side.inset,
+      radius: this.m.panel.radius.node,
+    };
+  }
+
+  private placeResidual(
+    node: Extract<FlowNode, { kind: 'residual' }>,
+    top: number,
+    path: string,
+    container: Rect | undefined,
+  ): Item {
+    const size = this.m.node.operator;
+    const sum = rect(this.axis - (size >> 1), top, size, size);
+    const sumKey = `${node.id}#plus`;
+    this.add(node.id, sumKey, `${path}.plus`, 'residual', sum, {
+      paint: 'operator',
+      operator: 'add',
+      fontSize: this.m.type.node + 10,
+    }, container);
+
+    let cursor = bottom(sum) + this.m.gaps.flow;
+    let previousKey = sumKey;
+    let previousArea = sum;
+    let last: Rect = sum;
+
+    for (const [index, child] of node.children.entries()) {
+      const item = this.placeOperation(child, cursor, `${path}.children[${index}]`, container);
+      this.wire(child.id, previousKey, 'flow', [
+        item.head,
+        point(axisOf(previousArea), bottom(previousArea)),
+      ]);
+      previousKey = child.id;
+      previousArea = item.rect;
+      last = item.rect;
+      cursor = bottom(item.rect) + this.m.gaps.flow;
+    }
+
+    const record: ResidualRecord = {
+      id: node.id,
+      key: sumKey,
+      sum,
+      tail: point(axisOf(last), bottom(last)),
+    };
+    this.residuals.push(record);
+
+    return {
+      id: node.id,
+      head: point(axisOf(sum), sum.y),
+      tail: record.tail,
+      rect: union(sum, last),
+      open: record,
+    };
+  }
+
+  private placeStack(
+    stack: Stack,
+    top: number,
+    path: string,
+    container: Rect | undefined,
+  ): Item {
+    const childrenStart = this.nodes.length;
+    const residualsStart = this.residuals.length;
+    const children = this.placeList(
+      stack.children,
+      top + this.m.stack.padTop,
+      `${path}.children`,
+      container,
+    );
+    const childrenEnd = this.nodes.length;
+
+    let half = 0;
+    for (const node of this.nodes.slice(childrenStart, childrenEnd)) {
+      if (this.sides.has(node.key) || node.kind === 'decoration') continue;
+      half = Math.max(
+        half,
+        Math.abs(left(node.rect) - this.axis),
+        Math.abs(right(node.rect) - this.axis),
+      );
+    }
+    const inset = stack.tier === 'outer' ? this.m.stack.insetOuter : this.m.stack.insetInner;
+    const panelHalf = Math.max(half + inset, inset + 120);
+    const panel = rect(
+      this.axis - panelHalf,
+      top,
+      panelHalf * 2,
+      bottom(children.rect) + this.m.stack.padBottom - top,
+    );
+
+    this.add(
+      stack.id,
+      stack.id,
+      path,
+      'stack',
+      panel,
+      {
+        paint: 'panel',
+        fill: stack.tier === 'outer' ? 'outer' : 'repeat',
+        stroke: 'ink',
+        dashed: false,
+        radius: stack.tier === 'outer' ? this.m.panel.radius.outer : this.m.panel.radius.repeat,
+        width: this.m.panel.border,
+      },
+      container,
+    );
+
+    for (let index = childrenStart; index < this.nodes.length; index++) {
+      this.outside[index] = panel;
+    }
+    for (const record of this.residuals.slice(residualsStart)) {
+      record.laneX ??= right(panel) - this.m.lane.residual;
+    }
+
+    if (stack.repeat !== undefined) {
+      this.placeRepeat(stack, panel, path);
+    }
+
+    if (children.open !== undefined) {
+      children.open.floor = bottom(panel);
+    }
+
+    return {
+      id: stack.id,
+      head: children.head,
+      tail: children.tail,
+      rect: panel,
+      ...(children.open !== undefined ? { open: children.open } : {}),
+    };
+  }
+
+  private placeRepeat(stack: Stack, panel: Rect, path: string): void {
+    const times = stack.repeat?.times ?? 0;
+    const runs: RichText = [{ em: String(times) }, ' ×'];
+    const measured = measureRichText(runs, this.m.type.count, STRONG);
+    const countWidth = Math.max(...measured.lines) + 12;
+    const countHeight = Math.round(this.m.type.count * 1.2);
+    this.add(
+      stack.id,
+      `${stack.id}#count`,
+      `${path}.repeat`,
+      'decoration',
+      rect(left(panel) - countWidth + 12, bottom(panel) - countHeight + 10, countWidth, countHeight),
+      {
+        paint: 'text',
+        runs,
+        tone: 'ink',
+        align: 'start',
+        fontSize: this.m.type.count,
+        weight: STRONG,
+        lineHeight: countHeight,
+      },
+    );
+    this.add(
+      stack.id,
+      `${stack.id}#brace`,
+      `${path}.brace`,
+      'decoration',
+      rect(left(panel) + 16, bottom(panel) - 128, 26, 116),
+      { paint: 'brace' },
+    );
+  }
+
+  // ------------------------------------------------------------------- details
+
+  private placeDetails(top: number): void {
+    let cursor = top;
+
+    for (const [index, detail] of this.doc.details.entries()) {
+      const path = `details[${index}]`;
+      const size = this.bodySize(detail.body);
+      const origin = rect(
+        this.m.canvas.width - this.m.canvas.right - size.width,
+        cursor,
+        size.width,
+        size.height,
+      );
+      const container: Rect = { ...origin };
+
+      if (detail.body.kind === 'swiglu') {
+        this.placeDetailTitle(detail, origin, path);
+        this.placeSwiGLU(detail.body, origin, path, container);
+      } else {
+        this.placeMoE(detail, detail.body, origin, path, container);
+      }
+
+      this.add(detail.id, detail.id, path, 'detail', origin, {
+        paint: 'panel',
+        fill: detail.tone === 'accent' ? 'none' : 'detail',
+        stroke: detail.tone === 'accent' ? 'accent' : 'ink',
+        dashed: true,
+        radius: this.m.panel.radius.detail,
+        width: this.m.panel.border,
+      });
+
+      const below = this.doc.notes.filter(
+        (note) => note.anchor === detail.id && note.position.startsWith('below'),
+      );
+      const reserved = below.reduce(
+        (sum, note) => sum + this.noteSize(note).height + this.m.gaps.note,
+        0,
+      );
+      cursor = bottom(origin) + this.m.gaps.detail + reserved;
+    }
+
+    for (const detail of this.doc.details) {
+      const target = this.rectOf(detail.id);
+      const source = this.rectOf(detail.anchor);
+      if (target === undefined || source === undefined) continue;
+      const points =
+        target.y + (target.height >> 1) < source.y
+          ? [point(source.x, source.y), point(target.x + 50, bottom(target))]
+          : [
+              point(right(source), source.y + (source.height >> 1)),
+              point(target.x, target.y + (target.height >> 1)),
+            ];
+      this.wire(detail.anchor, detail.id, 'detail', points, detail.tone === 'accent');
     }
   }
-}
 
-function dedupe(points: readonly Point[]): readonly Point[] {
-  const out: Point[] = [];
-  for (const point of points) {
-    const previous = out[out.length - 1];
-    if (previous !== undefined && previous.x === point.x && previous.y === point.y) continue;
-    out.push(point);
-  }
-  return out;
-}
-
-function elbow(from: Point, to: Point, lane: number): readonly Point[] {
-  const x = Math.min(Math.max(lane, Math.min(from.x, to.x)), Math.max(from.x, to.x));
-  return dedupe([from, { x, y: from.y }, { x, y: to.y }, to]);
-}
-
-function materialize(
-  specs: readonly WireSpec[],
-  items: readonly PlacedNode[],
-  m: Metrics,
-): readonly Wire[] {
-  const areas = new Map<string, Rect>();
-  for (const item of items) {
-    if (!areas.has(item.key)) areas.set(item.key, item.rect);
+  private placeDetailTitle(detail: Detail, origin: Rect, path: string): void {
+    const height = this.m.node.detailTitle;
+    this.add(
+      detail.id,
+      `${detail.id}#title`,
+      `${path}.title`,
+      'decoration',
+      rect(origin.x, origin.y - height - 6, origin.width, height),
+      {
+        paint: 'text',
+        runs: detail.title ?? [],
+        tone: 'ink',
+        align: 'start',
+        fontSize: this.m.type.node + 4,
+        weight: STRONG,
+        lineHeight: height,
+      },
+    );
   }
 
-  const wires: Wire[] = [];
-  for (const spec of specs) {
-    const from = areas.get(spec.from);
-    const to = areas.get(spec.to);
-    if (from === undefined || to === undefined) continue;
+  private bodySize(body: DetailBody): { width: number; height: number } {
+    if (body.kind === 'swiglu') {
+      const pad = 38;
+      const gap = 24;
+      const part = this.partHeight();
+      const leftWidth = Math.max(
+        this.partWidth(body.input.label),
+        this.partWidth(body.activation.label),
+        this.partWidth(body.output.label),
+      );
+      const gateWidth = this.partWidth(body.gate.label);
+      return {
+        width: pad * 2 + leftWidth + gap + gateWidth,
+        height: BODY_PAD * 2 + 3 * part + 2 * ROW_GAP,
+      };
+    }
+    const pad = 18;
+    const gap = 112;
+    const expert = Math.max(
+      252,
+      this.partWidth(body.shared.label),
+      this.partWidth(body.routed.label),
+    );
+    return { width: pad * 2 + expert * 2 + gap, height: MOE_ROUTER_Y + ROLES.router.height + 128 };
+  }
 
-    let points: readonly Point[];
-    switch (spec.kind) {
-      case 'flow': {
-        const start = anchorPoint(from, spec.fromAnchor);
-        const end = anchorPoint(to, spec.toAnchor);
-        points =
-          start.x === end.x
-            ? dedupe([start, end])
-            : dedupe([
-                start,
-                { x: start.x, y: Math.round((start.y + end.y) / 2) },
-                { x: end.x, y: Math.round((start.y + end.y) / 2) },
-                end,
-              ]);
-        break;
-      }
-      case 'side': {
-        const start = anchorPoint(from, { side: 'right' });
-        const end = anchorPoint(to, { side: 'left' });
-        const lane = Math.round((start.x + end.x) / 2);
-        points =
-          start.y === end.y
-            ? dedupe([start, end])
-            : dedupe([start, { x: lane, y: start.y }, { x: lane, y: end.y }, end]);
-        break;
-      }
-      case 'detail': {
-        const start = anchorPoint(from, { side: 'right' });
-        const end = anchorPoint(to, { side: 'left' });
-        points =
-          end.x <= start.x
-            ? dedupe([start, end])
-            : [start, { x: Math.max(start.x, end.x - m.lanes.detail), y: start.y }, {
-                x: Math.max(start.x, end.x - m.lanes.detail),
-                y: end.y,
-              }, end];
-        break;
-      }
-      case 'note': {
-        const left = to.x + to.width <= from.x;
-        const right = to.x >= from.x + from.width;
-        if (left || right) {
-          const start = anchorPoint(from, { side: left ? 'left' : 'right' });
-          const end = anchorPoint(to, { side: left ? 'right' : 'left' });
-          const lane = left
-            ? Math.min(start.x, end.x + m.lanes.note)
-            : Math.max(start.x, end.x - m.lanes.note);
-          points =
-            start.y === end.y
-              ? dedupe([start, end])
-              : dedupe([start, { x: lane, y: start.y }, { x: lane, y: end.y }, end]);
-          break;
-        }
-        const below = to.y >= from.y + from.height;
-        if (below) {
-          const start = anchorPoint(from, { side: 'bottom' });
-          const end = anchorPoint(to, { side: 'top' });
-          const lane = Math.max(start.y, end.y - m.lanes.note);
-          points =
-            start.x === end.x
-              ? dedupe([start, end])
-              : dedupe([start, { x: start.x, y: lane }, { x: end.x, y: lane }, end]);
-          break;
-        }
-        const start = anchorPoint(from, { side: 'top' });
-        const end = anchorPoint(to, { side: 'bottom' });
-        const lane = Math.min(start.y, end.y + m.lanes.note);
-        points =
-          start.x === end.x
-            ? dedupe([start, end])
-            : dedupe([start, { x: start.x, y: lane }, { x: end.x, y: lane }, end]);
-        break;
-      }
-      case 'residual': {
-        const start = anchorPoint(from, { side: 'bottom' });
-        const end = anchorPoint(to, { side: 'right' });
-        const laneArea = areas.get(spec.lane);
-        const lane =
-          (laneArea === undefined ? from.x + from.width : laneArea.x + laneArea.width) +
-          spec.laneOffset;
-        points = dedupe([
-          start,
-          { x: lane, y: start.y },
-          { x: lane, y: end.y },
-          end,
-        ]);
-        break;
-      }
-      case 'bus': {
-        const centers = spec.children
-          .map((key) => areas.get(key))
-          .filter((area): area is Rect => area !== undefined)
-          .map((area) => centerX(area));
-        if (centers.length < 2) continue;
-        const y = from.y + from.height + spec.offset;
-        const min = Math.min(...centers);
-        const max = Math.max(...centers);
-        if (min === max) continue;
-        points = [
-          { x: min, y },
-          { x: max, y },
-        ];
-        break;
-      }
-      case 'feed': {
-        const y = from.y + from.height + spec.offset;
-        const x = centerX(to);
-        points = dedupe([
-          { x, y },
-          { x, y: to.y + to.height },
-        ]);
-        break;
-      }
+  private partHeight(): number {
+    return 66;
+  }
+
+  private partWidth(label: RichText): number {
+    const measured = measureRichText(label, this.m.type.node - 4, PLAIN);
+    return Math.max(200, Math.max(...measured.lines) + 2 * (20 + this.m.panel.border) + WIDTH_SLACK);
+  }
+
+  private partPart(label: RichText, tone: BoxTone, expert = false): PlacedPart {
+    return {
+      paint: 'box',
+      tone,
+      align: 'center',
+      runs: label,
+      fontSize: this.m.type.node - 4,
+      weight: PLAIN,
+      inset: expert ? 18 : 20,
+      radius: expert ? this.m.panel.radius.expert : this.m.panel.radius.node,
+    };
+  }
+
+  private placeSwiGLU(
+    body: SwiGLU,
+    origin: Rect,
+    path: string,
+    container: Rect,
+  ): void {
+    const pad = 38;
+    const rowH = this.partHeight();
+    const leftWidth = Math.max(
+      this.partWidth(body.input.label),
+      this.partWidth(body.activation.label),
+      this.partWidth(body.output.label),
+    );
+    const gateWidth = this.partWidth(body.gate.label);
+    const leftX = origin.x + pad;
+    const gateX = leftX + leftWidth + 24;
+
+    const topRow = origin.y + BODY_PAD;
+    const middleRow = topRow + rowH + ROW_GAP;
+    const bottomRow = middleRow + rowH + ROW_GAP;
+
+    const output = rect(leftX, topRow, leftWidth, rowH);
+    const activation = rect(leftX, middleRow, leftWidth, rowH);
+    const input = rect(leftX, bottomRow, leftWidth, rowH);
+    const gate = rect(gateX, middleRow, gateWidth, rowH);
+
+    this.add(body.output.id, body.output.id, `${path}.body.output`, 'operation', output,
+      this.partPart(body.output.label, 'plain'), container);
+    this.add(body.activation.id, body.activation.id, `${path}.body.activation`, 'operation',
+      activation, this.partPart(body.activation.label, 'plain'), container);
+    this.add(body.input.id, body.input.id, `${path}.body.input`, 'operation', input,
+      this.partPart(body.input.label, 'plain'), container);
+    this.add(body.gate.id, body.gate.id, `${path}.body.gate`, 'operation', gate,
+      this.partPart(body.gate.label, 'plain'), container);
+
+    const size = this.m.node.multiply;
+    const multiply = rect(
+      leftX + leftWidth - (size >> 1),
+      topRow + rowH + ((ROW_GAP - size) >> 1),
+      size,
+      size,
+    );
+    this.add(body.id, `${body.id}#multiply`, `${path}.body.multiply`, 'decoration', multiply, {
+      paint: 'operator',
+      operator: 'multiply',
+      fontSize: this.m.type.node,
+    }, container);
+
+    this.wire(body.input.id, body.activation.id, 'flow', [
+      point(axisOf(input), input.y),
+      point(axisOf(activation), bottom(activation)),
+    ]);
+    this.wire(body.activation.id, body.output.id, 'flow', [
+      point(axisOf(activation), activation.y),
+      point(axisOf(output), bottom(output)),
+    ]);
+    const join = multiply.y + (multiply.height >> 1);
+    this.wire(
+      body.gate.id,
+      `${body.id}#multiply`,
+      'flow',
+      [point(axisOf(gate), gate.y), point(axisOf(gate), join), point(right(multiply), join)],
+      false,
+      false,
+    );
+    this.wire(
+      `${body.id}#multiply`,
+      body.activation.id,
+      'flow',
+      [point(left(multiply), join), point(axisOf(activation), join)],
+      false,
+      false,
+    );
+  }
+
+  private placeMoE(
+    detail: Detail,
+    body: MoE,
+    origin: Rect,
+    path: string,
+    container: Rect,
+  ): void {
+    const pad = 18;
+    const expertWidth = Math.max(
+      252,
+      this.partWidth(body.shared.label),
+      this.partWidth(body.routed.label),
+    );
+    const expertHeight = ROLES.expert.height;
+    const sumSize = this.m.node.operator;
+    const centerX = origin.x + (origin.width >> 1);
+
+    const sum = rect(centerX - (sumSize >> 1), origin.y + 100, sumSize, sumSize);
+    const shared = rect(origin.x + pad, origin.y + MOE_EXPERT_Y, expertWidth, expertHeight);
+    const routed = rect(right(shared) + 112, origin.y + MOE_EXPERT_Y, expertWidth, expertHeight);
+    const routerWidth = Math.max(148, this.partWidth(body.router.label));
+    const router = rect(
+      centerX - (routerWidth >> 1),
+      origin.y + MOE_ROUTER_Y,
+      routerWidth,
+      ROLES.router.height,
+    );
+
+    this.add(body.id, `${body.id}#sum`, `${path}.body.sum`, 'decoration', sum, {
+      paint: 'operator',
+      operator: 'add',
+      fontSize: this.m.type.node + 10,
+    }, container);
+    this.add(body.router.id, body.router.id, `${path}.body.router`, 'operation', router,
+      this.partPart(body.router.label, 'accent', true), container);
+
+    for (const [key, expert, box] of [
+      ['shared', body.shared, shared],
+      ['routed', body.routed, routed],
+    ] as const) {
+      this.add(expert.id, expert.id, `${path}.body.${key}`, 'operation', box,
+        this.partPart(expert.label, 'muted', true), container);
+      const badgeWidth = Math.max(
+        this.m.node.badgeWidth,
+        widthOf(expert.badge, this.m.type.badge, STRONG) + 14,
+      );
+      this.add(expert.id, `${expert.id}#badge`, `${path}.body.${key}.badge`, 'decoration',
+        rect(
+          right(box) - badgeWidth,
+          bottom(box) - this.m.gaps.badge,
+          badgeWidth,
+          this.m.node.badgeHeight,
+        ),
+        {
+          paint: 'badge',
+          text: expert.badge,
+          tone: key === 'shared' ? 'ink' : 'accent',
+          fontSize: this.m.type.badge,
+          weight: STRONG,
+        },
+        container,
+      );
+      this.wire(body.router.id, expert.id, 'flow', [
+        point(axisOf(router), router.y),
+        point(axisOf(box), bottom(box)),
+      ]);
+      this.wire(expert.id, `${body.id}#sum`, 'flow', [
+        point(axisOf(box), box.y),
+        point(axisOf(sum), bottom(sum)),
+      ]);
+    }
+
+    const dots = this.m.node.ellipsis;
+    this.add(body.id, `${body.id}#ellipsis`, `${path}.body.ellipsis`, 'decoration',
+      rect(centerX - (dots.width >> 1), shared.y + expertHeight + 50, dots.width, dots.dot),
+      { paint: 'ellipsis', dot: dots.dot, gap: dots.gap },
+      container,
+    );
+    this.wire(`${body.id}#input`, body.router.id, 'flow', [
+      point(axisOf(router), bottom(router) + 70),
+      point(axisOf(router), bottom(router)),
+    ]);
+
+    if (detail.title !== undefined) {
+      const width = Math.min(origin.width - 40, 480);
+      const height = this.m.node.detailTitle;
+      this.add(detail.id, `${detail.id}#title`, `${path}.title`, 'decoration',
+        rect(right(origin) - 20 - width, origin.y + 40, width, height),
+        {
+          paint: 'text',
+          runs: detail.title,
+          tone: 'accent',
+          align: 'end',
+          fontSize: this.m.type.node + 4,
+          weight: STRONG,
+          lineHeight: height,
+        },
+        container,
+      );
+    }
+  }
+
+  // --------------------------------------------------------------------- notes
+
+  /**
+   * Measure a note. Text keeps its own lines; a bulleted list is wrapped to a
+   * column so a long resource list stays under its panel instead of running off
+   * the canvas. Wrapping happens here, not in CSS, so the check and the paint
+   * read the same line breaks.
+   */
+  private noteSize(note: Note): NoteBox {
+    const cap = note.bullets === undefined ? undefined : NOTE_COLUMN;
+    const text =
+      note.text === undefined
+        ? undefined
+        : wrap(note.text, this.m.type.note, STRONG, cap);
+    const bullets = (note.bullets ?? []).map((bullet) =>
+      wrap(['• ', ...bullet], this.m.type.bullet, PLAIN, cap),
+    );
+    const widths = [
+      ...(text === undefined ? [] : text.widths),
+      ...bullets.flatMap((bullet) => bullet.widths),
+    ];
+    const width = Math.max(...widths, 40) + 12;
+    const textHeight = text === undefined ? 0 : text.count * this.m.type.line;
+    const bulletHeight = bullets.reduce(
+      (sum, bullet) => sum + bullet.count * this.m.type.line + 4,
+      0,
+    );
+    return {
+      width,
+      height: textHeight + bulletHeight + 4,
+      ...(text !== undefined ? { runs: text.text } : {}),
+      bullets: bullets.map((bullet) => bullet.text),
+    };
+  }
+
+  private placeNotes(): void {
+    // A list under a detail panel keeps the space the band reserved for it;
+    // every other note avoids the list instead of pushing it off the canvas.
+    const detailIds = new Set(this.doc.details.map((detail) => detail.id as string));
+    const rank = (note: Note): number =>
+      note.position.startsWith('below') && detailIds.has(note.anchor) ? 0 : 1;
+    const order = this.doc.notes
+      .map((note, index) => ({ note, index }))
+      .sort((a, b) => rank(a.note) - rank(b.note) || a.index - b.index);
+
+    for (const { note, index } of order) {
+      const size = this.noteSize(note);
+      const anchor = this.rectOf(note.anchor);
+      if (anchor === undefined) continue;
+      const outside = this.outsideOf(note.anchor);
+        const want = this.noteRect(note, size, anchor, outside);
+
+      const within = (area: Rect): Rect => {
+        const limit = this.m.canvas.width - this.m.canvas.right - area.width;
+        return rect(
+          Math.round(Math.max(this.m.canvas.left, Math.min(area.x, limit))),
+          Math.max(0, area.y),
+          area.width,
+          area.height,
+        );
+      };
+
+      const placed = this.avoid(within(want), within, note.position.startsWith('above'));
+      this.add(note.id, note.id, `notes[${index}]`, 'note', placed, {
+        paint: 'note',
+        ...(size.runs !== undefined ? { runs: size.runs } : {}),
+        bullets: size.bullets,
+        fontSize: this.m.type.note,
+        weight: STRONG,
+        lineHeight: this.m.type.line,
+      });
+      this.noteLeader(note.anchor, note.id, anchor, placed);
+    }
+  }
+
+  private noteRect(
+    note: Note,
+    size: { width: number; height: number },
+    anchor: Rect,
+    outside: Rect,
+  ): Rect {
+    const gap = this.m.gaps.note;
+    const above = Math.round(outside.y - gap - size.height);
+    const rightX = Math.round(right(outside) + gap);
+    const leftX = Math.round(outside.x - gap - size.width);
+    const belowY = Math.round(Math.max(bottom(anchor), bottom(outside)) + gap);
+    const anchorRight = Math.round(right(anchor) + gap);
+    const anchorLeft = Math.round(anchor.x - gap - size.width);
+
+    switch (note.position) {
+      case 'right':
+        return rect(rightX, Math.round(bottom(anchor) + gap), size.width, size.height);
+      case 'left':
+        return rect(leftX, Math.round(bottom(anchor) + gap), size.width, size.height);
+      case 'above-left':
+        return rect(anchorLeft, above, size.width, size.height);
+      case 'above':
+        return rect(this.aligned(note, anchor, size.width), above, size.width, size.height);
+      case 'above-right':
+        return rect(anchorRight, above, size.width, size.height);
+      case 'below-left':
+        return rect(anchorLeft, belowY, size.width, size.height);
+      case 'below':
+        return rect(this.aligned(note, anchor, size.width), belowY, size.width, size.height);
+      case 'below-right':
+        return rect(anchorRight, belowY, size.width, size.height);
       default: {
-        const _exhaustive: never = spec;
+        const _exhaustive: never = note.position;
         return _exhaustive;
       }
     }
-
-    if (points.length < 2) continue;
-    wires.push({ from: spec.from, to: spec.to, kind: kindOf(spec), points });
   }
 
-  return wires;
-}
+  private aligned(note: Note, anchor: Rect, width: number): number {
+    switch (note.align) {
+      case 'end':
+        return Math.round(right(anchor) - width);
+      case 'start':
+        return Math.round(anchor.x);
+      default:
+        return Math.round(anchor.x + (anchor.width >> 1) - (width >> 1));
+    }
+  }
 
-function kindOf(spec: WireSpec): WireKind {
-  switch (spec.kind) {
-    case 'flow':
-    case 'side':
-    case 'detail':
-    case 'note':
-    case 'residual':
-    case 'bus':
-      return spec.kind;
-    case 'feed':
-      return 'flow';
-    default: {
-      const _exhaustive: never = spec;
-      return _exhaustive;
+  /** Push a note clear of earlier notes and of painted panels and boxes. */
+  private avoid(candidate: Rect, within: (area: Rect) => Rect, upward: boolean): Rect {
+    let area = candidate;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const blockers = [...this.noteRects, ...this.solids].filter((other) =>
+        crosses(area, other),
+      );
+      if (blockers.length === 0) return area;
+      area = within({
+        ...area,
+        y: upward
+          ? Math.round(Math.min(...blockers.map((other) => other.y)) - this.m.gaps.note - area.height)
+          : Math.round(Math.max(...blockers.map(bottom)) + this.m.gaps.note),
+      });
+    }
+    return area;
+  }
+
+  private noteLeader(anchorKey: string, noteKey: string, anchor: Rect, note: Rect): void {
+    const noteCx = note.x + (note.width >> 1);
+    const noteCy = note.y + (note.height >> 1);
+    const anchorCx = anchor.x + (anchor.width >> 1);
+    const anchorCy = anchor.y + (anchor.height >> 1);
+    const clamp = (value: number, low: number, high: number): number =>
+      Math.max(low, Math.min(value, high));
+
+    if (Math.abs(noteCx - anchorCx) >= Math.abs(noteCy - anchorCy)) {
+      const east = noteCx >= anchorCx;
+      this.wire(noteKey, anchorKey, 'note', [
+        point(east ? note.x : right(note), clamp(anchorCy, note.y + 8, bottom(note) - 8)),
+        point(east ? right(anchor) : left(anchor), anchorCy),
+      ]);
+      return;
+    }
+    const south = noteCy >= anchorCy;
+    this.wire(noteKey, anchorKey, 'note', [
+      point(clamp(anchorCx, note.x + 8, right(note) - 8), south ? note.y : bottom(note)),
+      point(anchorCx, south ? bottom(anchor) : anchor.y),
+    ]);
+  }
+
+  // ------------------------------------------------------------------ entrance
+
+  private placeEntrance(main: ListItem): void {
+    const entrance = this.doc.entrance;
+    if (entrance === undefined) return;
+    const measured = measureRichText(entrance, this.m.type.node + 4, PLAIN);
+    const width = Math.max(...measured.lines) + 24;
+    const area = rect(
+      this.axis - (width >> 1),
+      bottom(main.rect) + this.m.gaps.entrance,
+      width,
+      measured.count * this.m.type.line,
+    );
+    this.add(this.doc.id, `${this.doc.id}#entrance`, 'entrance', 'decoration', area, {
+      paint: 'text',
+      runs: entrance,
+      tone: 'ink',
+      align: 'center',
+      fontSize: this.m.type.node + 4,
+      weight: PLAIN,
+      lineHeight: this.m.type.line,
+    });
+    this.closeResidual(main.open, { x: this.axis, y: area.y });
+    this.wire(`${this.doc.id}#entrance`, main.id, 'flow', [
+      point(this.axis, area.y),
+      point(this.axis, main.tail.y),
+    ]);
+  }
+
+  // ------------------------------------------------------------------ residual
+
+  private closeResidual(record: ResidualRecord | undefined, next: Point): void {
+    if (record === undefined) return;
+    const from = record.tail.y;
+    const to = record.floor === undefined ? next.y : Math.min(next.y, record.floor);
+    record.connectorY = Math.round((from + Math.max(from, to)) / 2);
+  }
+
+  private finishResiduals(): void {
+    for (const record of this.residuals) {
+      const laneX = record.laneX ?? this.axis + this.m.stack.insetInner - this.m.lane.residual;
+      const tapY = record.connectorY ?? record.tail.y;
+      const sumCy = record.sum.y + (record.sum.height >> 1);
+      this.wire(record.id, record.key, 'residual', [
+        point(axisOf(record.sum), tapY),
+        point(laneX, tapY),
+        point(laneX, sumCy),
+        point(right(record.sum), sumCy),
+      ]);
     }
   }
 }
 
-export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRICS): PlacedDiagram {
-  const m = metrics;
-  const leftNotes = doc.notes.filter((note) => note.place === 'left');
-  const rightNotes = doc.notes.filter((note) => note.place === 'right');
-  const footerNotes = doc.notes.filter((note) => note.place === 'footer');
-  const detailNotes = doc.notes.filter((note) => note.place === 'detail');
+/** The router row inside a MoE body, measured from the panel top. */
+const MOE_EXPERT_Y = 270;
+const MOE_ROUTER_Y = 504;
 
-  const sideOps = hasSideOps(doc.main);
-  const reserveSide = sideOps ? m.columns.side + m.gaps.row : 0;
-  const reserveLeft = leftNotes.length > 0 ? m.columns.note + m.gaps.note : 0;
-  const laneX = sideOps ? m.canvas.marginX + reserveLeft : undefined;
-  const mainX = m.canvas.marginX + reserveLeft + reserveSide;
-  const mainRight = mainX + m.columns.main;
-  const rightNoteX = mainRight + m.gaps.detail;
-  const detailX =
-    rightNotes.length > 0
-      ? rightNoteX + m.columns.note + m.gaps.detail
-      : mainRight + m.gaps.detail;
-  const contentRight =
-    doc.details.length > 0 || detailNotes.length > 0
-      ? detailX + m.columns.detail
-      : rightNotes.length > 0
-        ? rightNoteX + m.columns.note
-        : mainRight;
-  const width = doc.width ?? Math.max(m.canvas.width, contentRight + m.canvas.marginX);
-  const innerWidth = width - m.canvas.marginX * 2;
+/** A measured note: its box, its wrapped text, and its wrapped bullets. */
+interface NoteBox {
+  readonly width: number;
+  readonly height: number;
+  readonly runs?: RichText;
+  readonly bullets: readonly RichText[];
+}
 
-  const items: PlacedNode[] = [];
-  const wires: WireSpec[] = [];
-  const paths = new Map<string, string>();
+/** Widest a bulleted note column may grow before its lines wrap. */
+const NOTE_COLUMN = 560;
 
-  const titleLines = measureRichText(doc.title, m.type.title, m.type.strong).count;
-  const titleHeight = titleLines * m.type.titleLine;
-  const titleArea = rect(m.canvas.marginX, m.canvas.marginY, innerWidth, titleHeight);
-  items.push(
-    text(
-      doc.id,
-      `${doc.id}#title`,
-      'title',
-      titleArea,
-      doc.title,
-      'accent',
-      'start',
-      m.type.title,
-      m.type.strong,
-      m.type.titleLine,
-    ),
-  );
+/**
+ * Wrap rich text to a pixel budget, keeping every run and every authored break.
+ * Words are split on spaces; an emphasised run stays one atom.
+ */
+function wrap(
+  runs: RichText,
+  fontSize: number,
+  weight: TextWeight,
+  cap: number | undefined,
+): { text: RichText; widths: number[]; count: number } {
+  const atom = (text: string, strong: boolean): number =>
+    widthOf(text, fontSize, strong ? STRONG : weight);
+  const lines: RichText[] = [];
+  let line: (string | { readonly em: string } | { readonly br: true })[] = [];
+  let width = 0;
+  const widths: number[] = [];
 
-  const contentTop = m.canvas.marginY + titleHeight + m.gaps.section;
-  const main = placeSequence(
-    doc.main,
-    (index) => `main[${index}]`,
-    mainX,
-    m.columns.main,
-    contentTop,
-    m,
-    laneX,
-  );
-  items.push(...main.items);
-  wires.push(...main.wires);
-  const mainBottom = contentTop + main.height;
-
-  let detailCursor = contentTop;
-  let detailBottom = contentTop;
-  doc.details.forEach((detailNode, index) => {
-    const placed = placeDetail(detailNode, detailX, detailCursor, `details[${index}]`, m);
-    items.push(...placed.items);
-    wires.push(...placed.wires);
-    wires.push({ kind: 'detail', from: detailNode.anchor, to: detailNode.id });
-    detailCursor += placed.height + m.gaps.detail;
-    detailBottom = detailCursor - m.gaps.detail;
-  });
-
-  const areas = new Map<string, Rect>();
-  const byPath = new Map<string, Rect>();
-  for (const item of items) {
-    if (!areas.has(item.key)) areas.set(item.key, item.rect);
-    if (!byPath.has(item.path)) byPath.set(item.path, item.rect);
-    if (!paths.has(item.id)) paths.set(item.id, item.path);
-  }
-
-  const anchorArea = (id: NodeId): Rect | undefined => {
-    const path = paths.get(id);
-    return path === undefined ? undefined : byPath.get(path);
+  const finish = (): void => {
+    let last = line[line.length - 1];
+    while (typeof last === 'string' && last.trim() === '' && line.length > 1) {
+      line.pop();
+      last = line[line.length - 1];
+    }
+    widths.push(width);
+    lines.push(line);
+    line = [];
+    width = 0;
   };
 
-  let leftCursor = contentTop;
-  for (const noteItem of leftNotes) {
-    const height = noteHeight(noteItem, m);
-    const anchor = noteItem.anchor === undefined ? undefined : anchorArea(noteItem.anchor);
-    const wanted =
-      anchor === undefined
-        ? leftCursor
-        : anchor.y + Math.round(anchor.height / 2) - Math.round(height / 2);
-    const y = Math.max(leftCursor, wanted);
-    const placed = placeNote(noteItem, rect(m.canvas.marginX, y, m.columns.note, height), `notes[${doc.notes.indexOf(noteItem)}]`, m);
-    items.push(placed.item);
-    wires.push(...placed.wires);
-    leftCursor = y + height + m.gaps.note;
+  for (const run of runs) {
+    if (typeof run !== 'string') {
+      if ('br' in run) {
+        finish();
+        continue;
+      }
+      const measured = atom(run.em, true);
+      if (cap !== undefined && width + measured > cap && line.length > 0) finish();
+      line.push(run);
+      width += measured;
+      continue;
+    }
+    for (const word of run.match(/\s+|\S+/g) ?? []) {
+      const measured = atom(word, false);
+      if (word.trim() === '') {
+        if (line.length > 0) {
+          line.push(word);
+          width += measured;
+        }
+        continue;
+      }
+      if (cap !== undefined && width + measured > cap && line.length > 0) finish();
+      line.push(word);
+      width += measured;
+    }
   }
+  if (line.length > 0 || lines.length === 0) finish();
 
-  let rightCursor = contentTop;
-  for (const noteItem of rightNotes) {
-    const height = noteHeight(noteItem, m);
-    const anchor = noteItem.anchor === undefined ? undefined : anchorArea(noteItem.anchor);
-    const wanted =
-      anchor === undefined
-        ? rightCursor
-        : anchor.y + Math.round(anchor.height / 2) - Math.round(height / 2);
-    const y = Math.max(rightCursor, wanted);
-    const placed = placeNote(noteItem, rect(rightNoteX, y, m.columns.note, height), `notes[${doc.notes.indexOf(noteItem)}]`, m);
-    items.push(placed.item);
-    wires.push(...placed.wires);
-    rightCursor = y + height + m.gaps.note;
-  }
-
-  let detailNoteCursor = detailCursor;
-  let detailNoteBottom = detailBottom;
-  for (const noteItem of detailNotes) {
-    const height = noteHeight(noteItem, m);
-    const placed = placeNote(
-      noteItem,
-      rect(detailX, detailNoteCursor, m.columns.detail, height),
-      `notes[${doc.notes.indexOf(noteItem)}]`,
-      m,
-    );
-    items.push(placed.item);
-    wires.push(...placed.wires);
-    detailNoteCursor += height + m.gaps.detail;
-    detailNoteBottom = detailNoteCursor - m.gaps.detail;
-  }
-
-  let contentBottom = Math.max(mainBottom, detailBottom, detailNoteBottom);
-  if (leftNotes.length > 0) contentBottom = Math.max(contentBottom, leftCursor - m.gaps.note);
-  if (rightNotes.length > 0) contentBottom = Math.max(contentBottom, rightCursor - m.gaps.note);
-
-  let footerBottom = contentBottom;
-  if (footerNotes.length > 0) {
-    const footerTop = contentBottom + m.gaps.section;
-    const each = Math.floor(
-      (innerWidth - m.gaps.note * (footerNotes.length - 1)) / footerNotes.length,
-    );
-    let tallest = 0;
-    footerNotes.forEach((noteItem, index) => {
-      const height = noteHeight(noteItem, m);
-      tallest = Math.max(tallest, height);
-      const placed = placeNote(
-        noteItem,
-        rect(m.canvas.marginX + index * (each + m.gaps.note), footerTop, each, height),
-        `notes[${doc.notes.indexOf(noteItem)}]`,
-        m,
-      );
-      items.push(placed.item);
-      wires.push(...placed.wires);
-    });
-    footerBottom = footerTop + tallest;
-  }
-
-  const entranceTop =
-    doc.entrance === undefined ? footerBottom : footerBottom + m.gaps.section;
-  if (doc.entrance !== undefined) {
-    items.push(
-      text(
-        doc.id,
-        `${doc.id}#entrance`,
-        'entrance',
-        rect(m.canvas.marginX, entranceTop, innerWidth, m.type.line),
-        doc.entrance,
-        'ink',
-        'center',
-        m.type.small,
-        PLAIN,
-      ),
-    );
-  }
-
-  const height = Math.max(
-    m.canvas.minHeight,
-    (doc.entrance === undefined ? footerBottom : entranceTop + m.type.line) + m.canvas.marginY,
+  const text: RichText = lines.flatMap((content, index) =>
+    index === 0 ? content : [{ br: true } as const, ...content],
   );
+  return { text, widths, count: lines.length };
+}
 
-  const overridden = applyOverrides(items, doc.overrides, paths);
-
-  return {
-    width,
-    height,
-    nodes: overridden,
-    wires: materialize(wires, overridden, m),
-  };
+/** Vertical space between two siblings, by what the upper one hangs below it. */
+function gapBetween(upper: FlowNode, lower: FlowNode, m: Metrics): number {
+  if (upper.kind === 'stack' && upper.repeat !== undefined) return m.gaps.repeat;
+  if (upper.kind === 'stack' || lower.kind === 'stack') return m.gaps.panel;
+  if (upper.kind === 'residual' || lower.kind === 'residual') return m.gaps.block;
+  return m.gaps.flow;
 }

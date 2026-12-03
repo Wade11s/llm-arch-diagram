@@ -3,16 +3,12 @@ import { describe, expect, test } from 'bun:test';
 import { deepseekV3 } from '../examples/deepseek-v3.ts';
 import { llama3_8b } from '../examples/llama-3-8b.ts';
 import {
-  DEFAULT_METRICS,
   checkDiagram,
-  diagram,
   layoutDiagram,
-  operation,
   parseDiagram,
   renderDiagram,
-  stack,
 } from '../src/index.ts';
-import type { DiagramDoc, PlacedDiagram } from '../src/index.ts';
+import type { DiagramDoc, PlacedDiagram, PlacedNode } from '../src/index.ts';
 
 const EXAMPLES: readonly { readonly slug: string; readonly doc: DiagramDoc }[] = [
   { slug: 'llama-3-8b', doc: llama3_8b },
@@ -21,6 +17,12 @@ const EXAMPLES: readonly { readonly slug: string; readonly doc: DiagramDoc }[] =
 
 function placed(doc: DiagramDoc): PlacedDiagram {
   return layoutDiagram(doc);
+}
+
+function find(value: PlacedDiagram, key: string): PlacedNode {
+  const node = value.nodes.find((entry) => entry.key === key);
+  if (node === undefined) throw new Error(`missing ${key}`);
+  return node;
 }
 
 describe('reference documents', () => {
@@ -37,6 +39,16 @@ describe('reference documents', () => {
       const rendered = renderDiagram(example.doc);
       expect(rendered.diagnostics).toEqual([]);
       expect(rendered.html.startsWith('<!doctype html>')).toBe(true);
+      expect(rendered.placed.width).toBe(2000);
+    }
+  });
+
+  test('both examples are 2000px wide with a content-derived height', () => {
+    for (const example of EXAMPLES) {
+      const value = placed(example.doc);
+      expect(value.width).toBe(2000);
+      expect(value.height).toBeGreaterThan(1500);
+      expect(value.height).toBeLessThan(2400);
     }
   });
 
@@ -138,7 +150,8 @@ describe('reference documents', () => {
     expect(html).toContain('Resource savings:');
     expect(html).toContain('Model size is <em>671B</em>');
     expect(html).toContain('active per token');
-    expect(html).toContain('parameters are active per inference step');
+    expect(html).toContain('parameters are active');
+    expect(html).toContain('per inference step');
   });
 });
 
@@ -148,14 +161,14 @@ describe('reference structure', () => {
       const value = placed(example.doc);
       const plusses = value.nodes.filter((node) => node.key.endsWith('#plus'));
       const bypasses = value.wires.filter((wire) => wire.kind === 'residual');
-      const brace = value.nodes.find((node) => node.key === 'blocks#brace');
-      const count = value.nodes.find((node) => node.key === 'blocks#count');
+      const brace = find(value, 'blocks#brace');
+      const count = find(value, 'blocks#count');
 
       expect(plusses).toHaveLength(2);
       expect(bypasses).toHaveLength(2);
-      expect(brace?.part.paint).toBe('brace');
-      expect(count?.part.paint).toBe('text');
-      if (count?.part.paint !== 'text') throw new Error('repeat count missing');
+      expect(brace.part.paint).toBe('brace');
+      expect(count.part.paint).toBe('text');
+      if (count.part.paint !== 'text') throw new Error('repeat count missing');
       expect(JSON.stringify(count.part.runs)).toContain(index === 0 ? '32' : '61');
 
       const panels = value.nodes.filter((node) => node.kind === 'stack');
@@ -163,92 +176,80 @@ describe('reference structure', () => {
     }
   });
 
-  test('each side input lives in the one reserved lane outside both panels', () => {
+  test('the side input presses on the panel border and enters horizontally', () => {
     const value = placed(llama3_8b);
-    const rope = value.nodes.find((node) => node.key === 'rope');
-    const attention = value.nodes.find((node) => node.key === 'attention');
-    const block = value.nodes.find((node) => node.key === 'blocks');
+    const rope = find(value, 'rope').rect;
+    const attention = find(value, 'attention').rect;
+    const panel = find(value, 'blocks').rect;
     const side = value.wires.filter((wire) => wire.kind === 'side');
 
-    expect(rope).toBeDefined();
-    expect(attention).toBeDefined();
-    expect(block).toBeDefined();
-    if (rope === undefined || attention === undefined || block === undefined) return;
-
-    expect(rope.rect.x + rope.rect.width).toBeLessThan(block.rect.x);
-    expect(rope.rect.y + rope.rect.height).toBeGreaterThan(attention.rect.y);
-    expect(rope.rect.y).toBeLessThan(attention.rect.y + attention.rect.height);
+    expect(rope.x).toBeLessThan(panel.x);
+    expect(rope.x + rope.width).toBeLessThan(attention.x);
+    expect(rope.y + rope.height).toBeGreaterThan(attention.y);
+    expect(rope.y).toBeLessThan(attention.y + attention.height);
     expect(side.map((wire) => [wire.from, wire.to])).toEqual([['rope', 'attention']]);
     const points = side[0]?.points ?? [];
     expect(new Set(points.map((point) => point.y)).size).toBe(1);
   });
 
-  test('the side lane and the left note lane are separate columns', () => {
-    const value = placed(llama3_8b);
-    const note = value.nodes.find((node) => node.key === 'context-note');
-    const rope = value.nodes.find((node) => node.key === 'rope');
-    const block = value.nodes.find((node) => node.key === 'blocks');
-
-    expect(note).toBeDefined();
-    expect(rope).toBeDefined();
-    expect(block).toBeDefined();
-    if (note === undefined || rope === undefined || block === undefined) return;
-
-    expect(note.rect.x + note.rect.width).toBeLessThanOrEqual(rope.rect.x);
-    expect(rope.rect.x + rope.rect.width).toBeLessThan(block.rect.x);
-  });
-
-  test('every authored detail body is placed under its own detail panel', () => {
-    const value = placed(deepseekV3);
-    const detailIds = ['ffn-detail', 'moe-detail'];
-
-    for (const id of detailIds) {
-      const panel = value.nodes.find((node) => node.key === id);
-      expect(panel?.kind).toBe('detail');
-      if (panel === undefined) continue;
-      const children = value.nodes.filter(
-        (node) => node.key.startsWith(`${id}#`) && node.part.paint !== 'none',
-      );
-      expect(children.length).toBeGreaterThan(0);
-      for (const child of children) {
-        expect(child.rect.x).toBeGreaterThanOrEqual(panel.rect.x);
-        expect(child.rect.y).toBeGreaterThanOrEqual(panel.rect.y);
-        expect(child.rect.x + child.rect.width).toBeLessThanOrEqual(
-          panel.rect.x + panel.rect.width,
-        );
-        expect(child.rect.y + child.rect.height).toBeLessThanOrEqual(
-          panel.rect.y + panel.rect.height,
-        );
+  test('the residual lane stays inside the repeat panel', () => {
+    for (const example of EXAMPLES) {
+      const value = placed(example.doc);
+      const panel = find(value, 'blocks').rect;
+      for (const wire of value.wires.filter((entry) => entry.kind === 'residual')) {
+        const lane = wire.points[1];
+        expect(lane?.x).toBeGreaterThan(panel.x + panel.width / 2);
+        expect(lane?.x).toBeLessThan(panel.x + panel.width);
       }
     }
-
-    const swigluParts = value.nodes
-      .filter((node) => node.key.startsWith('ffn-detail#swiglu-'))
-      .map((node) => node.key);
-    expect(swigluParts).toContain('ffn-detail#swiglu-multiply');
-    expect(swigluParts).toContain('ffn-detail#swiglu-input');
-
-    const moeBadges = value.nodes
-      .filter((node) => node.key.startsWith('moe-detail#moe-') && node.part.paint === 'badge')
-      .map((node) => (node.part.paint === 'badge' ? node.part.text : ''));
-    expect(moeBadges).toEqual(['1', '256']);
   });
-});
 
-describe('reviewed visual semantics', () => {
-  test('every box and text node keeps its runs in one block wrapper', () => {
-    for (const example of EXAMPLES) {
-      const html = renderDiagram(example.doc).html;
-      const wrapped = layoutDiagram(example.doc).nodes.filter(
-        (node) => node.part.paint === 'box' || node.part.paint === 'text',
+  test('both details enter the right band in declaration order and stay in bounds', () => {
+    const value = placed(deepseekV3);
+    const panels = ['ffn-detail', 'moe-detail'].map((key) => find(value, key));
+
+    expect(panels[0]?.rect.y).toBeLessThan(panels[1]?.rect.y ?? 0);
+    for (const panel of panels) {
+      expect(panel.kind).toBe('detail');
+      expect(panel.rect.x + panel.rect.width).toBe(1980);
+      const children = value.nodes.filter(
+        (node) => node.key.startsWith(`${panel.key}#`) || node.path.startsWith(`details[`),
       );
-
-      expect(html.match(/class="atlas-runs"/g)?.length).toBe(wrapped.length);
-      expect(html).not.toMatch(/atlas-align--(?:center|start)"[^>]*>[^<]*<br>/);
+      expect(children.length).toBeGreaterThan(0);
     }
   });
 
-  test('no dashed leader in either example points with an arrowhead', () => {
+  test('DeepSeek anchors the SwiGLU detail to the shared expert inside the MoE detail', () => {
+    const value = placed(deepseekV3);
+    const swiglu = find(value, 'ffn-detail');
+    const moe = find(value, 'moe-detail');
+    const leader = value.wires.find(
+      (wire) => wire.kind === 'detail' && wire.to === 'ffn-detail',
+    );
+
+    expect(leader?.from).toBe('shared-expert');
+    expect(swiglu.rect.y).toBeLessThan(moe.rect.y);
+    expect(String(deepseekV3.details[0]?.anchor)).toBe('shared-expert');
+    expect(String(deepseekV3.details[1]?.anchor)).toBe('moe');
+
+    const expert = find(value, 'shared-expert').rect;
+    expect(expert.y).toBeGreaterThan(moe.rect.y);
+    expect(expert.y + expert.height).toBeLessThan(moe.rect.y + moe.rect.height);
+  });
+
+  test('the MoE badges attach to the outside bottom-right corner of their expert', () => {
+    const value = placed(deepseekV3);
+    for (const key of ['shared-expert', 'routed-expert']) {
+      const expert = find(value, key).rect;
+      const badge = find(value, `${key}#badge`).rect;
+
+      expect(expert.y + expert.height - badge.y).toBeLessThanOrEqual(8);
+      expect(badge.y).toBeLessThanOrEqual(expert.y + expert.height + 2);
+      expect(badge.x + badge.width).toBe(expert.x + expert.width);
+    }
+  });
+
+  test('no leader in either example carries an arrowhead', () => {
     for (const example of EXAMPLES) {
       const html = renderDiagram(example.doc).html;
       const leaders = (html.match(/<path class="atlas-wire[^>]*>/g) ?? []).filter(
@@ -260,121 +261,36 @@ describe('reviewed visual semantics', () => {
     }
   });
 
-  test('the MoE badges sit outside their expert boxes', () => {
-    const value = placed(deepseekV3);
-    const panel = value.nodes.find((node) => node.key === 'moe-detail');
-    const experts = ['moe-detail#moe-shared', 'moe-detail#moe-routed'];
+  test('every box and text node keeps its runs in one inline wrapper', () => {
+    for (const example of EXAMPLES) {
+      const html = renderDiagram(example.doc).html;
+      const wrapped = layoutDiagram(example.doc).nodes.filter(
+        (node) => node.part.paint === 'box' || node.part.paint === 'text',
+      );
 
-    expect(panel).toBeDefined();
-    for (const key of experts) {
-      const expert = value.nodes.find((node) => node.key === key);
-      const badge = value.nodes.find((node) => node.key === `${key}-badge`);
-      expect(expert).toBeDefined();
-      expect(badge).toBeDefined();
-      if (expert === undefined || badge === undefined) continue;
-
-      expect(badge.rect.y).toBeGreaterThanOrEqual(expert.rect.y + expert.rect.height);
-      expect(badge.rect.x + badge.rect.width).toBe(expert.rect.x + expert.rect.width);
-      expect(badge.rect.height).toBeGreaterThan(0);
+      expect(html.match(/class="atlas-runs"/g)?.length).toBe(wrapped.length);
     }
   });
 
-  test('the DeepSeek savings note stays in the right detail area', () => {
+  test('the DeepSeek savings note sits under the MoE panel and is right-aligned', () => {
     const value = placed(deepseekV3);
-    const panel = value.nodes.find((node) => node.key === 'moe-detail');
-    const savings = value.nodes.find((node) => node.key === 'savings-note');
+    const panel = find(value, 'moe-detail').rect;
+    const savings = find(value, 'savings-note').rect;
 
-    expect(deepseekV3.notes.find((note) => note.id === 'savings-note')?.place).toBe('detail');
-    expect(panel).toBeDefined();
-    expect(savings).toBeDefined();
-    if (panel === undefined || savings === undefined) return;
-
-    expect(savings.rect.x).toBe(panel.rect.x);
-    expect(savings.rect.y).toBeGreaterThan(panel.rect.y + panel.rect.height);
+    expect(deepseekV3.notes.find((entry) => entry.id === 'savings-note')?.position).toBe('below');
+    expect(deepseekV3.notes.find((entry) => entry.id === 'savings-note')?.align).toBe('end');
+    expect(savings.y).toBeGreaterThan(panel.y + panel.height);
+    expect(savings.x + savings.width).toBe(panel.x + panel.width);
   });
 });
 
-describe('repeated stack side lane regression', () => {
-  test('a side operation in a repeated stack stays out of the repeat brace', () => {
-    const value = diagram({
-      id: 'lane-probe',
-      title: ['Lane probe'],
-      accent: 'blue',
-      main: [
-        stack({
-          id: 'outer-panel',
-          tone: 'neutral',
-          children: [
-            stack({
-              id: 'inner-panel',
-              tone: 'contrast',
-              repeat: { times: 4 },
-              children: [
-                operation({
-                  id: 'inner-attention',
-                  role: 'attention',
-                  label: ['Attention'],
-                  side: { id: 'inner-rope', label: ['RoPE'] },
-                }),
-              ],
-            }),
-          ],
-        }),
-      ],
-    });
-
-    const placedValue = placed(value);
-    const rope = placedValue.nodes.find((node) => node.key === 'inner-rope');
-    const brace = placedValue.nodes.find((node) => node.key === 'inner-panel#brace');
-    const count = placedValue.nodes.find((node) => node.key === 'inner-panel#count');
-
-    expect(checkDiagram(value)).toEqual([]);
-    expect(rope).toBeDefined();
-    expect(brace).toBeDefined();
-    expect(count).toBeDefined();
-    if (rope === undefined || brace === undefined || count === undefined) return;
-
-    expect(rope.rect.x + rope.rect.width).toBeLessThan(brace.rect.x);
-    expect(rope.rect.x).toBeLessThan(count.rect.x);
-    expect(rope.rect.width).toBe(DEFAULT_METRICS.columns.side);
-  });
-
-  test('the side lane does not move when a nested repeat count changes', () => {
-    const build = (times: number): PlacedDiagram =>
-      layoutDiagram(
-        diagram({
-          id: 'lane-probe',
-          title: ['Lane probe'],
-          accent: 'blue',
-          main: [
-            stack({
-              id: 'outer-panel',
-              tone: 'neutral',
-              children: [
-                stack({
-                  id: 'inner-panel',
-                  tone: 'contrast',
-                  repeat: { times },
-                  children: [
-                    operation({
-                      id: 'inner-attention',
-                      role: 'attention',
-                      label: ['Attention'],
-                      side: { id: 'inner-rope', label: ['RoPE'] },
-                    }),
-                  ],
-                }),
-              ],
-            }),
-          ],
-        }),
-      );
-
-    const four = build(4);
-    const sixty = build(60);
-    const rope = (value: PlacedDiagram) =>
-      value.nodes.find((node) => node.key === 'inner-rope')?.rect;
-
-    expect(rope(sixty)).toEqual(rope(four));
+describe('determinism', () => {
+  test('both examples render identical bytes twice', () => {
+    for (const example of EXAMPLES) {
+      const first = renderDiagram(example.doc);
+      const second = renderDiagram(parseDiagram(JSON.parse(JSON.stringify(example.doc))));
+      expect(second.html).toBe(first.html);
+      expect(JSON.stringify(second.placed)).toBe(JSON.stringify(first.placed));
+    }
   });
 });

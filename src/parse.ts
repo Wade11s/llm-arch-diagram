@@ -4,45 +4,36 @@ import type {
   DiagramDoc,
   DiagnosticCode,
   FlowNode,
-  Junction,
   MoE,
   NonEmpty,
   Note,
+  NoteAlign,
   Operation,
-  Override,
+  Palette,
   Residual,
   RichText,
-  Row,
   Stack,
   SwiGLU,
 } from './model.ts';
+import { fail, isNodeId, isRecord, joinPath } from './model.ts';
+import type { MoEExpertInput, PartInput } from './author.ts';
 import {
-  ACCENTS,
   DETAIL_TONES,
-  JUNCTION_OPERATORS,
-  NOTE_PLACES,
+  NOTE_ALIGNS,
+  NOTE_POSITIONS,
   OPERATION_ROLES,
-  OPERATION_TONES,
-  STACK_TONES,
-  at,
-  fail,
-  isRecord,
-  joinPath,
-} from './model.ts';
-import {
+  STACK_TIERS,
   detail,
   diagram,
-  junction,
   moe,
   note,
   operation,
+  readColour,
   readEnum,
   readFiniteNumber,
-  readOverride,
   readRichText,
   readText,
   residual,
-  row,
   stack,
   swiglu,
 } from './author.ts';
@@ -100,31 +91,40 @@ export function parseDiagram(input: unknown): DiagramDoc {
   const root = readRecord(input, '');
 
   const spec = readText(readField(root, 'spec', ''), 'spec');
-  if (spec !== 'atlas-diagram/1') {
-    fail('spec.unsupported', 'spec', 'expected spec "atlas-diagram/1"');
+  if (spec !== 'atlas-diagram/2') {
+    fail('spec.unsupported', 'spec', 'expected spec "atlas-diagram/2"');
   }
 
   const id = readText(readField(root, 'id', ''), 'id');
   const title = readRichText(readField(root, 'title', ''), 'title');
-  const accent = readEnum(readField(root, 'accent', ''), ACCENTS, 'accent');
-  const width = readOptional(root, 'width', '', (value, path) => readCount(value, path));
+  const palette = parsePalette(readField(root, 'palette', ''), 'palette');
   const entrance = readOptional(root, 'entrance', '', (value, path) => readRichText(value, path));
   const main = readNonEmpty(readField(root, 'main', ''), 'main', parseFlowNode);
   const details = readArrayOptional(root, 'details', '', parseDetail);
   const notes = readArrayOptional(root, 'notes', '', parseNote);
-  const overrides = readOptional(root, 'overrides', '', parseOverrides) ?? {};
 
   return diagram({
     id,
     title,
-    accent,
-    ...(width !== undefined ? { width } : {}),
+    palette,
     ...(entrance !== undefined ? { entrance } : {}),
     main,
     details,
     notes,
-    overrides,
   });
+}
+
+/** A node id, validated with the document path the author can repair. */
+function readId(value: unknown, path: string): string {
+  const text = readText(value, path);
+  if (!isNodeId(text)) {
+    fail(
+      'id.invalid',
+      path,
+      'id must start with a letter or digit and contain only letters, digits, ".", "_", ":", or "-"',
+    );
+  }
+  return text;
 }
 
 function readKind(record: Record<string, unknown>, path: string, expected: string): void {
@@ -203,14 +203,6 @@ function readNonEmpty<T>(
   return [first, ...rest];
 }
 
-function readCount(value: unknown, path: string): number {
-  const count = readFiniteNumber(value, path);
-  if (!Number.isInteger(count) || count <= 0) {
-    fail('field.invalid', path, 'expected a positive integer');
-  }
-  return count;
-}
-
 function parseFlowNode(value: unknown, path: string): FlowNode {
   const record = readRecord(value, path);
   const kind = readField(record, 'kind', path);
@@ -218,10 +210,6 @@ function parseFlowNode(value: unknown, path: string): FlowNode {
   switch (kind) {
     case 'operation':
       return parseOperation(record, path);
-    case 'junction':
-      return parseJunction(record, path);
-    case 'row':
-      return parseRow(record, path);
     case 'residual':
       return parseResidual(record, path);
     case 'stack':
@@ -230,7 +218,7 @@ function parseFlowNode(value: unknown, path: string): FlowNode {
       return fail(
         'kind.invalid',
         joinPath(path, 'kind'),
-        'expected "operation", "junction", "row", "residual", or "stack"',
+        'expected "operation", "residual", or "stack"',
       );
   }
 }
@@ -238,90 +226,45 @@ function parseFlowNode(value: unknown, path: string): FlowNode {
 function parseOperation(value: unknown, path: string): Operation {
   const record = readRecord(value, path);
   readKind(record, path, 'operation');
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
+  const id = readId(readField(record, 'id', path), joinPath(path, 'id'));
   const role = readEnum(readField(record, 'role', path), OPERATION_ROLES, joinPath(path, 'role'));
   const label = readRichText(readField(record, 'label', path), joinPath(path, 'label'));
-  const tone = readOptional(record, 'tone', path, (value, tonePath) =>
-    readEnum(value, OPERATION_TONES, tonePath),
-  );
   const side = readOptional(record, 'side', path, parseSide);
 
-  return at(path, () =>
-    operation({
-      id,
-      role,
-      label,
-      ...(tone !== undefined ? { tone } : {}),
-      ...(side !== undefined ? { side } : {}),
-    }),
-  );
+  return operation({
+    id,
+    role,
+    label,
+    ...(side !== undefined ? { side } : {}),
+  });
 }
 
-function parseSide(
-  value: unknown,
-  path: string,
-): { readonly id: string; readonly label: RichText } {
+function parseSide(value: unknown, path: string): { readonly id: string; readonly label: RichText } {
   const record = readRecord(value, path);
   return {
-    id: readText(readField(record, 'id', path), joinPath(path, 'id')),
+    id: readId(readField(record, 'id', path), joinPath(path, 'id')),
     label: readRichText(readField(record, 'label', path), joinPath(path, 'label')),
   };
 }
 
-function parseJunction(value: unknown, path: string): Junction {
-  const record = readRecord(value, path);
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
-  const operator = readEnum(
-    readField(record, 'operator', path),
-    JUNCTION_OPERATORS,
-    joinPath(path, 'operator'),
-  );
-
-  return at(path, () => junction({ id, operator }));
-}
-
-function parseRow(value: unknown, path: string): Row {
-  const record = readRecord(value, path);
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
-  const children = readNonEmpty(
-    readField(record, 'children', path),
-    joinPath(path, 'children'),
-    parseRowChild,
-  );
-
-  return at(path, () => row({ id, children }));
-}
-
-function parseRowChild(value: unknown, path: string): Operation | Junction {
-  const record = readRecord(value, path);
-  const kind = readField(record, 'kind', path);
-
-  switch (kind) {
-    case 'operation':
-      return parseOperation(record, path);
-    case 'junction':
-      return parseJunction(record, path);
-    default:
-      return fail('kind.invalid', joinPath(path, 'kind'), 'a row child must be an operation or junction');
-  }
-}
-
 function parseResidual(value: unknown, path: string): Residual {
   const record = readRecord(value, path);
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
+  readKind(record, path, 'residual');
+  const id = readId(readField(record, 'id', path), joinPath(path, 'id'));
   const children = readNonEmpty(
     readField(record, 'children', path),
     joinPath(path, 'children'),
     parseOperation,
   );
 
-  return at(path, () => residual({ id, children }));
+  return residual({ id, children });
 }
 
 function parseStack(value: unknown, path: string): Stack {
   const record = readRecord(value, path);
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
-  const tone = readEnum(readField(record, 'tone', path), STACK_TONES, joinPath(path, 'tone'));
+  readKind(record, path, 'stack');
+  const id = readId(readField(record, 'id', path), joinPath(path, 'id'));
+  const tier = readEnum(readField(record, 'tier', path), STACK_TIERS, joinPath(path, 'tier'));
   const repeat = readOptional(record, 'repeat', path, parseRepeat);
   const children = readNonEmpty(
     readField(record, 'children', path),
@@ -329,43 +272,42 @@ function parseStack(value: unknown, path: string): Stack {
     parseFlowNode,
   );
 
-  return at(path, () =>
-    stack({
-      id,
-      tone,
-      ...(repeat !== undefined ? { repeat } : {}),
-      children,
-    }),
-  );
+  return stack({
+    id,
+    tier,
+    ...(repeat !== undefined ? { repeat } : {}),
+    children,
+  });
 }
 
 function parseRepeat(value: unknown, path: string): { readonly times: number } {
   const record = readRecord(value, path);
-  return {
-    times: readFiniteNumber(readField(record, 'times', path), joinPath(path, 'times')),
-  };
+  const timesPath = joinPath(path, 'times');
+  const times = readFiniteNumber(readField(record, 'times', path), timesPath);
+  if (!Number.isInteger(times) || times < 2) {
+    fail('repeat.invalid', timesPath, 'a repeat count must be an integer of at least 2');
+  }
+  return { times };
 }
 
 function parseDetail(value: unknown, path: string): Detail {
   const record = readRecord(value, path);
   readKind(record, path, 'detail');
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
-  const anchor = readText(readField(record, 'anchor', path), joinPath(path, 'anchor'));
+  const id = readId(readField(record, 'id', path), joinPath(path, 'id'));
+  const anchor = readId(readField(record, 'anchor', path), joinPath(path, 'anchor'));
   const tone = readEnum(readField(record, 'tone', path), DETAIL_TONES, joinPath(path, 'tone'));
   const title = readOptional(record, 'title', path, (text, titlePath) =>
     readRichText(text, titlePath),
   );
   const body = parseDetailBody(readField(record, 'body', path), joinPath(path, 'body'));
 
-  return at(path, () =>
-    detail({
-      id,
-      anchor,
-      tone,
-      ...(title !== undefined ? { title } : {}),
-      body,
-    }),
-  );
+  return detail({
+    id,
+    anchor,
+    tone,
+    ...(title !== undefined ? { title } : {}),
+    body,
+  });
 }
 
 function parseDetailBody(value: unknown, path: string): DetailBody {
@@ -373,47 +315,46 @@ function parseDetailBody(value: unknown, path: string): DetailBody {
   const kind = readField(record, 'kind', path);
 
   switch (kind) {
-    case 'stack':
-      return parseStack(record, path);
     case 'swiglu':
       return parseSwiGLU(record, path);
     case 'moe':
       return parseMoE(record, path);
     default:
-      return fail(
-        'kind.invalid',
-        joinPath(path, 'kind'),
-        'expected "stack", "swiglu", or "moe"',
-      );
+      return fail('kind.invalid', joinPath(path, 'kind'), 'expected "swiglu" or "moe"');
   }
 }
 
-function parseSwiGLU(record: Record<string, unknown>, path: string): SwiGLU {
-  const input = readRichText(readField(record, 'input', path), joinPath(path, 'input'));
-  const activation = readRichText(
-    readField(record, 'activation', path),
-    joinPath(path, 'activation'),
-  );
-  const gate = readRichText(readField(record, 'gate', path), joinPath(path, 'gate'));
-  const output = readRichText(readField(record, 'output', path), joinPath(path, 'output'));
+function parsePart(value: unknown, path: string): PartInput {
+  const record = readRecord(value, path);
+  return {
+    id: readId(readField(record, 'id', path), joinPath(path, 'id')),
+    label: readRichText(readField(record, 'label', path), joinPath(path, 'label')),
+  };
+}
 
-  return swiglu({ input, activation, gate, output });
+function parseSwiGLU(record: Record<string, unknown>, path: string): SwiGLU {
+  return swiglu({
+    id: readId(readField(record, 'id', path), joinPath(path, 'id')),
+    input: parsePart(readField(record, 'input', path), joinPath(path, 'input')),
+    activation: parsePart(readField(record, 'activation', path), joinPath(path, 'activation')),
+    gate: parsePart(readField(record, 'gate', path), joinPath(path, 'gate')),
+    output: parsePart(readField(record, 'output', path), joinPath(path, 'output')),
+  });
 }
 
 function parseMoE(record: Record<string, unknown>, path: string): MoE {
-  const router = readRichText(readField(record, 'router', path), joinPath(path, 'router'));
-  const shared = parseMoEBranch(readField(record, 'shared', path), joinPath(path, 'shared'));
-  const routed = parseMoEBranch(readField(record, 'routed', path), joinPath(path, 'routed'));
-
-  return moe({ router, shared, routed });
+  return moe({
+    id: readId(readField(record, 'id', path), joinPath(path, 'id')),
+    router: parsePart(readField(record, 'router', path), joinPath(path, 'router')),
+    shared: parseExpert(readField(record, 'shared', path), joinPath(path, 'shared')),
+    routed: parseExpert(readField(record, 'routed', path), joinPath(path, 'routed')),
+  });
 }
 
-function parseMoEBranch(
-  value: unknown,
-  path: string,
-): { readonly label: RichText; readonly badge: string } {
+function parseExpert(value: unknown, path: string): MoEExpertInput {
   const record = readRecord(value, path);
   return {
+    id: readId(readField(record, 'id', path), joinPath(path, 'id')),
     label: readRichText(readField(record, 'label', path), joinPath(path, 'label')),
     badge: readText(readField(record, 'badge', path), joinPath(path, 'badge')),
   };
@@ -422,11 +363,16 @@ function parseMoEBranch(
 function parseNote(value: unknown, path: string): Note {
   const record = readRecord(value, path);
   readKind(record, path, 'note');
-  const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
-  const anchor = readOptional(record, 'anchor', path, (text, anchorPath) =>
-    readText(text, anchorPath),
+  const id = readId(readField(record, 'id', path), joinPath(path, 'id'));
+  const anchor = readId(readField(record, 'anchor', path), joinPath(path, 'anchor'));
+  const position = readEnum(
+    readField(record, 'position', path),
+    NOTE_POSITIONS,
+    joinPath(path, 'position'),
   );
-  const place = readEnum(readField(record, 'place', path), NOTE_PLACES, joinPath(path, 'place'));
+  const align = readOptional(record, 'align', path, (value, alignPath) =>
+    readEnum<NoteAlign>(value, NOTE_ALIGNS, alignPath),
+  );
   const text = readOptional(record, 'text', path, (value, textPath) =>
     readRichText(value, textPath),
   );
@@ -434,22 +380,21 @@ function parseNote(value: unknown, path: string): Note {
     readNonEmpty(value, bulletsPath, readRichText, 'field.invalid'),
   );
 
-  return at(path, () =>
-    note({
-      id,
-      ...(anchor !== undefined ? { anchor } : {}),
-      place,
-      ...(text !== undefined ? { text } : {}),
-      ...(bullets !== undefined ? { bullets } : {}),
-    }),
-  );
+  return note({
+    id,
+    anchor,
+    position,
+    ...(align !== undefined ? { align } : {}),
+    ...(text !== undefined ? { text } : {}),
+    ...(bullets !== undefined ? { bullets } : {}),
+  });
 }
 
-function parseOverrides(value: unknown, path: string): Readonly<Record<string, Override>> {
+function parsePalette(value: unknown, path: string): Palette {
   const record = readRecord(value, path);
-  const entries = Object.entries(record).map(([key, rawOverride]): [string, Override] => [
-    key,
-    readOverride(rawOverride, joinPath(path, key)),
-  ]);
-  return Object.fromEntries(entries);
+  return {
+    title: readColour(readField(record, 'title', path), joinPath(path, 'title')),
+    accent: readColour(readField(record, 'accent', path), joinPath(path, 'accent')),
+    repeat: readColour(readField(record, 'repeat', path), joinPath(path, 'repeat')),
+  };
 }

@@ -17,6 +17,13 @@ export function isNodeId(value: unknown): value is NodeId {
 export type RichRun = string | { readonly em: string } | { readonly br: true };
 export type RichText = readonly RichRun[];
 
+/**
+ * The semantic role of one main-column box.
+ *
+ * A role fixes the natural width band, the row height, the fill, and the type
+ * size; the author never writes a colour or a pixel size. `router` and `expert`
+ * are the named parts a MoE detail draws, so one table covers both scenes.
+ */
 export type OperationRole =
   | 'io'
   | 'embedding'
@@ -25,10 +32,10 @@ export type OperationRole =
   | 'ffn'
   | 'moe'
   | 'router'
+  | 'expert'
   | 'output'
-  | 'generic';
-
-export type Tone = 'plain' | 'muted' | 'emphasis';
+  | 'generic'
+  | 'side';
 
 export interface Side {
   readonly id: NodeId;
@@ -40,20 +47,7 @@ export interface Operation {
   readonly id: NodeId;
   readonly role: OperationRole;
   readonly label: RichText;
-  readonly tone?: Tone;
   readonly side?: Side;
-}
-
-export interface Junction {
-  readonly kind: 'junction';
-  readonly id: NodeId;
-  readonly operator: 'add' | 'multiply';
-}
-
-export interface Row {
-  readonly kind: 'row';
-  readonly id: NodeId;
-  readonly children: NonEmpty<Operation | Junction>;
 }
 
 export interface Residual {
@@ -62,106 +56,106 @@ export interface Residual {
   readonly children: NonEmpty<Operation>;
 }
 
-export type StackTone = 'neutral' | 'contrast' | 'accent';
+/**
+ * A nesting tier. The outer tier is the checked theme grey; the repeat tier is
+ * the document repeat colour, because it is the one panel an author tints.
+ */
+export type StackTier = 'outer' | 'repeat';
 
 export interface Stack {
   readonly kind: 'stack';
   readonly id: NodeId;
-  readonly tone: StackTone;
+  readonly tier: StackTier;
   readonly repeat?: { readonly times: number };
   readonly children: NonEmpty<FlowNode>;
 }
 
-export type FlowNode = Operation | Junction | Row | Residual | Stack;
+export type FlowNode = Operation | Residual | Stack;
+
+/** One named node inside a SwiGLU body. */
+export interface SwiGLUPart {
+  readonly id: NodeId;
+  readonly label: RichText;
+}
 
 export interface SwiGLU {
   readonly kind: 'swiglu';
-  readonly input: RichText;
-  readonly activation: RichText;
-  readonly gate: RichText;
-  readonly output: RichText;
+  readonly id: NodeId;
+  readonly input: SwiGLUPart;
+  readonly activation: SwiGLUPart;
+  readonly gate: SwiGLUPart;
+  readonly output: SwiGLUPart;
+}
+
+/** One named expert inside a MoE body. The badge is its routing count. */
+export interface MoEExpert {
+  readonly id: NodeId;
+  readonly label: RichText;
+  readonly badge: string;
 }
 
 export interface MoE {
   readonly kind: 'moe';
-  readonly router: RichText;
-  readonly shared: { readonly label: RichText; readonly badge: string };
-  readonly routed: { readonly label: RichText; readonly badge: string };
+  readonly id: NodeId;
+  readonly router: SwiGLUPart;
+  readonly shared: MoEExpert;
+  readonly routed: MoEExpert;
 }
 
-export type DetailBody = Stack | SwiGLU | MoE;
+export type DetailBody = SwiGLU | MoE;
 
 export interface Detail {
   readonly kind: 'detail';
   readonly id: NodeId;
+  /** A main-column node or any named part inside another detail. */
   readonly anchor: NodeId;
   readonly title?: RichText;
   readonly tone: 'neutral' | 'accent';
   readonly body: DetailBody;
 }
 
+/**
+ * Where a note sits relative to its anchor. `align` shifts an `above` or
+ * `below` note along the anchor edge; `end` right-aligns a list under a panel.
+ */
+export type NotePosition =
+  | 'above-left'
+  | 'above'
+  | 'above-right'
+  | 'left'
+  | 'right'
+  | 'below-left'
+  | 'below'
+  | 'below-right';
+
+export type NoteAlign = 'start' | 'center' | 'end';
+
 export interface Note {
   readonly kind: 'note';
   readonly id: NodeId;
-  readonly anchor?: NodeId;
-  readonly place: 'left' | 'right' | 'detail' | 'footer';
+  readonly anchor: NodeId;
+  readonly position: NotePosition;
+  readonly align?: NoteAlign;
   readonly text?: RichText;
   readonly bullets?: NonEmpty<RichText>;
 }
 
-export type Override =
-  | { readonly kind: 'nudge'; readonly dx: number; readonly dy: number }
-  | { readonly kind: 'size'; readonly width: number; readonly height: number };
-
-export type Accent = 'blue' | 'orange' | 'green' | 'pink' | 'cyan' | 'red' | 'teal';
-
-export const OPERATION_ROLES = [
-  'io',
-  'embedding',
-  'norm',
-  'attention',
-  'ffn',
-  'moe',
-  'router',
-  'output',
-  'generic',
-] as const satisfies readonly OperationRole[];
-
-export const OPERATION_TONES = ['plain', 'muted', 'emphasis'] as const satisfies readonly Tone[];
-
-export const STACK_TONES = [
-  'neutral',
-  'contrast',
-  'accent',
-] as const satisfies readonly StackTone[];
-
-export const DETAIL_TONES = ['neutral', 'accent'] as const satisfies readonly Detail['tone'][];
-
-export const ACCENTS = [
-  'blue',
-  'orange',
-  'green',
-  'pink',
-  'cyan',
-  'red',
-  'teal',
-] as const satisfies readonly Accent[];
-
-export const JUNCTION_OPERATORS = ['add', 'multiply'] as const satisfies readonly Junction['operator'][];
-
-export const NOTE_PLACES = ['left', 'right', 'detail', 'footer'] as const satisfies readonly Note['place'][];
+/** The three document colours. Everything else comes from the theme. */
+export interface Palette {
+  readonly title: string;
+  readonly accent: string;
+  readonly repeat: string;
+}
 
 export interface DiagramDoc {
-  readonly spec: 'atlas-diagram/1';
+  readonly spec: 'atlas-diagram/2';
   readonly id: NodeId;
   readonly title: RichText;
-  readonly accent: Accent;
-  readonly width?: number;
+  readonly palette: Palette;
   readonly entrance?: RichText;
   readonly main: NonEmpty<FlowNode>;
   readonly details: readonly Detail[];
   readonly notes: readonly Note[];
-  readonly overrides: Readonly<Record<string, Override>>;
 }
 
 export interface Diagnostic {
@@ -178,8 +172,6 @@ export type DiagnosticCode =
   | 'rich-text.invalid'
   | 'anchor.unknown'
   | 'anchor.invalid'
-  | 'override.unknown'
-  | 'override.invalid'
   | 'field.missing'
   | 'field.invalid'
   | 'enum.invalid'
@@ -247,10 +239,6 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function isOperation(node: FlowNode): node is Operation {
-  return node.kind === 'operation';
-}
-
 export interface Point {
   readonly x: number;
   readonly y: number;
@@ -263,8 +251,6 @@ export interface Rect extends Point {
 
 export type PlacedNodeKind =
   | 'operation'
-  | 'junction'
-  | 'row'
   | 'residual'
   | 'stack'
   | 'detail'
@@ -274,25 +260,33 @@ export type PlacedNodeKind =
 /** Text weight used by the advance table. */
 export type TextWeight = 400 | 700;
 
-export type PartTone = 'plain' | 'muted' | 'emphasis';
+/** How a box is filled. The role table, not the author, picks one. */
+export type BoxTone = 'plain' | 'muted' | 'dark' | 'accent';
 
 /**
  * What a placed rectangle paints. The layout never names a tag, a class, or a
- * path; the renderer switches on {paint} and owns the markup for each variant.
+ * path; the renderer switches on {part} and owns the markup for each variant.
  */
 export type PlacedPart =
   | {
       readonly paint: 'box';
-      readonly tone: PartTone;
+      readonly tone: BoxTone;
       readonly align: 'center' | 'start';
       readonly runs: RichText;
       readonly fontSize: number;
       readonly weight: TextWeight;
+      /** Horizontal padding inside the border, shared with the width check. */
+      readonly inset: number;
+      /** Corner radius, chosen by the role table. */
+      readonly radius: number;
     }
   | {
       readonly paint: 'panel';
-      readonly tone: 'neutral' | 'contrast' | 'accent';
+      readonly fill: 'outer' | 'repeat' | 'detail' | 'none';
+      readonly stroke: 'ink' | 'accent';
       readonly dashed: boolean;
+      readonly radius: number;
+      readonly width: number;
     }
   | {
       readonly paint: 'note';
@@ -300,21 +294,26 @@ export type PlacedPart =
       readonly bullets: readonly RichText[];
       readonly fontSize: number;
       readonly weight: TextWeight;
+      readonly lineHeight: number;
     }
   | {
       readonly paint: 'badge';
       readonly text: string;
-      readonly emphasis: boolean;
+      readonly tone: 'ink' | 'accent';
       readonly fontSize: number;
       readonly weight: TextWeight;
     }
-  | { readonly paint: 'operator'; readonly operator: 'add' | 'multiply' }
+  | {
+      readonly paint: 'operator';
+      readonly operator: 'add' | 'multiply';
+      readonly fontSize: number;
+    }
   | { readonly paint: 'brace' }
-  | { readonly paint: 'ellipsis' }
+  | { readonly paint: 'ellipsis'; readonly dot: number; readonly gap: number }
   | {
       readonly paint: 'text';
       readonly runs: RichText;
-      readonly tone: 'ink' | 'muted' | 'accent';
+      readonly tone: 'ink' | 'muted' | 'accent' | 'title';
       readonly align: 'start' | 'center' | 'end';
       readonly fontSize: number;
       readonly weight: TextWeight;
@@ -341,14 +340,18 @@ export interface PlacedNode {
   readonly part: PlacedPart;
 }
 
-export type WireKind = 'flow' | 'residual' | 'side' | 'detail' | 'note' | 'bus';
-
 /** A connector between two placed keys; {points} is the final polyline. */
+export type WireKind = 'flow' | 'residual' | 'side' | 'detail' | 'note';
+
 export interface Wire {
   readonly from: string;
   readonly to: string;
   readonly kind: WireKind;
   readonly points: readonly Point[];
+  /** Painted in the document accent instead of the ink colour. */
+  readonly accent?: boolean;
+  /** Set to false for a connector that is a join, not a signal. */
+  readonly arrow?: false;
 }
 
 export interface PlacedDiagram {
@@ -364,54 +367,66 @@ export interface PlacedDiagram {
  */
 export interface Metrics {
   readonly canvas: {
-    readonly marginX: number;
-    readonly marginY: number;
-    /** Smallest canvas the auto-sizing layout produces. */
+    /** Canonical canvas width. Height follows the content. */
     readonly width: number;
-    readonly minHeight: number;
+    /** Main-column axis. Titles, the main flow, and the entrance share it. */
+    readonly axis: number;
+    /** Top of the main content, below the title. */
+    readonly top: number;
+    readonly left: number;
+    readonly right: number;
+    readonly bottom: number;
   };
-  readonly columns: {
-    readonly main: number;
+  readonly node: {
+    readonly operator: number;
+    readonly multiply: number;
+    readonly badgeWidth: number;
+    readonly badgeHeight: number;
+    readonly ellipsis: { readonly width: number; readonly dot: number; readonly gap: number };
+    readonly attentionLine: number;
+    readonly attentionPad: number;
+    readonly detailTitle: number;
+  };
+  readonly gaps: {
+    readonly flow: number;
+    readonly block: number;
+    readonly panel: number;
+    readonly repeat: number;
     readonly detail: number;
     readonly note: number;
     readonly side: number;
-  };
-  readonly node: {
-    readonly operationHeight: number;
-    readonly ioHeight: number;
-    readonly junctionSize: number;
-    readonly detailHeader: number;
-    readonly noteMinHeight: number;
     readonly badge: number;
-    readonly badgePadding: number;
-    readonly brace: number;
-    readonly repeat: number;
-    readonly ellipsis: number;
+    readonly band: number;
+    readonly entrance: number;
   };
-  readonly gaps: {
-    readonly row: number;
-    readonly stack: number;
-    readonly detail: number;
-    readonly note: number;
-    readonly section: number;
-    readonly badge: number;
+  readonly stack: {
+    readonly insetInner: number;
+    readonly insetOuter: number;
+    readonly padTop: number;
+    readonly padBottom: number;
   };
   readonly panel: {
-    readonly paddingX: number;
-    readonly paddingY: number;
     readonly border: number;
+    readonly radius: {
+      readonly outer: number;
+      readonly repeat: number;
+      readonly detail: number;
+      readonly node: number;
+      readonly expert: number;
+      readonly badge: number;
+    };
   };
-  readonly lanes: {
+  readonly lane: {
     readonly residual: number;
-    readonly detail: number;
-    readonly note: number;
   };
   readonly type: {
     readonly title: number;
     readonly titleLine: number;
     readonly node: number;
-    readonly badge: number;
     readonly note: number;
+    readonly bullet: number;
+    readonly badge: number;
+    readonly count: number;
     readonly small: number;
     readonly line: number;
     readonly strong: TextWeight;

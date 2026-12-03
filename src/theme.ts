@@ -3,36 +3,42 @@ import type {DefinedTheme} from '@astryxdesign/core/theme';
 import {resolveThemeTokens} from '@astryxdesign/core/theme/tokens';
 import {neutralTheme} from '@astryxdesign/theme-neutral';
 
-import type {Accent, Metrics} from './model.ts';
+import type {Metrics} from './model.ts';
 import {DEFAULT_METRICS} from './metrics.ts';
 
 /** The Astryx theme shape this package reads and returns. */
 export type DiagramTheme = DefinedTheme;
 
+/** The reference scenes draw every label in the system stack. */
+const SYSTEM_FONT_STACK = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+
 /**
  * The diagram theme.
  *
- * The overridden tokens are the diagram's own paint and type: an ink darker
- * than text-primary, the two panel greys, the 3px stroke, the 14px node radius,
- * and the five type sizes the layout measures. Every other value comes from the
- * Astryx neutral theme. The renderer reads them back by name through
+ * The overridden tokens are the diagram's own paint and type: ink, the outer
+ * grey and the dark attention fill, the 5px stroke, the panel radii, and the
+ * type sizes the layout measures. Every other value comes from the Astryx
+ * neutral theme. The renderer reads them back by name through
  * {tokensFromTheme}; no custom `--atlas-*` theme token exists.
  */
 export const diagramTheme = defineTheme({
   name: 'atlas-diagram',
   extends: neutralTheme,
   tokens: {
-    '--color-text-primary': '#0B1220',
-    '--color-background-muted': '#E7EBEF',
-    '--color-data-gray-2': '#CBD2DA',
-    '--border-width': '3px',
-    '--radius-container': '14px',
-    '--radius-element': '8px',
-    '--text-display-1-size': '64px',
-    '--text-large-size': '22px',
-    '--text-supporting-size': '18px',
-    '--text-body-size': '22px',
-    '--text-label-size': '20px',
+    '--font-family-body': SYSTEM_FONT_STACK,
+    '--color-text-primary': '#000000',
+    '--color-background-muted': '#D5D5D5',
+    '--color-data-gray-2': '#5E5E5E',
+    '--color-on-accent': '#FFFFFF',
+    '--border-width': '5px',
+    '--radius-container': '30px',
+    '--radius-page': '40px',
+    '--radius-element': '18px',
+    '--text-display-1-size': '105px',
+    '--text-large-size': '34px',
+    '--text-supporting-size': '31px',
+    '--text-body-size': '38px',
+    '--text-label-size': '29px',
   },
 });
 
@@ -44,8 +50,6 @@ export interface DiagramTokens {
   readonly surface: string;
   readonly muted: string;
   readonly onFill: string;
-  readonly accent: string;
-  readonly palette: Readonly<Record<Accent, string>>;
   readonly panel: {
     readonly neutral: string;
     readonly contrast: string;
@@ -71,7 +75,6 @@ const SOURCE = {
   surface: '--color-background-surface',
   muted: '--color-data-gray-1',
   onFill: '--color-on-accent',
-  accent: '--color-info',
   panelNeutral: '--color-background-muted',
   panelContrast: '--color-data-gray-2',
   stroke: '--border-width',
@@ -83,13 +86,6 @@ const SOURCE = {
   typeBadge: '--text-supporting-size',
   typeNote: '--text-body-size',
   typeSmall: '--text-label-size',
-  accentBlue: '--color-data-categorical-blue',
-  accentOrange: '--color-data-categorical-orange',
-  accentGreen: '--color-data-categorical-green',
-  accentPink: '--color-data-categorical-pink',
-  accentCyan: '--color-data-categorical-cyan',
-  accentRed: '--color-data-categorical-red',
-  accentTeal: '--color-data-categorical-teal',
 } as const satisfies Record<string, string>;
 
 /**
@@ -129,25 +125,15 @@ export function tokensFromTheme(theme: DiagramTheme = diagramTheme): DiagramToke
     surface: paint(SOURCE.surface),
     muted: paint(SOURCE.muted),
     onFill: paint(SOURCE.onFill),
-    accent: paint(SOURCE.accent),
-    palette: {
-      blue: paint(SOURCE.accentBlue),
-      orange: paint(SOURCE.accentOrange),
-      green: paint(SOURCE.accentGreen),
-      pink: paint(SOURCE.accentPink),
-      cyan: paint(SOURCE.accentCyan),
-      red: paint(SOURCE.accentRed),
-      teal: paint(SOURCE.accentTeal),
-    },
     panel: {
       neutral: paint(SOURCE.panelNeutral),
       contrast: paint(SOURCE.panelContrast),
     },
-    stroke: length(SOURCE.stroke, 3),
+    stroke: length(SOURCE.stroke, DEFAULT_METRICS.panel.border),
     radius: {
-      node: length(SOURCE.radiusNode, 14),
-      panel: length(SOURCE.radiusPanel, 28),
-      badge: length(SOURCE.radiusBadge, 8),
+      node: length(SOURCE.radiusNode, type.node),
+      panel: length(SOURCE.radiusPanel, type.node),
+      badge: length(SOURCE.radiusBadge, DEFAULT_METRICS.panel.radius.badge),
     },
     type: {
       title: length(SOURCE.typeTitle, type.title),

@@ -4,7 +4,8 @@
  * The reference motifs: one outer decoder panel, a repeated 61-block accent
  * panel with a brace and count, both residual additions, partial RoPE as a side
  * input, the MoE body with shared and routed experts and their badges, the
- * SwiGLU detail, the two left notes, the dimension notes, and the footer list.
+ * SwiGLU detail anchored inside the MoE body, the two left notes, the dimension
+ * notes, and the footer list.
  */
 
 import type { DiagramDoc } from '../src/index.ts';
@@ -24,23 +25,23 @@ import {
 export const deepseekV3: DiagramDoc = diagram({
   id: 'deepseek-v3',
   title: ['DeepSeek-V3 (', em('671B'), ')'],
-  accent: 'red',
+  palette: { title: '#ff644e', accent: '#ee220c', repeat: '#ff968d' },
   main: [
     stack({
       id: 'decoder',
-      tone: 'neutral',
+      tier: 'outer',
       children: [
         operation({ id: 'output-linear', role: 'output', label: ['Linear output layer'] }),
         operation({ id: 'final-norm', role: 'norm', label: ['Final RMSNorm'] }),
         stack({
           id: 'blocks',
-          tone: 'accent',
+          tier: 'repeat',
           repeat: { times: 61 },
           children: [
             residual({
               id: 'moe-residual',
               children: [
-                operation({ id: 'moe', role: 'moe', label: ['MoE'], tone: 'muted' }),
+                operation({ id: 'moe', role: 'moe', label: ['MoE'] }),
                 operation({ id: 'norm-2', role: 'norm', label: ['RMSNorm 2'] }),
               ],
             }),
@@ -51,7 +52,6 @@ export const deepseekV3: DiagramDoc = diagram({
                   id: 'attention',
                   role: 'attention',
                   label: ['Multi-head ', em('latent'), br(), 'attention'],
-                  tone: 'emphasis',
                   side: { id: 'partial-rope', label: ['Partial RoPE'] },
                 }),
                 operation({ id: 'norm-1', role: 'norm', label: ['RMSNorm 1'] }),
@@ -71,14 +71,15 @@ export const deepseekV3: DiagramDoc = diagram({
   details: [
     detail({
       id: 'ffn-detail',
-      anchor: 'moe',
+      anchor: 'shared-expert',
       title: ['Feed forward (SwiGLU) module'],
       tone: 'neutral',
       body: swiglu({
-        input: ['Linear layer'],
-        activation: ['SiLU activation'],
-        gate: ['Linear layer'],
-        output: ['Linear layer'],
+        id: 'swiglu',
+        input: { id: 'swiglu-input', label: ['Linear layer'] },
+        activation: { id: 'swiglu-activation', label: ['SiLU activation'] },
+        gate: { id: 'swiglu-gate', label: ['Linear layer'] },
+        output: { id: 'swiglu-output', label: ['Linear layer'] },
       }),
     }),
     detail({
@@ -87,9 +88,10 @@ export const deepseekV3: DiagramDoc = diagram({
       title: ['MoE layer'],
       tone: 'accent',
       body: moe({
-        router: ['Router'],
-        shared: { label: ['Feed forward'], badge: '1' },
-        routed: { label: ['Feed forward'], badge: '256' },
+        id: 'moe-body',
+        router: { id: 'moe-router', label: ['Router'] },
+        shared: { id: 'shared-expert', label: ['Feed forward'], badge: '1' },
+        routed: { id: 'routed-expert', label: ['Feed forward'], badge: '256' },
       }),
     }),
   ],
@@ -97,37 +99,37 @@ export const deepseekV3: DiagramDoc = diagram({
     note({
       id: 'vocab-note',
       anchor: 'output-linear',
-      place: 'right',
+      position: 'above-right',
       text: ['Vocabulary size of ', em('129k')],
     }),
     note({
       id: 'hidden-note',
       anchor: 'ffn-detail',
-      place: 'right',
+      position: 'below-right',
       text: ['Intermediate hidden', br(), 'layer dimension of', br(), em('2,048')],
     }),
     note({
       id: 'heads-note',
       anchor: 'attention',
-      place: 'right',
+      position: 'right',
       text: [em('128'), ' heads'],
     }),
     note({
       id: 'embedding-note',
       anchor: 'token-embedding',
-      place: 'right',
+      position: 'below-right',
       text: ['Embedding', br(), 'dimension of ', em('7,168')],
     }),
     note({
       id: 'context-note',
       anchor: 'blocks',
-      place: 'left',
+      position: 'left',
       text: ['YaRN context', br(), em('128k'), ' tokens', br(), em('4k RoPE base')],
     }),
     note({
       id: 'dense-blocks-note',
       anchor: 'token-embedding',
-      place: 'left',
+      position: 'below-left',
       text: [
         'First ',
         em('3'),
@@ -143,7 +145,9 @@ export const deepseekV3: DiagramDoc = diagram({
     }),
     note({
       id: 'savings-note',
-      place: 'detail',
+      anchor: 'moe-detail',
+      position: 'below',
+      align: 'end',
       text: ['Resource savings:'],
       bullets: [
         ['Model size is ', em('671B')],
@@ -152,6 +156,5 @@ export const deepseekV3: DiagramDoc = diagram({
       ],
     }),
   ],
-  overrides: {},
   entrance: ['Sample input text'],
 });

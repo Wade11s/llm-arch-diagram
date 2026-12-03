@@ -1,18 +1,17 @@
 import type {
-  Accent,
+  BoxTone,
   DiagramDoc,
   Diagnostic,
   Metrics,
   PlacedDiagram,
   PlacedNode,
-  PlacedPart,
   RenderedDiagram,
   RichText,
 } from './model.ts';
 import { layoutDiagram } from './layout.ts';
-import { checkDocument, reject } from './check.ts';
+import { checkPlaced, reject } from './check.ts';
 import type { DiagramTheme, DiagramTokens } from './theme.ts';
-import { diagramTheme, metricsFromTokens, mixWithWhite, tokensFromTheme } from './theme.ts';
+import { diagramTheme, metricsFromTokens, tokensFromTheme } from './theme.ts';
 import { fail } from './model.ts';
 
 export interface RenderOptions {
@@ -65,16 +64,6 @@ function checkedTokens(tokens: DiagramTokens): DiagramTokens {
     surface: checked('surface', tokens.surface),
     muted: checked('muted', tokens.muted),
     onFill: checked('onFill', tokens.onFill),
-    accent: checked('accent', tokens.accent),
-    palette: {
-      blue: checked('palette.blue', tokens.palette.blue),
-      orange: checked('palette.orange', tokens.palette.orange),
-      green: checked('palette.green', tokens.palette.green),
-      pink: checked('palette.pink', tokens.palette.pink),
-      cyan: checked('palette.cyan', tokens.palette.cyan),
-      red: checked('palette.red', tokens.palette.red),
-      teal: checked('palette.teal', tokens.palette.teal),
-    },
     panel: {
       neutral: checked('panel.neutral', tokens.panel.neutral),
       contrast: checked('panel.contrast', tokens.panel.contrast),
@@ -97,14 +86,13 @@ function runsHtml(runs: RichText): string {
 }
 
 /**
- * One block wrapper around the runs of a node.
+ * One inline wrapper around the runs of a node.
  *
- * Runs are inline content: a `<br>` ends a line and a space between two runs
- * stays a space. A flex parent would turn each run into its own box and collapse
- * both, so every node keeps its runs in exactly one block child.
+ * A flex parent would turn each run into its own box and collapse the spaces
+ * between them, so every node keeps its runs in exactly one inline child.
  */
 function runsBlock(runs: RichText): string {
-  return `<div class="atlas-runs">${runsHtml(runs)}</div>`;
+  return `<span class="atlas-runs">${runsHtml(runs)}</span>`;
 }
 
 function plainText(runs: RichText): string {
@@ -115,34 +103,26 @@ function plainText(runs: RichText): string {
 }
 
 function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): string {
-  const accent = tokens.palette[doc.accent] ?? tokens.accent;
-  const accentSoft = mixWithWhite(accent, 0.86);
   return `
       :root {
         color-scheme: light;
+        --atlas-doc-title: ${escapeText(doc.palette.title)};
+        --atlas-doc-accent: ${escapeText(doc.palette.accent)};
+        --atlas-doc-repeat: ${escapeText(doc.palette.repeat)};
+        --atlas-radius-badge: ${px(metrics.panel.radius.badge)};
         --atlas-ink: ${tokens.ink};
         --atlas-surface: ${tokens.surface};
         --atlas-muted: ${tokens.muted};
         --atlas-on-fill: ${tokens.onFill};
-        --atlas-doc-accent: ${textOf(accent)};
-        --atlas-doc-accent-soft: ${textOf(accentSoft)};
-        --atlas-panel-neutral: ${tokens.panel.neutral};
-        --atlas-panel-contrast: ${tokens.panel.contrast};
+        --atlas-panel: ${tokens.panel.neutral};
+        --atlas-dark: ${tokens.panel.contrast};
         --atlas-stroke: ${px(tokens.stroke)};
-        --atlas-radius-node: ${px(tokens.radius.node)};
-        --atlas-radius-panel: ${px(tokens.radius.panel)};
-        --atlas-radius-badge: ${px(tokens.radius.badge)};
         --atlas-line: ${px(metrics.type.line)};
-        --atlas-pad-x: ${px(metrics.panel.paddingX)};
         --atlas-font: ${tokens.font};
       }
       * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: var(--atlas-surface);
-        color: var(--atlas-ink);
-        font-family: var(--atlas-font);
-      }
+      html, body { margin: 0; background: var(--atlas-surface); }
+      body { color: var(--atlas-ink); font-family: var(--atlas-font); }
       .atlas {
         position: relative;
         background: var(--atlas-surface);
@@ -160,39 +140,32 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
         z-index: 2;
         display: flex;
         align-items: center;
-        line-height: var(--atlas-line);
-        white-space: normal;
       }
-      .atlas-runs { display: block; }
-      .atlas-node em {
-        font-style: normal;
-        font-weight: 700;
-        color: var(--atlas-doc-accent);
-      }
-      .atlas-box--emphasis em { color: var(--atlas-doc-accent); }
-      .atlas-text--accent em { color: inherit; }
-      .atlas-align--center { justify-content: center; text-align: center; }
-      .atlas-align--start { justify-content: flex-start; text-align: left; }
-      .atlas-align--end { justify-content: flex-end; text-align: right; }
+      .atlas-runs { display: block; white-space: nowrap; }
+      .atlas-node em { font-style: normal; font-weight: 700; color: var(--atlas-doc-accent); }
       .atlas-box {
+        justify-content: center;
+        text-align: center;
         border: var(--atlas-stroke) solid var(--atlas-ink);
-        border-radius: var(--atlas-radius-node);
-        padding: 0 var(--atlas-pad-x);
       }
       .atlas-box--plain { background: var(--atlas-surface); color: var(--atlas-ink); }
-      .atlas-box--muted { background: var(--atlas-muted); color: var(--atlas-ink); }
-      .atlas-box--emphasis { background: var(--atlas-ink); color: var(--atlas-on-fill); }
-      .atlas-panel {
-        z-index: 0;
-        border: var(--atlas-stroke) solid var(--atlas-ink);
-        border-radius: var(--atlas-radius-panel);
-      }
-      .atlas-panel--neutral { background: var(--atlas-panel-neutral); }
-      .atlas-panel--contrast { background: var(--atlas-panel-contrast); }
-      .atlas-panel--accent {
-        background: var(--atlas-doc-accent-soft);
+      .atlas-box--muted { background: var(--atlas-panel); color: var(--atlas-ink); }
+      .atlas-box--dark { background: var(--atlas-dark); color: var(--atlas-on-fill); }
+      .atlas-box--accent {
+        background: var(--atlas-surface);
+        color: var(--atlas-doc-accent);
         border-color: var(--atlas-doc-accent);
       }
+      .atlas-panel {
+        z-index: 0;
+        border-style: solid;
+        border-color: var(--atlas-ink);
+      }
+      .atlas-panel--outer { background: var(--atlas-panel); }
+      .atlas-panel--repeat { background: var(--atlas-doc-repeat); }
+      .atlas-panel--detail { background: var(--atlas-panel); }
+      .atlas-panel--none { background: transparent; }
+      .atlas-panel--accent { border-color: var(--atlas-doc-accent); }
       .atlas-panel--dashed { border-style: dashed; }
       .atlas-operator {
         justify-content: center;
@@ -204,41 +177,32 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
       .atlas-badge {
         justify-content: center;
         border-radius: var(--atlas-radius-badge);
-        background: var(--atlas-ink);
         color: var(--atlas-on-fill);
         line-height: 1;
       }
+      .atlas-badge--ink { background: var(--atlas-ink); }
       .atlas-badge--accent { background: var(--atlas-doc-accent); }
       .atlas-text { display: block; }
       .atlas-text--ink { color: var(--atlas-ink); }
-      .atlas-text--muted { color: var(--atlas-panel-contrast); }
+      .atlas-text--muted { color: var(--atlas-muted); }
       .atlas-text--accent { color: var(--atlas-doc-accent); }
-      .atlas-note { display: block; }
-      .atlas-bullet { display: block; }
-      .atlas-ellipsis { justify-content: center; color: var(--atlas-ink); }
-      .atlas-brace { justify-content: center; }
+      .atlas-text--accent em { color: inherit; }
+      .atlas-text--title { color: var(--atlas-doc-title); }
+      .atlas-text--title em { color: inherit; }
+      .atlas-note { display: block; white-space: nowrap; }
+      .atlas-bullet { display: block; white-space: nowrap; }
+      .atlas-ellipsis { justify-content: space-between; }
+      .atlas-ellipsis i { display: block; background: var(--atlas-ink); }
+      .atlas-brace { justify-content: center; color: var(--atlas-ink); }
       .atlas-brace svg { display: block; }
-      .atlas-wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .atlas-wire { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--atlas-stroke); }
       .atlas-wire--flow,
       .atlas-wire--residual,
-      .atlas-wire--side,
-      .atlas-wire--bus { stroke: var(--atlas-ink); }
+      .atlas-wire--side { stroke: var(--atlas-ink); }
       .atlas-wire--detail,
-      .atlas-wire--note {
-        stroke: var(--atlas-doc-accent);
-        stroke-dasharray: 2 10;
-      }
-      .atlas-wire--bus { stroke-width: var(--atlas-stroke); }
-      .atlas-wire--flow,
-      .atlas-wire--residual,
-      .atlas-wire--side,
-      .atlas-wire--detail,
-      .atlas-wire--note { stroke-width: var(--atlas-stroke); }
+      .atlas-wire--note { stroke: var(--atlas-ink); stroke-dasharray: 8 10; }
+      .atlas-wire--accent { stroke: var(--atlas-doc-accent); }
     `;
-}
-
-function textOf(value: string): string {
-  return escapeText(value);
 }
 
 function styleOf(node: PlacedNode, extra: readonly string[]): string {
@@ -255,42 +219,69 @@ function fontStyle(part: { readonly fontSize: number; readonly weight: 400 | 700
   return [`font-size: ${px(part.fontSize)}`, `font-weight: ${part.weight}`];
 }
 
+function toneClass(tone: BoxTone): string {
+  return `atlas-box--${tone}`;
+}
+
 function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
   const part = node.part;
   const attrs = `data-key="${escapeText(node.key)}" data-id="${escapeText(node.id)}" data-kind="${node.kind}"`;
 
   switch (part.paint) {
     case 'box':
-      return `<div class="atlas-node atlas-box atlas-box--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, [...fontStyle(part), `padding-inline: ${px(metrics.panel.paddingX)}`])}">${runsBlock(part.runs)}</div>`;
+      return `<div class="atlas-node atlas-box ${toneClass(part.tone)}" ${attrs} style="${styleOf(node, [
+        ...fontStyle(part),
+        `line-height: ${px(metrics.type.line)}`,
+        `padding-inline: ${px(part.inset)}`,
+        `border-radius: ${px(part.radius)}`,
+      ])}">${runsBlock(part.runs)}</div>`;
     case 'panel':
-      return `<div class="atlas-node atlas-panel atlas-panel--${part.tone}${part.dashed ? ' atlas-panel--dashed' : ''}" ${attrs} style="${styleOf(node, [])}"></div>`;
+      return `<div class="atlas-node atlas-panel atlas-panel--${part.fill} atlas-panel--${part.stroke}${part.dashed ? ' atlas-panel--dashed' : ''}" ${attrs} style="${styleOf(node, [
+        `border-width: ${px(part.width)}`,
+        `border-radius: ${px(part.radius)}`,
+      ])}"></div>`;
     case 'operator':
-      return `<div class="atlas-node atlas-operator" ${attrs} style="${styleOf(node, [`font-size: ${px(metrics.type.node)}`])}">${part.operator === 'add' ? '+' : '×'}</div>`;
+      return `<div class="atlas-node atlas-operator" ${attrs} style="${styleOf(node, [
+        `font-size: ${px(part.fontSize)}`,
+      ])}">${part.operator === 'add' ? '+' : '×'}</div>`;
     case 'badge':
-      return `<div class="atlas-node atlas-badge${part.emphasis ? ' atlas-badge--accent' : ''}" ${attrs} style="${styleOf(node, fontStyle(part))}">${escapeText(part.text)}</div>`;
+      return `<div class="atlas-node atlas-badge atlas-badge--${part.tone}" ${attrs} style="${styleOf(node, [
+        ...fontStyle(part),
+        `border-radius: ${px(metrics.panel.radius.badge)}`,
+      ])}">${escapeText(part.text)}</div>`;
     case 'note': {
       const body = [
-        part.runs === undefined ? '' : `<div class="atlas-note">${runsHtml(part.runs)}</div>`,
-        ...part.bullets.map((bullet) => `<div class="atlas-bullet">• ${runsHtml(bullet)}</div>`),
+        part.runs === undefined ? '' : `<span class="atlas-note">${runsHtml(part.runs)}</span>`,
+        ...part.bullets.map(
+          (bullet) =>
+            `<span class="atlas-bullet" style="font-size: ${px(metrics.type.bullet)}; font-weight: 400">${runsHtml(bullet)}</span>`,
+        ),
       ].join('');
-      return `<div class="atlas-node atlas-text atlas-text--ink" ${attrs} style="${styleOf(node, fontStyle(part))}">${body}</div>`;
+      return `<div class="atlas-node atlas-text atlas-text--ink" ${attrs} style="${styleOf(node, [
+        ...fontStyle(part),
+        `display: block`,
+        `line-height: ${px(part.lineHeight)}`,
+      ])}">${body}</div>`;
     }
     case 'text': {
-      const lineHeight =
-        part.lineHeight === undefined
-          ? []
-          : [`line-height: ${px(part.lineHeight)}`];
-      return `<div class="atlas-node atlas-text atlas-text--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, [...fontStyle(part), ...lineHeight])}">${runsBlock(part.runs)}</div>`;
+      const lineHeight = part.lineHeight === undefined ? [] : [`line-height: ${px(part.lineHeight)}`];
+      return `<div class="atlas-node atlas-text atlas-text--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, [
+        ...fontStyle(part),
+        ...lineHeight,
+        ...(part.align === 'center' ? ['text-align: center'] : part.align === 'end' ? ['text-align: right'] : []),
+      ])}">${runsBlock(part.runs)}</div>`;
     }
     case 'brace': {
       const width = Math.max(1, node.rect.width);
       const height = Math.max(1, node.rect.height);
       const half = Math.round(height / 2);
       const path = `M ${width} 0 Q 0 0 0 ${half} Q 0 ${height} ${width} ${height}`;
-      return `<div class="atlas-node atlas-brace" ${attrs} style="${styleOf(node, [])}"><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="${metrics.type.node >= 20 ? 3 : 2}" stroke-linecap="round" /></svg></div>`;
+      return `<div class="atlas-node atlas-brace" ${attrs} style="${styleOf(node, [])}"><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" /></svg></div>`;
     }
-    case 'ellipsis':
-      return `<div class="atlas-node atlas-ellipsis" ${attrs} style="${styleOf(node, [`font-size: ${px(metrics.type.node)}`])}">…</div>`;
+    case 'ellipsis': {
+      const dots = `<i style="width: ${px(part.dot)}; height: ${px(part.dot)}"></i>`.repeat(3);
+      return `<div class="atlas-node atlas-ellipsis" ${attrs} style="${styleOf(node, [])}">${dots}</div>`;
+    }
     case 'none':
       return undefined;
     default: {
@@ -300,25 +291,24 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
   }
 }
 
-function arrowMarkers(tokens: DiagramTokens, accent: string): string {
-  const marker = (id: string, colour: string): string =>
-    `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="${escapeText(colour)}" /></marker>`;
-  return `<defs>${marker('atlas-arrow-ink', tokens.ink)}${marker('atlas-arrow-accent', accent)}</defs>`;
+function arrowMarker(tokens: DiagramTokens): string {
+  return `<marker id="atlas-arrow-ink" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="21" markerHeight="21" markerUnits="userSpaceOnUse"><path d="M 0 0 L 20 10 L 0 20 Z" fill="${escapeText(tokens.ink)}" /></marker>`;
 }
 
-function renderSvg(placed: PlacedDiagram, tokens: DiagramTokens, accent: string): string {
+function renderSvg(placed: PlacedDiagram, tokens: DiagramTokens): string {
   const paths = placed.wires.map((wire) => {
     const commands = wire.points
-      .map((point, index) => `${index === 0 ? 'M' : 'L'} ${Math.round(point.x)} ${Math.round(point.y)}`)
+      .map((entry, index) => `${index === 0 ? 'M' : 'L'} ${Math.round(entry.x)} ${Math.round(entry.y)}`)
       .join(' ');
-    const marker =
-      wire.kind === 'flow' || wire.kind === 'residual' || wire.kind === 'side'
+    const arrow =
+      (wire.kind === 'flow' || wire.kind === 'residual' || wire.kind === 'side') &&
+      wire.arrow !== false
         ? ' marker-end="url(#atlas-arrow-ink)"'
         : '';
-    return `<path class="atlas-wire atlas-wire--${wire.kind}" data-from="${escapeText(wire.from)}" data-to="${escapeText(wire.to)}" d="${commands}"${marker} />`;
+    return `<path class="atlas-wire atlas-wire--${wire.kind}${wire.accent === true ? ' atlas-wire--accent' : ''}" data-from="${escapeText(wire.from)}" data-to="${escapeText(wire.to)}" d="${commands}"${arrow} />`;
   });
 
-  return `<svg class="atlas-wires" xmlns="http://www.w3.org/2000/svg" width="${placed.width}" height="${placed.height}" viewBox="0 0 ${placed.width} ${placed.height}" role="presentation" aria-hidden="true">${arrowMarkers(tokens, accent)}${paths.join('')}</svg>`;
+  return `<svg class="atlas-wires" xmlns="http://www.w3.org/2000/svg" width="${placed.width}" height="${placed.height}" viewBox="0 0 ${placed.width} ${placed.height}" role="presentation" aria-hidden="true"><defs>${arrowMarker(tokens)}</defs>${paths.join('')}</svg>`;
 }
 
 function renderDocument(
@@ -327,7 +317,6 @@ function renderDocument(
   tokens: DiagramTokens,
   metrics: Metrics,
 ): string {
-  const accent = tokens.palette[doc.accent] ?? tokens.accent;
   const nodes = placed.nodes
     .map((node) => renderNode(node, metrics))
     .filter((markup): markup is string => markup !== undefined);
@@ -341,8 +330,8 @@ function renderDocument(
     <style>${stylesheet(doc, tokens, metrics)}</style>
   </head>
   <body>
-    <main class="atlas" style="width: ${px(placed.width)}; height: ${px(placed.height)}" data-accent="${doc.accent}">
-      ${renderSvg(placed, tokens, accent)}
+    <main class="atlas" style="width: ${px(placed.width)}; height: ${px(placed.height)}" data-spec="${doc.spec}">
+      ${renderSvg(placed, tokens)}
       ${nodes.join('\n      ')}
     </main>
   </body>
@@ -361,13 +350,7 @@ export function renderDiagram(doc: DiagramDoc, options: RenderOptions = {}): Ren
   const tokens = checkedTokens(options.tokens ?? tokensFromTheme(options.theme ?? diagramTheme));
   const metrics = options.metrics ?? metricsFromTokens(tokens);
   const placed = layoutDiagram(doc, metrics);
-  const diagnostics: readonly Diagnostic[] = checkDocument(doc, placed, metrics);
+  const diagnostics: readonly Diagnostic[] = checkPlaced(placed, metrics);
   reject(diagnostics);
   return { html: renderDocument(doc, placed, tokens, metrics), placed, diagnostics };
-}
-
-/** The document accent a render will paint. */
-export function accentColour(doc: DiagramDoc, tokens: DiagramTokens): string {
-  const accent: Accent = doc.accent;
-  return tokens.palette[accent] ?? tokens.accent;
 }

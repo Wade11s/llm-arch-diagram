@@ -1,40 +1,65 @@
 import type {
-  Accent,
   Detail,
   DetailBody,
   DiagramDoc,
   FlowNode,
-  Junction,
   MoE,
+  MoEExpert,
   NodeId,
   NonEmpty,
   Note,
+  NoteAlign,
   Operation,
   OperationRole,
-  Override,
+  Palette,
   Residual,
   RichRun,
   RichText,
-  Row,
   Side,
   Stack,
-  StackTone,
+  StackTier,
   SwiGLU,
-  Tone,
+  SwiGLUPart,
 } from './model.ts';
 import {
-  ACCENTS,
-  DETAIL_TONES,
-  JUNCTION_OPERATORS,
-  NOTE_PLACES,
-  OPERATION_ROLES,
-  OPERATION_TONES,
-  STACK_TONES,
   at,
   fail,
+  isNodeId,
   isRecord,
 } from './model.ts';
-import { isNodeId } from './model.ts';
+
+const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
+
+export const OPERATION_ROLES = [
+  'io',
+  'embedding',
+  'norm',
+  'attention',
+  'ffn',
+  'moe',
+  'router',
+  'expert',
+  'output',
+  'generic',
+  'side',
+] as const satisfies readonly OperationRole[];
+
+export const STACK_TIERS = ['outer', 'repeat'] as const satisfies readonly StackTier[];
+
+export const DETAIL_TONES = ['neutral', 'accent'] as const satisfies readonly Detail['tone'][];
+
+export const NOTE_POSITIONS = [
+  'above-left',
+  'above',
+  'above-right',
+  'left',
+  'right',
+  'below-left',
+  'below',
+  'below-right',
+] as const satisfies readonly Note['position'][];
+
+export const NOTE_ALIGNS = ['start', 'center', 'end'] as const satisfies readonly NoteAlign[];
 
 export function readNodeId(value: unknown, path: string): NodeId {
   if (!isNodeId(value)) {
@@ -62,13 +87,9 @@ export function readEnum<T extends string>(
   return match;
 }
 
-export function readFiniteNumber(
-  value: unknown,
-  path: string,
-  code: 'field.invalid' | 'override.invalid' = 'field.invalid',
-): number {
+export function readFiniteNumber(value: unknown, path: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
-    fail(code, path, 'expected a finite number');
+    fail('field.invalid', path, 'expected a finite number');
   }
   return value;
 }
@@ -76,6 +97,14 @@ export function readFiniteNumber(
 export function readText(value: unknown, path: string): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
     fail('field.invalid', path, 'expected a non-empty string');
+  }
+  return value;
+}
+
+/** A palette colour. Only a concrete six-digit hex is a colour here. */
+export function readColour(value: unknown, path: string): string {
+  if (typeof value !== 'string' || !HEX_COLOUR.test(value)) {
+    fail('field.invalid', path, 'expected a #rrggbb colour');
   }
   return value;
 }
@@ -129,31 +158,6 @@ export function readRichText(value: unknown, path: string): RichText {
   return runs;
 }
 
-export function readOverride(value: unknown, path: string): Override {
-  if (!isRecord(value)) {
-    fail('override.invalid', path, 'an override must be an object');
-  }
-
-  switch (value.kind) {
-    case 'nudge':
-      return {
-        kind: 'nudge',
-        dx: readFiniteNumber(value.dx, `${path}.dx`, 'override.invalid'),
-        dy: readFiniteNumber(value.dy, `${path}.dy`, 'override.invalid'),
-      };
-    case 'size': {
-      const width = readFiniteNumber(value.width, `${path}.width`, 'override.invalid');
-      const height = readFiniteNumber(value.height, `${path}.height`, 'override.invalid');
-      if (width <= 0 || height <= 0) {
-        fail('override.invalid', path, 'a size override must be positive');
-      }
-      return { kind: 'size', width, height };
-    }
-    default:
-      return fail('override.invalid', `${path}.kind`, 'expected "nudge" or "size"');
-  }
-}
-
 function requireNonEmpty<T>(value: readonly T[], path: string): NonEmpty<T> {
   if (value.length === 0) {
     fail('children.empty', path, 'expected at least one item');
@@ -162,41 +166,8 @@ function requireNonEmpty<T>(value: readonly T[], path: string): NonEmpty<T> {
 }
 
 function readRichTextList(value: NonEmpty<RichText>, path: string): NonEmpty<RichText> {
-  if (value.length === 0) {
-    fail('field.invalid', path, 'expected at least one item');
-  }
   const items = value.map((text, index) => readRichText(text, `${path}[${index}]`));
-  const [first, ...rest] = items;
-  return [first, ...rest];
-}
-
-export interface OperationInput {
-  readonly id: string;
-  readonly role: OperationRole;
-  readonly label: RichText;
-  readonly tone?: Tone;
-  readonly side?: { readonly id: string; readonly label: RichText };
-}
-
-export function operation(input: OperationInput): Operation {
-  const id = readNodeId(input.id, 'id');
-  const role = readEnum(input.role, OPERATION_ROLES, 'role');
-  const label = readRichText(input.label, 'label');
-  const tone = input.tone === undefined ? undefined : readEnum(input.tone, OPERATION_TONES, 'tone');
-
-  let side: Side | undefined;
-  if (input.side !== undefined) {
-    side = readSide(input.side, 'side');
-  }
-
-  return {
-    kind: 'operation',
-    id,
-    role,
-    label,
-    ...(tone !== undefined ? { tone } : {}),
-    ...(side !== undefined ? { side } : {}),
-  };
+  return requireNonEmpty(items, path);
 }
 
 export interface SideInput {
@@ -204,9 +175,9 @@ export interface SideInput {
   readonly label: RichText;
 }
 
-export function readSide(input: SideInput, path: string): Side {
+function readSide(input: SideInput, path: string): Side {
   if (!isRecord(input)) {
-    fail('field.invalid', path, 'expected an object');
+    fail('field.invalid', path, 'expected an object with an id and a label');
   }
   return {
     id: readNodeId(input.id, `${path}.id`),
@@ -214,29 +185,26 @@ export function readSide(input: SideInput, path: string): Side {
   };
 }
 
-export interface JunctionInput {
+export interface OperationInput {
   readonly id: string;
-  readonly operator: Junction['operator'];
+  readonly role: OperationRole;
+  readonly label: RichText;
+  readonly side?: SideInput;
 }
 
-export function junction(input: JunctionInput): Junction {
+export function operation(input: OperationInput): Operation {
+  const id = readNodeId(input.id, 'id');
+  const role = readEnum(input.role, OPERATION_ROLES, 'role');
+  const label = readRichText(input.label, 'label');
+  const attached =
+    input.side === undefined ? undefined : at('side', () => readSide(input.side as SideInput, 'side'));
+
   return {
-    kind: 'junction',
-    id: readNodeId(input.id, 'id'),
-    operator: readEnum(input.operator, JUNCTION_OPERATORS, 'operator'),
-  };
-}
-
-export interface RowInput {
-  readonly id: string;
-  readonly children: NonEmpty<Operation | Junction>;
-}
-
-export function row(input: RowInput): Row {
-  return {
-    kind: 'row',
-    id: readNodeId(input.id, 'id'),
-    children: requireNonEmpty(input.children, 'children'),
+    kind: 'operation',
+    id,
+    role,
+    label,
+    ...(attached !== undefined ? { side: attached } : {}),
   };
 }
 
@@ -255,14 +223,14 @@ export function residual(input: ResidualInput): Residual {
 
 export interface StackInput {
   readonly id: string;
-  readonly tone: StackTone;
+  readonly tier: StackTier;
   readonly repeat?: { readonly times: number };
   readonly children: NonEmpty<FlowNode>;
 }
 
 export function stack(input: StackInput): Stack {
   const id = readNodeId(input.id, 'id');
-  const tone = readEnum(input.tone, STACK_TONES, 'tone');
+  const tier = readEnum(input.tier, STACK_TIERS, 'tier');
   const children = requireNonEmpty(input.children, 'children');
 
   let repeat: { readonly times: number } | undefined;
@@ -270,7 +238,7 @@ export function stack(input: StackInput): Stack {
     if (!isRecord(input.repeat)) {
       fail('repeat.invalid', 'repeat', 'repeat must be an object with a "times" count');
     }
-    const times = readFiniteNumber(input.repeat.times, 'repeat.times', 'field.invalid');
+    const times = readFiniteNumber(input.repeat.times, 'repeat.times');
     if (!Number.isInteger(times) || times < 2) {
       fail('repeat.invalid', 'repeat.times', 'a repeat count must be an integer of at least 2');
     }
@@ -280,54 +248,79 @@ export function stack(input: StackInput): Stack {
   return {
     kind: 'stack',
     id,
-    tone,
+    tier,
     ...(repeat !== undefined ? { repeat } : {}),
     children,
   };
 }
 
+export interface PartInput {
+  readonly id: string;
+  readonly label: RichText;
+}
+
+function readPart(input: PartInput, path: string): SwiGLUPart {
+  if (!isRecord(input)) {
+    fail('field.invalid', path, 'expected an object with an id and a label');
+  }
+  return {
+    id: readNodeId(input.id, `${path}.id`),
+    label: readRichText(input.label, `${path}.label`),
+  };
+}
+
 export interface SwiGLUInput {
-  readonly input: RichText;
-  readonly activation: RichText;
-  readonly gate: RichText;
-  readonly output: RichText;
+  readonly id: string;
+  readonly input: PartInput;
+  readonly activation: PartInput;
+  readonly gate: PartInput;
+  readonly output: PartInput;
 }
 
 export function swiglu(input: SwiGLUInput): SwiGLU {
+  const id = readNodeId(input.id, 'id');
   return {
     kind: 'swiglu',
-    input: readRichText(input.input, 'input'),
-    activation: readRichText(input.activation, 'activation'),
-    gate: readRichText(input.gate, 'gate'),
-    output: readRichText(input.output, 'output'),
+    id,
+    input: readPart(input.input, 'input'),
+    activation: readPart(input.activation, 'activation'),
+    gate: readPart(input.gate, 'gate'),
+    output: readPart(input.output, 'output'),
+  };
+}
+
+export interface MoEExpertInput {
+  readonly id: string;
+  readonly label: RichText;
+  readonly badge: string;
+}
+
+function readExpert(input: MoEExpertInput, path: string): MoEExpert {
+  if (!isRecord(input)) {
+    fail('field.invalid', path, 'expected an object with an id, a label, and a badge');
+  }
+  return {
+    id: readNodeId(input.id, `${path}.id`),
+    label: readRichText(input.label, `${path}.label`),
+    badge: readText(input.badge, `${path}.badge`),
   };
 }
 
 export interface MoEInput {
-  readonly router: RichText;
-  readonly shared: { readonly label: RichText; readonly badge: string };
-  readonly routed: { readonly label: RichText; readonly badge: string };
+  readonly id: string;
+  readonly router: PartInput;
+  readonly shared: MoEExpertInput;
+  readonly routed: MoEExpertInput;
 }
 
 export function moe(input: MoEInput): MoE {
+  const id = readNodeId(input.id, 'id');
   return {
     kind: 'moe',
-    router: readRichText(input.router, 'router'),
-    shared: readMoEBranch(input.shared, 'shared'),
-    routed: readMoEBranch(input.routed, 'routed'),
-  };
-}
-
-function readMoEBranch(
-  input: MoE['shared'],
-  path: string,
-): { readonly label: RichText; readonly badge: string } {
-  if (!isRecord(input)) {
-    fail('field.invalid', path, 'expected an object');
-  }
-  return {
-    label: readRichText(input.label, `${path}.label`),
-    badge: readText(input.badge, `${path}.badge`),
+    id,
+    router: readPart(input.router, 'router'),
+    shared: readExpert(input.shared, 'shared'),
+    routed: readExpert(input.routed, 'routed'),
   };
 }
 
@@ -363,8 +356,6 @@ export function readDetailBody(value: DetailBody, path: string): DetailBody {
 
   return at(path, () => {
     switch (value.kind) {
-      case 'stack':
-        return stack(value);
       case 'swiglu':
         return swiglu(value);
       case 'moe':
@@ -373,7 +364,7 @@ export function readDetailBody(value: DetailBody, path: string): DetailBody {
         const _exhaustive: never = value;
         return fail(
           'kind.invalid',
-          `${path}.kind`,
+          'kind',
           `unknown detail body kind: ${String(_exhaustive)}`,
         );
       }
@@ -383,64 +374,72 @@ export function readDetailBody(value: DetailBody, path: string): DetailBody {
 
 export interface NoteInput {
   readonly id: string;
-  readonly anchor?: string;
-  readonly place: Note['place'];
+  readonly anchor: string;
+  readonly position: Note['position'];
+  readonly align?: NoteAlign;
   readonly text?: RichText;
   readonly bullets?: NonEmpty<RichText>;
 }
 
 export function note(input: NoteInput): Note {
   const id = readNodeId(input.id, 'id');
-  const anchor = input.anchor === undefined ? undefined : readNodeId(input.anchor, 'anchor');
-  const place = readEnum(input.place, NOTE_PLACES, 'place');
+  const anchor = readNodeId(input.anchor, 'anchor');
+  const position = readEnum(input.position, NOTE_POSITIONS, 'position');
+  const align = input.align === undefined ? undefined : readEnum(input.align, NOTE_ALIGNS, 'align');
   const text = input.text === undefined ? undefined : readRichText(input.text, 'text');
   const bullets =
     input.bullets === undefined ? undefined : readRichTextList(input.bullets, 'bullets');
 
+  if (text === undefined && bullets === undefined) {
+    fail('field.missing', 'text', 'a note needs text, bullets, or both');
+  }
+
   return {
     kind: 'note',
     id,
-    ...(anchor !== undefined ? { anchor } : {}),
-    place,
+    anchor,
+    position,
+    ...(align !== undefined ? { align } : {}),
     ...(text !== undefined ? { text } : {}),
     ...(bullets !== undefined ? { bullets } : {}),
+  };
+}
+
+export interface PaletteInput {
+  readonly title: string;
+  readonly accent: string;
+  readonly repeat: string;
+}
+
+export function readPalette(input: PaletteInput, path: string): Palette {
+  if (!isRecord(input)) {
+    fail('field.invalid', path, 'expected an object with title, accent, and repeat colours');
+  }
+  return {
+    title: readColour(input.title, `${path}.title`),
+    accent: readColour(input.accent, `${path}.accent`),
+    repeat: readColour(input.repeat, `${path}.repeat`),
   };
 }
 
 export interface DiagramInput {
   readonly id: string;
   readonly title: RichText;
-  readonly accent: Accent;
-  readonly width?: number;
+  readonly palette: PaletteInput;
   readonly entrance?: RichText;
   readonly main: NonEmpty<FlowNode>;
   readonly details?: readonly Detail[];
   readonly notes?: readonly Note[];
-  readonly overrides?: Readonly<Record<string, Override>>;
 }
 
 export function diagram(input: DiagramInput): DiagramDoc {
   const id = readNodeId(input.id, 'id');
   const title = readRichText(input.title, 'title');
-  const accent = readEnum(input.accent, ACCENTS, 'accent');
-
-  let width: number | undefined;
-  if (input.width !== undefined) {
-    width = readFiniteNumber(input.width, 'width');
-    if (!Number.isInteger(width) || width <= 0) {
-      fail('field.invalid', 'width', 'width must be a positive integer');
-    }
-  }
-
+  const palette = readPalette(input.palette, 'palette');
   const entrance = input.entrance === undefined ? undefined : readRichText(input.entrance, 'entrance');
   const main = requireNonEmpty(input.main, 'main');
   const details = readList(input.details, 'details');
   const notes = readList(input.notes, 'notes');
-  const overrideSource = input.overrides === undefined ? {} : input.overrides;
-
-  if (!isRecord(overrideSource)) {
-    fail('field.invalid', 'overrides', 'overrides must be an object keyed by node id');
-  }
 
   const declared = new Map<string, string>();
   const anchors = new Map<string, string>();
@@ -455,34 +454,21 @@ export function diagram(input: DiagramInput): DiagramDoc {
     if (entry.anchor === entry.id) {
       fail('anchor.invalid', path, 'a detail cannot anchor itself');
     }
-    requireAnchor(declared, anchors, entry.anchor, path);
+    requireAnchor(anchors, entry.anchor, path);
   });
   notes.forEach((entry, index) => {
-    if (entry.anchor !== undefined) {
-      requireAnchor(declared, anchors, entry.anchor, `notes[${index}].anchor`);
-    }
+    requireAnchor(anchors, entry.anchor, `notes[${index}].anchor`);
   });
 
-  const overrideEntries: [string, Override][] = [];
-  for (const [key, rawOverride] of Object.entries(overrideSource)) {
-    const path = `overrides.${key}`;
-    if (!declared.has(key)) {
-      fail('override.unknown', path, `override target "${key}" does not exist`);
-    }
-    overrideEntries.push([key, readOverride(rawOverride, path)]);
-  }
-
   return {
-    spec: 'atlas-diagram/1',
+    spec: 'atlas-diagram/2',
     id,
     title,
-    accent,
-    ...(width !== undefined ? { width } : {}),
+    palette,
     ...(entrance !== undefined ? { entrance } : {}),
     main,
     details,
     notes,
-    overrides: Object.fromEntries(overrideEntries),
   };
 }
 
@@ -505,20 +491,12 @@ function claimId(declared: Map<string, string>, id: NodeId, path: string): void 
 }
 
 function requireAnchor(
-  declared: ReadonlyMap<string, string>,
   anchors: ReadonlyMap<string, string>,
   anchor: NodeId,
   path: string,
 ): void {
   if (anchors.has(anchor)) return;
-  if (!declared.has(anchor)) {
-    fail('anchor.unknown', path, `anchor "${anchor}" does not exist in this document`);
-  }
-  fail(
-    'anchor.invalid',
-    path,
-    `anchor "${anchor}" is not a main-column node or detail panel`,
-  );
+  fail('anchor.unknown', path, `anchor "${anchor}" is not a placed node, detail, or detail part`);
 }
 
 function collectFlowIds(
@@ -537,9 +515,6 @@ function collectFlowIds(
         anchors.set(node.side.id, `${path}.side.id`);
       }
       return;
-    case 'junction':
-      return;
-    case 'row':
     case 'residual':
     case 'stack':
       node.children.forEach((child, index) => {
@@ -561,32 +536,39 @@ function collectDetailIds(
 ): void {
   claimId(declared, entry.id, `${path}.id`);
   anchors.set(entry.id, `${path}.id`);
-  if (entry.body.kind === 'stack') {
-    collectBodyIds(entry.body, `${path}.body`, declared);
-  }
-}
 
-/** Detail-body ids are addressable by overrides but never by an anchor. */
-function collectBodyIds(node: FlowNode, path: string, declared: Map<string, string>): void {
-  claimId(declared, node.id, `${path}.id`);
+  const body = entry.body;
+  claimId(declared, body.id, `${path}.body.id`);
 
-  switch (node.kind) {
-    case 'operation':
-      if (node.side !== undefined) {
-        claimId(declared, node.side.id, `${path}.side.id`);
+  switch (body.kind) {
+    case 'swiglu': {
+      const parts = [
+        ['input', body.input],
+        ['activation', body.activation],
+        ['gate', body.gate],
+        ['output', body.output],
+      ] as const;
+      for (const [key, part] of parts) {
+        claimId(declared, part.id, `${path}.body.${key}.id`);
+        anchors.set(part.id, `${path}.body.${key}.id`);
       }
       return;
-    case 'junction':
+    }
+    case 'moe': {
+      claimId(declared, body.router.id, `${path}.body.router.id`);
+      anchors.set(body.router.id, `${path}.body.router.id`);
+      const experts = [
+        ['shared', body.shared],
+        ['routed', body.routed],
+      ] as const;
+      for (const [key, expert] of experts) {
+        claimId(declared, expert.id, `${path}.body.${key}.id`);
+        anchors.set(expert.id, `${path}.body.${key}.id`);
+      }
       return;
-    case 'row':
-    case 'residual':
-    case 'stack':
-      node.children.forEach((child, index) => {
-        collectBodyIds(child, `${path}.children[${index}]`, declared);
-      });
-      return;
+    }
     default: {
-      const _exhaustive: never = node;
+      const _exhaustive: never = body;
       return _exhaustive;
     }
   }

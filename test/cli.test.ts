@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { llama3_8b } from '../examples/llama-3-8b.ts';
 import { diagram, operation, parseDiagram, renderDiagram } from '../src/index.ts';
 
+const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
+
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'render.ts');
 const workspace = mkdtempSync(join(tmpdir(), 'atlas-cli-'));
 
@@ -48,7 +50,7 @@ function hostileDoc(): string {
     diagram({
       id: 'hostile',
       title: ['<D&>'],
-      accent: 'green',
+      palette: PALETTE,
       main: [
         operation({
           id: 'evil',
@@ -98,7 +100,7 @@ describe('CLI', () => {
     const value = diagram({
       id: 'large',
       title: ['Large'],
-      accent: 'blue',
+      palette: PALETTE,
       main: [main[0], ...main.slice(1)],
     });
     const expected = renderDiagram(value).html;
@@ -145,17 +147,17 @@ describe('CLI', () => {
     expect(result.stderr).toContain('main[1].id');
   });
 
-  test('a geometry rejection exits 1 with the text overflow path', async () => {
+  test('a geometry rejection exits 1 with the canvas path', async () => {
     const value = diagram({
       id: 'wide',
       title: ['Wide'],
-      accent: 'blue',
+      palette: PALETTE,
       main: [
         operation({
           id: 'wide-node',
           role: 'generic',
           label: [
-            'A label that is far too long to fit inside one main column node, which an author can still get wrong',
+            'A label that is far too long to fit inside one main column node, which an author can still get wrong, and longer still so that the natural width crosses the canvas edge entirely',
           ],
         }),
       ],
@@ -163,7 +165,7 @@ describe('CLI', () => {
     const result = await run([fixture('wide.json', JSON.parse(JSON.stringify(value)))]);
 
     expect(result.code).toBe(1);
-    expect(result.stderr).toContain('text.overflow');
+    expect(result.stderr).toContain('layout.outside-canvas');
     expect(result.stderr).toContain('main[0]');
   });
 

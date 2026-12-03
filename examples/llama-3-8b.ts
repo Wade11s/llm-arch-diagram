@@ -12,28 +12,23 @@ import { br, detail, diagram, em, note, operation, residual, stack, swiglu } fro
 export const llama3_8b: DiagramDoc = diagram({
   id: 'llama-3-8b',
   title: ['Llama 3 (', em('8B'), ')'],
-  accent: 'blue',
+  palette: { title: '#0076ba', accent: '#0076ba', repeat: '#929292' },
   main: [
     stack({
       id: 'decoder',
-      tone: 'neutral',
+      tier: 'outer',
       children: [
         operation({ id: 'output-linear', role: 'output', label: ['Linear output layer'] }),
         operation({ id: 'final-norm', role: 'norm', label: ['Final RMSNorm'] }),
         stack({
           id: 'blocks',
-          tone: 'contrast',
+          tier: 'repeat',
           repeat: { times: 32 },
           children: [
             residual({
               id: 'ffn-residual',
               children: [
-                operation({
-                  id: 'feed-forward',
-                  role: 'ffn',
-                  label: ['Feed forward'],
-                  tone: 'muted',
-                }),
+                operation({ id: 'feed-forward', role: 'ffn', label: ['Feed forward'] }),
                 operation({ id: 'norm-2', role: 'norm', label: ['RMSNorm 2'] }),
               ],
             }),
@@ -44,7 +39,6 @@ export const llama3_8b: DiagramDoc = diagram({
                   id: 'attention',
                   role: 'attention',
                   label: ['Masked ', em('grouped-query'), br(), 'attention'],
-                  tone: 'emphasis',
                   side: { id: 'rope', label: ['RoPE'] },
                 }),
                 operation({ id: 'norm-1', role: 'norm', label: ['RMSNorm 1'] }),
@@ -67,10 +61,11 @@ export const llama3_8b: DiagramDoc = diagram({
       anchor: 'feed-forward',
       tone: 'neutral',
       body: swiglu({
-        input: ['Linear layer'],
-        activation: ['SiLU activation'],
-        gate: ['Linear layer'],
-        output: ['Linear layer'],
+        id: 'swiglu',
+        input: { id: 'swiglu-input', label: ['Linear layer'] },
+        activation: { id: 'swiglu-activation', label: ['SiLU activation'] },
+        gate: { id: 'swiglu-gate', label: ['Linear layer'] },
+        output: { id: 'swiglu-output', label: ['Linear layer'] },
       }),
     }),
   ],
@@ -78,34 +73,33 @@ export const llama3_8b: DiagramDoc = diagram({
     note({
       id: 'vocab-note',
       anchor: 'output-linear',
-      place: 'right',
+      position: 'above-right',
       text: ['Vocabulary size of ', em('128k')],
     }),
     note({
       id: 'heads-note',
       anchor: 'attention',
-      place: 'right',
+      position: 'right',
       text: [em('32'), ' heads'],
     }),
     note({
       id: 'hidden-note',
       anchor: 'feed-forward',
-      place: 'right',
+      position: 'right',
       text: ['Hidden layer', br(), 'dimension of ', em('14,336')],
     }),
     note({
       id: 'embedding-note',
       anchor: 'token-embedding',
-      place: 'right',
+      position: 'right',
       text: ['Embedding', br(), 'dimension of ', em('4,096')],
     }),
     note({
       id: 'context-note',
       anchor: 'blocks',
-      place: 'left',
+      position: 'left',
       text: ['Native context', br(), em('8,192'), ' tokens'],
     }),
   ],
-  overrides: {},
   entrance: ['Sample input text'],
 });

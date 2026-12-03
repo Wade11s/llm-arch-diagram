@@ -1,18 +1,8 @@
-import type { DiagramDoc, Diagnostic, Metrics, PlacedDiagram, PlacedNode, RichText } from './model.ts';
+import type { Diagnostic, DiagramDoc, Metrics, PlacedDiagram, PlacedNode, RichText } from './model.ts';
 import { DiagramError } from './model.ts';
 import { DEFAULT_METRICS } from './metrics.ts';
 import { layoutDiagram } from './layout.ts';
 import { measureRichText, widthOf } from './text-width.ts';
-
-function screens(node: PlacedNode): string {
-  return node.path;
-}
-
-function related(a: PlacedNode, b: PlacedNode): boolean {
-  return (
-    a.path === b.path || a.path.startsWith(`${b.path}.`) || b.path.startsWith(`${a.path}.`)
-  );
-}
 
 function overlaps(a: PlacedNode, b: PlacedNode): boolean {
   const left = Math.max(a.rect.x, b.rect.x);
@@ -22,29 +12,40 @@ function overlaps(a: PlacedNode, b: PlacedNode): boolean {
   return right > left && bottom > top;
 }
 
+/**
+ * Two nodes belong together when one is authored inside the other: a panel and
+ * its children, or an expert and the badge attached to its corner. Those pairs
+ * are drawn inside each other on purpose and are never reported.
+ */
+function related(a: PlacedNode, b: PlacedNode): boolean {
+  return a.path === b.path || a.path.startsWith(`${b.path}.`) || b.path.startsWith(`${a.path}.`);
+}
+
 function textLimit(node: PlacedNode, metrics: Metrics): { width: number; height: number } {
   switch (node.part.paint) {
     case 'box': {
-      const inset = metrics.panel.paddingX + metrics.panel.border;
+      const inset = node.part.inset + metrics.panel.border;
       return {
         width: node.rect.width - inset * 2,
         height: node.rect.height - metrics.panel.border * 2,
       };
     }
     case 'badge':
-      return {
-        width: node.rect.width - metrics.node.badgePadding * 2,
-        height: node.rect.height,
-      };
+      return { width: node.rect.width - 12, height: node.rect.height };
     default:
       return { width: node.rect.width, height: node.rect.height };
   }
 }
 
 function lineHeightOf(node: PlacedNode, metrics: Metrics): number {
-  return node.part.paint === 'text' && node.part.lineHeight !== undefined
-    ? node.part.lineHeight
-    : metrics.type.line;
+  switch (node.part.paint) {
+    case 'note':
+      return node.part.lineHeight;
+    case 'text':
+      return node.part.lineHeight ?? metrics.type.line;
+    default:
+      return metrics.type.line;
+  }
 }
 
 function overflowOf(node: PlacedNode, metrics: Metrics): Diagnostic | undefined {
@@ -58,14 +59,14 @@ function overflowOf(node: PlacedNode, metrics: Metrics): Diagnostic | undefined 
     if (widest > limit.width) {
       return {
         code: 'text.overflow',
-        path: screens(node),
+        path: node.path,
         message: `${node.kind} text is ${widest}px wide, the box allows ${limit.width}px`,
       };
     }
     if (measured.count * lineHeight > limit.height) {
       return {
         code: 'text.overflow',
-        path: screens(node),
+        path: node.path,
         message: `${node.kind} text needs ${measured.count * lineHeight}px of height, the box allows ${limit.height}px`,
       };
     }
@@ -80,7 +81,7 @@ function overflowOf(node: PlacedNode, metrics: Metrics): Diagnostic | undefined 
       if (width > limit.width) {
         return {
           code: 'text.overflow',
-          path: screens(node),
+          path: node.path,
           message: `badge text is ${width}px wide, the badge allows ${limit.width}px`,
         };
       }
@@ -91,8 +92,7 @@ function overflowOf(node: PlacedNode, metrics: Metrics): Diagnostic | undefined 
         part.runs === undefined ? undefined : measure(part.runs, part.fontSize, part.weight);
       if (found !== undefined) return found;
       for (const bullet of part.bullets) {
-        const withPrefix: RichText = ['• ', ...bullet];
-        const result = measure(withPrefix, part.fontSize, part.weight);
+        const result = measure(bullet, metrics.type.bullet, 400);
         if (result !== undefined) return result;
       }
       return undefined;
@@ -109,43 +109,16 @@ export function checkPlaced(
   placed: PlacedDiagram,
   metrics: Metrics = DEFAULT_METRICS,
 ): readonly Diagnostic[] {
-  return inspect(placed, metrics, true);
-}
-
-/**
- * The width check needs the authored document: an explicit `width` is an exact
- * canvas width, so a width narrower than the auto-sized content is one root
- * finding instead of one finding per overflowing node.
- */
-function widthFinding(doc: DiagramDoc, metrics: Metrics): Diagnostic | undefined {
-  if (doc.width === undefined) return undefined;
-  const { width: _requested, ...auto } = doc;
-  const required = layoutDiagram(auto, metrics).width;
-  if (doc.width >= required) return undefined;
-  return {
-    code: 'layout.outside-canvas',
-    path: 'width',
-    message: `width ${doc.width}px is narrower than the ${required}px this content needs; omit width to auto-size`,
-  };
-}
-
-function inspect(
-  placed: PlacedDiagram,
-  metrics: Metrics,
-  nodeOutsideCanvas: boolean,
-): readonly Diagnostic[] {
   const found: Diagnostic[] = [];
 
-  if (nodeOutsideCanvas) {
-    for (const node of placed.nodes) {
-      const { x, y, width, height } = node.rect;
-      if (x < 0 || y < 0 || x + width > placed.width || y + height > placed.height) {
-        found.push({
-          code: 'layout.outside-canvas',
-          path: screens(node),
-          message: `${node.kind} at ${x},${y} ${width}x${height} leaves the ${placed.width}x${placed.height} canvas`,
-        });
-      }
+  for (const node of placed.nodes) {
+    const { x, y, width, height } = node.rect;
+    if (x < 0 || y < 0 || x + width > placed.width || y + height > placed.height) {
+      found.push({
+        code: 'layout.outside-canvas',
+        path: node.path,
+        message: `${node.kind} at ${x},${y} ${width}x${height} leaves the ${placed.width}x${placed.height} canvas`,
+      });
     }
   }
 
@@ -181,7 +154,11 @@ function inspect(
     .sort((a, b) =>
       a.path === b.path
         ? a.code === b.code
-          ? (a.message < b.message ? -1 : a.message > b.message ? 1 : 0)
+          ? a.message < b.message
+            ? -1
+            : a.message > b.message
+              ? 1
+              : 0
           : a.code < b.code
             ? -1
             : 1
@@ -191,23 +168,12 @@ function inspect(
     );
 }
 
-/** Diagnostics for a document and the placement laid out from it. */
-export function checkDocument(
-  doc: DiagramDoc,
-  placed: PlacedDiagram,
-  metrics: Metrics = DEFAULT_METRICS,
-): readonly Diagnostic[] {
-  const width = widthFinding(doc, metrics);
-  const found = inspect(placed, metrics, width === undefined);
-  return width === undefined ? found : [width, ...found];
-}
-
 /** Place and check a document. Never throws on a geometry problem. */
 export function checkDiagram(
   doc: DiagramDoc,
   metrics: Metrics = DEFAULT_METRICS,
 ): readonly Diagnostic[] {
-  return checkDocument(doc, layoutDiagram(doc, metrics), metrics);
+  return checkPlaced(layoutDiagram(doc, metrics), metrics);
 }
 
 /** Reject the diagnostics of a placement with the first one as the headline. */

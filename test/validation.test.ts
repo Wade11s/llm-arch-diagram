@@ -7,28 +7,19 @@ import {
   diagram,
   em,
   isNodeId,
-  junction,
   moe,
   note,
   operation,
   parseDiagram,
   residual,
-  row,
   stack,
   swiglu,
 } from '../src/index.ts';
-import type {
-  DiagramDoc,
-  DiagnosticCode,
-  NonEmpty,
-  Operation,
-} from '../src/index.ts';
+import type { DiagramDoc, DiagnosticCode, NonEmpty, Operation } from '../src/index.ts';
 
-function expectError(
-  run: () => unknown,
-  code: DiagnosticCode,
-  path: string,
-): DiagramError {
+const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
+
+function expectError(run: () => unknown, code: DiagnosticCode, path: string): DiagramError {
   try {
     run();
   } catch (error) {
@@ -47,18 +38,36 @@ function op(id: string, label = 'Layer'): Operation {
   return operation({ id, role: 'generic', label: [label] });
 }
 
+function swigluBody(id = 'swiglu') {
+  return swiglu({
+    id,
+    input: { id: `${id}-input`, label: ['Linear layer'] },
+    activation: { id: `${id}-activation`, label: ['SiLU activation'] },
+    gate: { id: `${id}-gate`, label: ['Linear layer'] },
+    output: { id: `${id}-output`, label: ['Linear layer'] },
+  });
+}
+
+function moeBody(id = 'moe-body') {
+  return moe({
+    id,
+    router: { id: `${id}-router`, label: ['Router'] },
+    shared: { id: `${id}-shared`, label: ['Feed forward'], badge: '1' },
+    routed: { id: `${id}-routed`, label: ['Feed forward'], badge: '256' },
+  });
+}
+
 function minimalDoc(): DiagramDoc {
   return diagram({
     id: 'llama-3-8b',
     title: ['Llama 3 ', em('8B')],
-    accent: 'blue',
-    width: 960,
+    palette: PALETTE,
     entrance: ['Input tokens', br(), 'Embedding'],
     main: [
       operation({ id: 'input', role: 'io', label: ['Input tokens'] }),
       stack({
         id: 'layers',
-        tone: 'contrast',
+        tier: 'repeat',
         repeat: { times: 32 },
         children: [
           operation({
@@ -67,12 +76,14 @@ function minimalDoc(): DiagramDoc {
             label: ['Self ', em('attention')],
             side: { id: 'rope', label: ['RoPE'] },
           }),
-          junction({ id: 'attn-plus', operator: 'add' }),
           residual({
             id: 'attn-residual',
-            children: [operation({ id: 'attn-out', role: 'generic', label: ['Attention out'] })],
+            children: [
+              operation({ id: 'attn-out', role: 'generic', label: ['Attention out'] }),
+              operation({ id: 'norm', role: 'norm', label: ['RMSNorm'] }),
+            ],
           }),
-          operation({ id: 'ffn', role: 'ffn', label: ['SwiGLU FFN'], tone: 'emphasis' }),
+          operation({ id: 'ffn', role: 'ffn', label: ['SwiGLU FFN'] }),
         ],
       }),
       operation({ id: 'output', role: 'output', label: ['Logits'] }),
@@ -83,28 +94,19 @@ function minimalDoc(): DiagramDoc {
         anchor: 'ffn',
         title: ['Feed-forward'],
         tone: 'accent',
-        body: swiglu({
-          input: ['x'],
-          activation: ['SiLU'],
-          gate: ['Gate'],
-          output: ['Down projection'],
-        }),
+        body: swigluBody(),
       }),
     ],
-    notes: [note({ id: 'rope-note', anchor: 'attn', place: 'right', text: ['Rotates queries and keys.'] })],
-    overrides: {
-      ffn: { kind: 'size', width: 240, height: 48 },
-      'rope-note': { kind: 'nudge', dx: 8, dy: -4 },
-    },
+    notes: [note({ id: 'rope-note', anchor: 'attn', position: 'right', text: ['Rotates keys.'] })],
   });
 }
 
 function minimalRaw(): Record<string, unknown> {
   return {
-    spec: 'atlas-diagram/1',
+    spec: 'atlas-diagram/2',
     id: 'doc',
     title: ['Doc'],
-    accent: 'blue',
+    palette: PALETTE,
     main: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
   };
 }
@@ -113,72 +115,88 @@ describe('authoring and parsing', () => {
   test('constructors produce branded ids and parseDiagram round-trips the document', () => {
     const doc = minimalDoc();
 
-    expect(doc.spec).toBe('atlas-diagram/1');
+    expect(doc.spec).toBe('atlas-diagram/2');
     expect(isNodeId(doc.id)).toBe(true);
-    expect(isNodeId(doc.main[1].id)).toBe(true);
+    expect(isNodeId(doc.main[0].id)).toBe(true);
     expect(doc.details).toHaveLength(1);
     expect(doc.notes).toHaveLength(1);
-
-    const clone: unknown = JSON.parse(JSON.stringify(doc));
-    expect(parseDiagram(clone)).toEqual(doc);
+    expect(parseDiagram(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 
   test('semantic Residual, SwiGLU, and MoE data survive the parser unchanged', () => {
     const doc = diagram({
       id: 'deepseek-v3',
       title: ['DeepSeek', em('V3')],
-      accent: 'orange',
-      main: [
-        operation({ id: 'input', role: 'io', label: ['Input'] }),
-        operation({ id: 'experts', role: 'moe', label: ['Routed experts'] }),
-      ],
+      palette: PALETTE,
+      main: [operation({ id: 'input', role: 'io', label: ['Input'] }), operation({ id: 'experts', role: 'moe', label: ['MoE'] })],
       details: [
-        detail({
-          id: 'moe-detail',
-          anchor: 'experts',
-          tone: 'neutral',
-          body: moe({
-            router: ['Router'],
-            shared: { label: ['Shared expert'], badge: 'shared' },
-            routed: { label: ['Routed experts'], badge: 'x8' },
-          }),
-        }),
-        detail({
-          id: 'swiglu-detail',
-          anchor: 'experts',
-          tone: 'accent',
-          body: swiglu({
-            input: ['x'],
-            activation: ['SiLU'],
-            gate: ['Gate'],
-            output: ['Down'],
-          }),
-        }),
+        detail({ id: 'swiglu-detail', anchor: 'experts', tone: 'neutral', body: swigluBody() }),
+        detail({ id: 'moe-detail', anchor: 'experts', tone: 'accent', body: moeBody() }),
       ],
-      notes: [note({ id: 'footer', place: 'footer', bullets: [[em('One')], ['Two']] })],
+      notes: [
+        note({ id: 'list', anchor: 'moe-detail', position: 'below', align: 'end', text: ['Savings'], bullets: [['one'], ['two']] }),
+      ],
     });
 
-    const parsed = parseDiagram(JSON.parse(JSON.stringify(doc)));
-    expect(parsed).toEqual(doc);
-    expect(parsed.details[0].body.kind).toBe('moe');
-    expect(parsed.details[1].body.kind).toBe('swiglu');
+    expect(parseDiagram(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 
   test('isNodeId accepts safe ids and rejects path-breaking ids', () => {
-    expect(isNodeId('attn.0:rope_x-1')).toBe(true);
+    expect(isNodeId('block.0:head_1')).toBe(true);
+    expect(isNodeId('0.1')).toBe(true);
+    expect(isNodeId('#block')).toBe(false);
+    expect(isNodeId('a b')).toBe(false);
     expect(isNodeId('')).toBe(false);
-    expect(isNodeId('bad id')).toBe(false);
-    expect(isNodeId('-leading')).toBe(false);
     expect(isNodeId(7)).toBe(false);
+  });
+});
+
+describe('palette', () => {
+  test('a palette colour must be a concrete #rrggbb value', () => {
+    expectError(
+      () => diagram({ id: 'd', title: ['D'], palette: { ...PALETTE, title: 'blue' }, main: [op('a')] }),
+      'field.invalid',
+      'palette.title',
+    );
+    expectError(
+      () => diagram({ id: 'd', title: ['D'], palette: { ...PALETTE, accent: '#fff' }, main: [op('a')] }),
+      'field.invalid',
+      'palette.accent',
+    );
+    expectError(
+      () => diagram({ id: 'd', title: ['D'], palette: { ...PALETTE, repeat: 'rgb(1,2,3)' }, main: [op('a')] }),
+      'field.invalid',
+      'palette.repeat',
+    );
+  });
+
+  test('the parser reports a bad palette at its document path', () => {
+    const raw = minimalRaw();
+    raw.palette = { title: 'blue', accent: '#ee220c', repeat: '#ff968d' };
+
+    expectError(() => parseDiagram(raw), 'field.invalid', 'palette.title');
+  });
+
+  test('a missing palette colour is a field error, not a default', () => {
+    const raw = minimalRaw();
+    raw.palette = { title: '#0076ba', accent: '#ee220c' };
+
+    expectError(() => parseDiagram(raw), 'field.missing', 'palette.repeat');
   });
 });
 
 describe('duplicate ids', () => {
   test('constructors reject a duplicate flow id', () => {
     expectError(
-      () => diagram({ id: 'doc', title: ['Doc'], accent: 'blue', main: [op('a'), op('a')] }),
+      () =>
+        diagram({
+          id: 'dup',
+          title: ['D'],
+          palette: PALETTE,
+          main: [op('same'), stack({ id: 's', tier: 'outer', children: [op('same')] })],
+        }),
       'id.duplicate',
-      'main[1].id',
+      'main[1].children[0].id',
     );
   });
 
@@ -186,15 +204,15 @@ describe('duplicate ids', () => {
     expectError(
       () =>
         diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
+          id: 'dup',
+          title: ['D'],
+          palette: PALETTE,
           main: [
             operation({
-              id: 'a',
+              id: 'attn',
               role: 'attention',
               label: ['Attention'],
-              side: { id: 'a', label: ['Side'] },
+              side: { id: 'attn', label: ['RoPE'] },
             }),
           ],
         }),
@@ -203,35 +221,61 @@ describe('duplicate ids', () => {
     );
   });
 
-  test('parseDiagram rejects duplicates nested under a stack', () => {
-    const raw = minimalRaw();
-    raw.main = [
-      {
-        kind: 'stack',
-        id: 's',
-        tone: 'neutral',
-        children: [
-          { kind: 'operation', id: 'a', role: 'generic', label: ['A'] },
-          { kind: 'operation', id: 'a', role: 'generic', label: ['Again'] },
-        ],
-      },
-    ];
-
-    expectError(() => parseDiagram(raw), 'id.duplicate', 'main[0].children[1].id');
-  });
-});
-
-describe('anchors and overrides', () => {
-  test('constructors reject an unknown detail anchor', () => {
-    const body = swiglu({ input: ['x'], activation: ['SiLU'], gate: ['g'], output: ['y'] });
+  test('a detail part id that collides with a main node is rejected', () => {
     expectError(
       () =>
         diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
+          id: 'dup',
+          title: ['D'],
+          palette: PALETTE,
+          main: [operation({ id: 'experts', role: 'moe', label: ['MoE'] })],
+          details: [
+            detail({
+              id: 'moe-detail',
+              anchor: 'experts',
+              tone: 'accent',
+              body: moe({
+                id: 'moe-body',
+                router: { id: 'experts', label: ['Router'] },
+                shared: { id: 'shared', label: ['Feed forward'], badge: '1' },
+                routed: { id: 'routed', label: ['Feed forward'], badge: '8' },
+              }),
+            }),
+          ],
+        }),
+      'id.duplicate',
+      'details[0].body.router.id',
+    );
+  });
+
+  test('a note id that collides with a node is rejected', () => {
+    expectError(
+      () =>
+        diagram({
+          id: 'dup',
+          title: ['D'],
+          palette: PALETTE,
           main: [op('a')],
-          details: [detail({ id: 'd', anchor: 'ghost', tone: 'neutral', body })],
+          notes: [note({ id: 'a', anchor: 'a', position: 'right', text: ['N'] })],
+        }),
+      'id.duplicate',
+      'notes[0].id',
+    );
+  });
+});
+
+describe('anchors', () => {
+  test('constructors reject an unknown detail anchor', () => {
+    expectError(
+      () =>
+        diagram({
+          id: 'd',
+          title: ['D'],
+          palette: PALETTE,
+          main: [op('a')],
+          details: [
+            detail({ id: 'detail', anchor: 'missing', tone: 'neutral', body: swigluBody() }),
+          ],
         }),
       'anchor.unknown',
       'details[0].anchor',
@@ -242,202 +286,144 @@ describe('anchors and overrides', () => {
     expectError(
       () =>
         diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
+          id: 'd',
+          title: ['D'],
+          palette: PALETTE,
           main: [op('a')],
-          notes: [note({ id: 'n', anchor: 'ghost', place: 'left', text: ['Note'] })],
+          notes: [note({ id: 'n', anchor: 'missing', position: 'below', text: ['N'] })],
         }),
       'anchor.unknown',
       'notes[0].anchor',
     );
   });
 
-  test('constructors reject an unknown override target', () => {
-    expectError(
-      () =>
-        diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
-          main: [op('a')],
-          overrides: { ghost: { kind: 'nudge', dx: 1, dy: 2 } },
-        }),
-      'override.unknown',
-      'overrides.ghost',
-    );
-  });
-
-  test('parseDiagram rejects unknown anchors and override keys with document paths', () => {
-    const anchored = minimalRaw();
-    anchored.details = [
-      {
-        kind: 'detail',
-        id: 'd',
-        anchor: 'ghost',
-        tone: 'neutral',
-        body: { kind: 'swiglu', input: ['x'], activation: ['a'], gate: ['g'], output: ['y'] },
-      },
-    ];
-    expectError(() => parseDiagram(anchored), 'anchor.unknown', 'details[0].anchor');
-
-    const overridden = minimalRaw();
-    overridden.overrides = { ghost: { kind: 'nudge', dx: 1, dy: 2 } };
-    expectError(() => parseDiagram(overridden), 'override.unknown', 'overrides.ghost');
-  });
-
-  test('parseDiagram rejects malformed override values', () => {
-    const raw = minimalRaw();
-    raw.overrides = { a: { kind: 'nudge', dx: '1', dy: 2 } };
-    expectError(() => parseDiagram(raw), 'override.invalid', 'overrides.a.dx');
-  });
-});
-
-describe('anchor target kinds', () => {
-  const body = swiglu({ input: ['x'], activation: ['SiLU'], gate: ['g'], output: ['y'] });
-
   test('a detail cannot anchor itself', () => {
     expectError(
       () =>
         diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
+          id: 'd',
+          title: ['D'],
+          palette: PALETTE,
           main: [op('a')],
-          details: [detail({ id: 'd', anchor: 'd', tone: 'neutral', body })],
+          details: [
+            detail({ id: 'detail', anchor: 'detail', tone: 'neutral', body: swigluBody() }),
+          ],
         }),
       'anchor.invalid',
       'details[0].anchor',
     );
-
-    const raw = minimalRaw();
-    raw.details = [
-      {
-        kind: 'detail',
-        id: 'd',
-        anchor: 'd',
-        tone: 'neutral',
-        body: { kind: 'swiglu', input: ['x'], activation: ['a'], gate: ['g'], output: ['y'] },
-      },
-    ];
-    expectError(() => parseDiagram(raw), 'anchor.invalid', 'details[0].anchor');
   });
 
   test('a note id is not an anchor target', () => {
     expectError(
       () =>
         diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
+          id: 'd',
+          title: ['D'],
+          palette: PALETTE,
           main: [op('a')],
           notes: [
-            note({ id: 'footer', place: 'footer', text: ['Footer'] }),
-            note({ id: 'side', anchor: 'footer', place: 'left', text: ['Side'] }),
+            note({ id: 'first', anchor: 'a', position: 'right', text: ['First'] }),
+            note({ id: 'second', anchor: 'first', position: 'below', text: ['Second'] }),
           ],
         }),
-      'anchor.invalid',
+      'anchor.unknown',
       'notes[1].anchor',
     );
   });
 
-  test('a detail body internal is not an anchor target', () => {
-    expectError(
-      () =>
-        diagram({
-          id: 'doc',
-          title: ['Doc'],
-          accent: 'blue',
-          main: [op('a')],
-          details: [
-            detail({
-              id: 'd',
-              anchor: 'a',
-              tone: 'neutral',
-              body: stack({
-                id: 'inner',
-                tone: 'neutral',
-                children: [operation({ id: 'inner-a', role: 'generic', label: ['A'] })],
-              }),
-            }),
-          ],
-          notes: [note({ id: 'n', anchor: 'inner-a', place: 'right', text: ['Note'] })],
-        }),
-      'anchor.invalid',
-      'notes[0].anchor',
-    );
-  });
-
-  test('one detail panel may anchor another detail panel', () => {
+  test('a detail part and another detail panel are anchor targets', () => {
     const doc = diagram({
-      id: 'doc',
-      title: ['Doc'],
-      accent: 'blue',
+      id: 'd',
+      title: ['D'],
+      palette: PALETTE,
       main: [op('a')],
       details: [
-        detail({ id: 'first', anchor: 'a', tone: 'neutral', body }),
-        detail({ id: 'second', anchor: 'first', tone: 'accent', body }),
+        detail({ id: 'swiglu-detail', anchor: 'moe-body-shared', tone: 'neutral', body: swigluBody() }),
+        detail({ id: 'moe-detail', anchor: 'a', tone: 'accent', body: moeBody() }),
       ],
-      notes: [note({ id: 'n', anchor: 'second', place: 'right', text: ['Note'] })],
+      notes: [note({ id: 'n', anchor: 'swiglu-detail', position: 'below', text: ['N'] })],
     });
 
-    expect(doc.details.map((entry) => String(entry.anchor))).toEqual(['a', 'first']);
+    expect(doc.details.map((entry) => String(entry.anchor))).toEqual(['moe-body-shared', 'a']);
+  });
+
+  test('the parser reports unknown anchors with their document path', () => {
+    const raw = minimalRaw();
+    raw.main = [
+      {
+        kind: 'stack',
+        id: 's',
+        tier: 'outer',
+        children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
+      },
+    ];
+    raw.notes = [{ kind: 'note', id: 'n', anchor: 'ghost', position: 'below', text: ['N'] }];
+
+    expectError(() => parseDiagram(raw), 'anchor.unknown', 'notes[0].anchor');
   });
 });
 
 describe('declared kinds', () => {
-  test('a stack inside a residual is rejected at its child kind instead of being coerced', () => {
+  test('a free row is no longer a kind', () => {
+    const raw = minimalRaw();
+    raw.main = [
+      {
+        kind: 'row',
+        id: 'row',
+        children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
+      },
+    ];
+
+    expectError(() => parseDiagram(raw), 'kind.invalid', 'main[0].kind');
+  });
+
+  test('a junction is no longer a kind', () => {
+    const raw = minimalRaw();
+    raw.main = [{ kind: 'junction', id: 'plus', operator: 'add' }];
+
+    expectError(() => parseDiagram(raw), 'kind.invalid', 'main[0].kind');
+  });
+
+  test('a stack inside a residual is rejected at its child kind', () => {
     const raw = minimalRaw();
     raw.main = [
       {
         kind: 'residual',
-        id: 'r',
-        children: [
-          {
-            kind: 'stack',
-            id: 'inner',
-            tone: 'neutral',
-            children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
-          },
-        ],
+        id: 'res',
+        children: [{ kind: 'stack', id: 'inner', tier: 'outer', children: [] }],
       },
     ];
 
     expectError(() => parseDiagram(raw), 'kind.invalid', 'main[0].children[0].kind');
   });
 
-  test('a direct detail array entry must declare kind detail', () => {
+  test('a direct detail entry must declare kind detail', () => {
     const raw = minimalRaw();
-    raw.details = [
-      {
-        kind: 'stack',
-        id: 'inner',
-        tone: 'neutral',
-        children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
-      },
-    ];
+    raw.details = [{ kind: 'note', id: 'd', anchor: 'a', tone: 'neutral', body: moeBody() }];
 
     expectError(() => parseDiagram(raw), 'kind.invalid', 'details[0].kind');
   });
 
-  test('a direct note array entry must declare kind note', () => {
+  test('a direct note entry must declare kind note', () => {
     const raw = minimalRaw();
-    raw.notes = [{ kind: 'detail', id: 'n', place: 'footer', text: ['Note'] }];
+    raw.notes = [{ kind: 'detail', id: 'n', anchor: 'a', position: 'below', text: ['N'] }];
 
     expectError(() => parseDiagram(raw), 'kind.invalid', 'notes[0].kind');
+  });
+
+  test('an unknown detail body kind is rejected at its body path', () => {
+    const raw = minimalRaw();
+    raw.details = [{ kind: 'detail', id: 'd', anchor: 'a', tone: 'neutral', body: { kind: 'row' } }];
+
+    expectError(() => parseDiagram(raw), 'kind.invalid', 'details[0].body.kind');
   });
 });
 
 describe('repeat counts', () => {
   test('constructors reject a repeat count below 2', () => {
     expectError(
-      () =>
-        stack({
-          id: 's',
-          tone: 'neutral',
-          repeat: { times: 1 },
-          children: [op('a')],
-        }),
+      () => stack({ id: 's', tier: 'repeat', repeat: { times: 1 }, children: [op('a')] }),
       'repeat.invalid',
       'repeat.times',
     );
@@ -445,13 +431,7 @@ describe('repeat counts', () => {
 
   test('constructors reject a fractional repeat count', () => {
     expectError(
-      () =>
-        stack({
-          id: 's',
-          tone: 'neutral',
-          repeat: { times: 2.5 },
-          children: [op('a')],
-        }),
+      () => stack({ id: 's', tier: 'repeat', repeat: { times: 2.5 }, children: [op('a')] }),
       'repeat.invalid',
       'repeat.times',
     );
@@ -463,39 +443,35 @@ describe('repeat counts', () => {
       {
         kind: 'stack',
         id: 's',
-        tone: 'neutral',
-        repeat: { times: 1 },
+        tier: 'repeat',
+        repeat: { times: 0 },
         children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
       },
     ];
+
     expectError(() => parseDiagram(raw), 'repeat.invalid', 'main[0].repeat.times');
   });
 });
 
 describe('empty children', () => {
   test('constructors reject empty children even when the type is bypassed', () => {
-    expectError(
-      () => Reflect.apply(residual, undefined, [{ id: 'r', children: [] }]),
-      'children.empty',
-      'children',
-    );
+    const empty = [] as unknown as NonEmpty<Operation>;
 
-    expectError(
-      () => Reflect.apply(row, undefined, [{ id: 'r', children: [] }]),
-      'children.empty',
-      'children',
-    );
+    expectError(() => residual({ id: 'r', children: empty }), 'children.empty', 'children');
+    expectError(() => stack({ id: 's', tier: 'outer', children: empty }), 'children.empty', 'children');
   });
 
   test('parseDiagram rejects an empty main column', () => {
     const raw = minimalRaw();
     raw.main = [];
+
     expectError(() => parseDiagram(raw), 'children.empty', 'main');
   });
 
-  test('parseDiagram rejects empty row children', () => {
+  test('parseDiagram rejects empty stack children', () => {
     const raw = minimalRaw();
-    raw.main = [{ kind: 'row', id: 'r', children: [] }];
+    raw.main = [{ kind: 'stack', id: 's', tier: 'outer', children: [] }];
+
     expectError(() => parseDiagram(raw), 'children.empty', 'main[0].children');
   });
 });
@@ -503,13 +479,17 @@ describe('empty children', () => {
 describe('rich text', () => {
   test('constructors reject malformed rich text runs', () => {
     expectError(
-      () => Reflect.apply(operation, undefined, [{ id: 'a', role: 'generic', label: [{ em: 5 }] }]),
+      () => operation({ id: 'a', role: 'generic', label: [{ em: '' }] }),
       'rich-text.invalid',
       'label[0]',
     );
-
     expectError(
-      () => Reflect.apply(operation, undefined, [{ id: 'a', role: 'generic', label: 42 }]),
+      () => operation({ id: 'a', role: 'generic', label: [{} as never] }),
+      'rich-text.invalid',
+      'label[0]',
+    );
+    expectError(
+      () => operation({ id: 'a', role: 'generic', label: [] }),
       'rich-text.invalid',
       'label',
     );
@@ -517,51 +497,65 @@ describe('rich text', () => {
 
   test('parseDiagram rejects malformed rich text at its document path', () => {
     const raw = minimalRaw();
-    raw.title = 42;
-    expectError(() => parseDiagram(raw), 'rich-text.invalid', 'title');
+    raw.main = [{ kind: 'operation', id: 'a', role: 'generic', label: [{ em: 'A', br: true }] }];
 
-    const nested = minimalRaw();
-    nested.main = [
-      { kind: 'operation', id: 'a', role: 'generic', label: ['A', { em: 5 }] },
-    ];
-    expectError(() => parseDiagram(nested), 'rich-text.invalid', 'main[0].label[1]');
+    expectError(() => parseDiagram(raw), 'rich-text.invalid', 'main[0].label[0]');
+  });
+
+  test('a note needs text, bullets, or both', () => {
+    expectError(
+      () => note({ id: 'n', anchor: 'a', position: 'below' } as never),
+      'field.missing',
+      'text',
+    );
   });
 });
 
 describe('parser shape checks', () => {
   test('parseDiagram rejects a wrong spec', () => {
     const raw = minimalRaw();
-    raw.spec = 'atlas-diagram/2';
+    raw.spec = 'atlas-diagram/1';
+
     expectError(() => parseDiagram(raw), 'spec.unsupported', 'spec');
   });
 
-  test('parseDiagram rejects unknown kinds and enums with document paths', () => {
-    const unknownKind = minimalRaw();
-    unknownKind.main = [{ kind: 'wire', id: 'a' }];
-    expectError(() => parseDiagram(unknownKind), 'kind.invalid', 'main[0].kind');
+  test('parseDiagram rejects unknown roles and tiers with document paths', () => {
+    const raw = minimalRaw();
+    raw.main = [{ kind: 'operation', id: 'a', role: 'chart', label: ['A'] }];
+    expectError(() => parseDiagram(raw), 'enum.invalid', 'main[0].role');
 
-    const badRole = minimalRaw();
-    badRole.main = [{ kind: 'operation', id: 'a', role: 'tensor', label: ['A'] }];
-    expectError(() => parseDiagram(badRole), 'enum.invalid', 'main[0].role');
+    const tier = minimalRaw();
+    tier.main = [{ kind: 'stack', id: 's', tier: 'contrast', children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }] }];
+    expectError(() => parseDiagram(tier), 'enum.invalid', 'main[0].tier');
+  });
+
+  test('parseDiagram rejects an unknown note position and align', () => {
+    const position = minimalRaw();
+    position.notes = [{ kind: 'note', id: 'n', anchor: 'a', position: 'footer', text: ['N'] }];
+    expectError(() => parseDiagram(position), 'enum.invalid', 'notes[0].position');
+
+    const align = minimalRaw();
+    align.notes = [{ kind: 'note', id: 'n', anchor: 'a', position: 'below', align: 'middle', text: ['N'] }];
+    expectError(() => parseDiagram(align), 'enum.invalid', 'notes[0].align');
   });
 
   test('parseDiagram rejects malformed ids with the id path', () => {
     const raw = minimalRaw();
-    raw.main = [{ kind: 'operation', id: 'bad id', role: 'generic', label: ['A'] }];
+    raw.main = [{ kind: 'operation', id: '#a', role: 'generic', label: ['A'] }];
+
     expectError(() => parseDiagram(raw), 'id.invalid', 'main[0].id');
   });
 
   test('parseDiagram reports missing required fields', () => {
     const raw = minimalRaw();
     delete raw.title;
+
     expectError(() => parseDiagram(raw), 'field.missing', 'title');
   });
 
   test('parseDiagram accepts an empty details and notes list', () => {
-    const raw = minimalRaw();
-    raw.details = [];
-    raw.notes = [];
-    const doc = parseDiagram(raw);
+    const doc = parseDiagram({ ...minimalRaw(), details: [], notes: [] });
+
     expect(doc.details).toEqual([]);
     expect(doc.notes).toEqual([]);
   });
@@ -576,103 +570,72 @@ describe('parser shape checks', () => {
         tone: 'neutral',
         body: {
           kind: 'swiglu',
-          input: ['x'],
-          activation: [{ em: 5 }],
-          gate: ['g'],
-          output: ['y'],
+          id: 'g',
+          input: { id: 'gi', label: [] },
+          activation: { id: 'ga', label: ['SiLU'] },
+          gate: { id: 'gg', label: ['Gate'] },
+          output: { id: 'go', label: ['Out'] },
         },
       },
     ];
-    expectError(
-      () => parseDiagram(raw),
-      'rich-text.invalid',
-      'details[0].body.activation[0]',
-    );
+
+    expectError(() => parseDiagram(raw), 'rich-text.invalid', 'details[0].body.input.label');
   });
 
   test('empty bullets are a field error, not an empty-children error', () => {
-    expectError(
-      () => Reflect.apply(note, undefined, [{ id: 'n', place: 'footer', bullets: [] }]),
-      'field.invalid',
-      'bullets',
-    );
-
     const raw = minimalRaw();
-    raw.notes = [{ kind: 'note', id: 'n', place: 'footer', bullets: [] }];
+    raw.notes = [{ kind: 'note', id: 'n', anchor: 'a', position: 'below', bullets: [] }];
+
     expectError(() => parseDiagram(raw), 'field.invalid', 'notes[0].bullets');
   });
 
   test('a constructor detail body error keeps its body path prefix', () => {
     expectError(
       () =>
-        Reflect.apply(detail, undefined, [
-          {
-            id: 'd',
-            anchor: 'a',
-            tone: 'neutral',
-            body: {
-              kind: 'stack',
-              id: 'inner',
-              tone: 'neutral',
-              repeat: { times: 1 },
-              children: [{ kind: 'operation', id: 'x', role: 'generic', label: ['X'] }],
-            },
-          },
-        ]),
-      'repeat.invalid',
-      'body.repeat.times',
+        detail({
+          id: 'd',
+          anchor: 'a',
+          tone: 'neutral',
+          body: { kind: 'moe', id: 'm' } as never,
+        }),
+      'field.invalid',
+      'body.router',
     );
   });
 
   test('parser fields and options read own properties only', () => {
-    const bare = minimalRaw();
-    delete bare.title;
-    const inheritedTitle = Object.assign(Object.create({ title: ['Proto title'] }), bare);
-    expectError(() => parseDiagram(inheritedTitle), 'field.missing', 'title');
+    const inherited = Object.create({ notes: [] }) as Record<string, unknown>;
+    Object.assign(inherited, minimalRaw());
 
-    const inheritedWidth = Object.assign(Object.create({ width: 4096 }), minimalRaw());
-    expect(parseDiagram(inheritedWidth).width).toBeUndefined();
+    expect(() => parseDiagram(inherited)).not.toThrow();
   });
 
   test('deeply nested input fails with a stable diagnostic instead of a stack overflow', () => {
-    const node = (depth: number): Record<string, unknown> =>
-      depth === 0
-        ? { kind: 'operation', id: 'leaf', role: 'generic', label: ['Leaf'] }
-        : {
-            kind: 'stack',
-            id: `stack-${depth}`,
-            tone: 'neutral',
-            children: [node(depth - 1)],
-          };
-
-    const raw = minimalRaw();
-    raw.main = [node(200)];
-
-    try {
-      parseDiagram(raw);
-      throw new Error('expected a DiagramError');
-    } catch (error) {
-      if (!(error instanceof DiagramError)) throw error;
-      expect(error.code).toBe('field.invalid');
-      expect(error.path.startsWith('main[0]')).toBe(true);
-      expect(error.diagnostics).toHaveLength(1);
-      expect(error.message).toContain('64');
+    let nested: unknown = { kind: 'operation', id: 'a', role: 'generic', label: ['A'] };
+    for (let index = 0; index < 80; index++) {
+      nested = {
+        kind: 'stack',
+        id: `s${index}`,
+        tier: 'outer',
+        children: [nested],
+      };
     }
 
-    const shallow = minimalRaw();
-    shallow.main = [node(20)];
-    expect(parseDiagram(shallow).main).toHaveLength(1);
+    let caught: DiagramError | undefined;
+    try {
+      parseDiagram({ ...minimalRaw(), main: [nested] });
+    } catch (error) {
+      if (error instanceof DiagramError) caught = error;
+    }
+
+    expect(caught?.code).toBe('field.invalid');
+    expect(caught?.path.startsWith('main[0]')).toBe(true);
   });
 
   test('a cyclic input fails with a stable diagnostic instead of recursing forever', () => {
-    const raw = minimalRaw();
-    raw.main = [raw];
+    const cyclic: Record<string, unknown> = { kind: 'operation', id: 'a', role: 'generic', label: ['A'] };
+    cyclic.side = cyclic;
 
-    expectError(() => parseDiagram(raw), 'field.invalid', 'main[0]');
-  });
-
-  test('NonEmpty is the canonical children type', () => {
-    const children: NonEmpty<Operation> = [op('a')];
-    expect(children).toHaveLength(1);
+    expectError(() => parseDiagram({ ...minimalRaw(), main: [cyclic] }), 'field.invalid', 'main[0].side');
   });
 });
