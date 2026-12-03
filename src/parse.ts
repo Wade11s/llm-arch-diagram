@@ -372,6 +372,9 @@ function parseNote(value: unknown, path: string): Note {
   const bullets = readOptional(record, 'bullets', path, (value, bulletsPath) =>
     readNonEmpty(value, bulletsPath, readRichText, 'field.invalid'),
   );
+  if (text === undefined && bullets === undefined) {
+    fail('field.missing', joinPath(path, 'text'), 'a note needs text, bullets, or both');
+  }
 
   return note({
     id,

@@ -508,6 +508,10 @@ describe('rich text', () => {
       'field.missing',
       'text',
     );
+
+    const raw = minimalRaw();
+    raw.notes = [{ kind: 'note', id: 'n', anchor: 'a', position: 'below' }];
+    expectError(() => parseDiagram(raw), 'field.missing', 'notes[0].text');
   });
 });
 
