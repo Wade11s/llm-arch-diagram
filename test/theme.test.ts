@@ -29,7 +29,6 @@ function doc(): DiagramDoc {
   });
 }
 
-/** The theme in this test is the neutral theme with the named tokens replaced. */
 function cloneTheme(tokens: Record<string, string>): DiagramTheme {
   return defineTheme({name: 'clone', extends: neutralTheme, tokens});
 }

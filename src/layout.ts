@@ -1,16 +1,3 @@
-/**
- * Deterministic layout.
- *
- * The document is read, never changed. The layout measures, places the main
- * column in document order, then side operations, details, notes, and finally
- * the overrides. Wires are derived from the final rectangles, so a nudge or a
- * size override moves the connectors with its box.
- *
- * Nothing here reads the DOM, a clock, a locale, or a font file. Every
- * coordinate is an integer. The same document and metrics produce the same
- * rectangles on every run.
- */
-
 import type {
   Detail,
   DetailBody,
@@ -40,10 +27,6 @@ import { DEFAULT_METRICS } from './metrics.ts';
 import { measureRichText, widthOf } from './text-width.ts';
 
 const PLAIN: TextWeight = 400;
-
-// ---------------------------------------------------------------------------
-// Placement primitives
-// ---------------------------------------------------------------------------
 
 type AnchorSide = 'top' | 'bottom' | 'left' | 'right' | 'center';
 
@@ -170,10 +153,6 @@ function flow(
     toAnchor: upper.entry,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Flow nodes
-// ---------------------------------------------------------------------------
 
 function placeFlow(
   flowNode: FlowNode,
@@ -406,8 +385,6 @@ function placeStack(
 ): Placement {
   const repeatGutter =
     stackNode.repeat === undefined ? 0 : m.node.repeat + m.node.brace + m.gaps.stack;
-  // A lane already reserved further out keeps every side operation on it, so a
-  // nested repeat gutter never pushes a side box into its own brace.
   const ownsLane = laneX === undefined && hasSideOps(stackNode.children);
   const sideGutter = ownsLane ? m.columns.side + m.gaps.row : 0;
   const innerLaneX = ownsLane ? x + m.panel.paddingX : laneX;
@@ -501,10 +478,6 @@ function placeSequence(
 
   return { items, wires, height: Math.max(0, cursor - m.gaps.row - top) };
 }
-
-// ---------------------------------------------------------------------------
-// Detail bodies
-// ---------------------------------------------------------------------------
 
 function placeDetail(
   detailNode: Detail,
@@ -728,8 +701,6 @@ function badge(
     m.node.badge,
     widthOf(label, m.type.badge, m.type.strong) + m.node.badgePadding * 2,
   );
-  // The badge sits outside its expert box, flush with the box's right edge, so
-  // it can never cover the expert label however wide the box or the badge is.
   return node(
     owner,
     key,
@@ -750,10 +721,6 @@ function badge(
     },
   );
 }
-
-// ---------------------------------------------------------------------------
-// Notes
-// ---------------------------------------------------------------------------
 
 function noteHeight(note: Note, m: Metrics): number {
   const lines =
@@ -785,10 +752,6 @@ function placeNote(
   return { item, wires };
 }
 
-// ---------------------------------------------------------------------------
-// Feature scans
-// ---------------------------------------------------------------------------
-
 function hasSideOps(nodes: readonly FlowNode[]): boolean {
   return nodes.some((node) => {
     switch (node.kind) {
@@ -807,10 +770,6 @@ function hasSideOps(nodes: readonly FlowNode[]): boolean {
     }
   });
 }
-
-// ---------------------------------------------------------------------------
-// Overrides and wires
-// ---------------------------------------------------------------------------
 
 function overridePath(id: string, paths: ReadonlyMap<string, string>): string | undefined {
   return paths.get(id);
@@ -939,8 +898,6 @@ function materialize(
       case 'note': {
         const left = to.x + to.width <= from.x;
         const right = to.x >= from.x + from.width;
-        // A note in a side lane is reached through that lane whichever way it
-        // sits vertically, so a leader never cuts down through the main column.
         if (left || right) {
           const start = anchorPoint(from, { side: left ? 'left' : 'right' });
           const end = anchorPoint(to, { side: left ? 'right' : 'left' });
@@ -1044,24 +1001,16 @@ function kindOf(spec: WireSpec): WireKind {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Diagram
-// ---------------------------------------------------------------------------
-
 export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRICS): PlacedDiagram {
   const m = metrics;
   const leftNotes = doc.notes.filter((note) => note.place === 'left');
   const rightNotes = doc.notes.filter((note) => note.place === 'right');
   const footerNotes = doc.notes.filter((note) => note.place === 'footer');
-  // A detail-column note is a commentary on the details above it, so it takes
-  // the detail column and the detail width instead of a footer lane.
   const detailNotes = doc.notes.filter((note) => note.place === 'detail');
 
   const sideOps = hasSideOps(doc.main);
   const reserveSide = sideOps ? m.columns.side + m.gaps.row : 0;
   const reserveLeft = leftNotes.length > 0 ? m.columns.note + m.gaps.note : 0;
-  // The side lane sits just outside the left note lane: one reserved lane per
-  // feature, so a side box never shares a column with a note.
   const laneX = sideOps ? m.canvas.marginX + reserveLeft : undefined;
   const mainX = m.canvas.marginX + reserveLeft + reserveSide;
   const mainRight = mainX + m.columns.main;

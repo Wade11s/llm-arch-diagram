@@ -1,11 +1,3 @@
-/**
- * Unknown-JSON boundary.
- *
- * JSON is parsed into the same canonical value the constructors return. Every
- * rejection carries a stable code and a document path such as
- * {main[0].children[2].id}. Parser errors never leak local constructor paths.
- */
-
 import type {
   Detail,
   DetailBody,
@@ -84,10 +76,6 @@ export function parseDiagram(input: unknown): DiagramDoc {
     overrides,
   });
 }
-
-// ---------------------------------------------------------------------------
-// Diagnostics and path handling
-// ---------------------------------------------------------------------------
 
 function at<T>(path: string, build: () => T): T {
   try {
@@ -189,10 +177,6 @@ function readCount(value: unknown, path: string): number {
   }
   return count;
 }
-
-// ---------------------------------------------------------------------------
-// Flow nodes
-// ---------------------------------------------------------------------------
 
 function parseFlowNode(value: unknown, path: string): FlowNode {
   const record = readRecord(value, path);
@@ -328,10 +312,6 @@ function parseRepeat(value: unknown, path: string): { readonly times: number } {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Details and notes
-// ---------------------------------------------------------------------------
-
 function parseDetail(value: unknown, path: string): Detail {
   const record = readRecord(value, path);
   const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
@@ -428,10 +408,6 @@ function parseNote(value: unknown, path: string): Note {
     }),
   );
 }
-
-// ---------------------------------------------------------------------------
-// Overrides
-// ---------------------------------------------------------------------------
 
 function parseOverrides(value: unknown, path: string): Readonly<Record<string, Override>> {
   const record = readRecord(value, path);

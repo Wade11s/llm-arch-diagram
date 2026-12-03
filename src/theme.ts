@@ -1,18 +1,3 @@
-/**
- * The package-owned Astryx diagram theme and its token resolution.
- *
- * {diagramTheme} is a real Astryx theme: `defineTheme` extends the neutral
- * theme and overrides the documented tokens this package paints and measures
- * with. {tokensFromTheme} resolves a theme through `resolveThemeTokens`, the
- * server-safe Astryx helper, so the standalone renderer needs no React, DOM,
- * stylesheet, or gallery import.
- *
- * Paint and type come from Astryx tokens. Geometry comes from {Metrics}. Only
- * the type tokens cross that line: {metricsFromTokens} turns them into the type
- * block, so a theme that changes them deliberately moves rectangles and a theme
- * that changes only colours does not.
- */
-
 import {defineTheme} from '@astryxdesign/core/theme';
 import type {DefinedTheme} from '@astryxdesign/core/theme';
 import {resolveThemeTokens} from '@astryxdesign/core/theme/tokens';
@@ -80,7 +65,6 @@ export interface DiagramTokens {
   };
 }
 
-/** The Astryx token each {DiagramTokens} paint or length field reads. */
 const SOURCE = {
   font: '--font-family-body',
   ink: '--color-text-primary',

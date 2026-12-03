@@ -1,11 +1,3 @@
-/**
- * Typed constructors.
- *
- * Every constructor verifies its inputs at runtime, so the same rules apply to
- * TypeScript callers and to the unknown-JSON parser. Document-wide checks
- * (duplicate ids, anchors, override targets) run once in { diagram}.
- */
-
 import type {
   Accent,
   Detail,
@@ -174,10 +166,6 @@ function readRichTextList(value: NonEmpty<RichText>, path: string): NonEmpty<Ric
   );
   return requireNonEmpty(items, path);
 }
-
-// ---------------------------------------------------------------------------
-// Constructors
-// ---------------------------------------------------------------------------
 
 export interface OperationInput {
   readonly id: string;
@@ -539,10 +527,6 @@ function collectDetailIds(entry: Detail, path: string, declared: Map<string, str
     collectFlowIds(entry.body, `${path}.body`, declared);
   }
 }
-
-// ---------------------------------------------------------------------------
-// Rich text helpers
-// ---------------------------------------------------------------------------
 
 export function em(text: string): { readonly em: string } {
   return { em: text };

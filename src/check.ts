@@ -1,12 +1,3 @@
-/**
- * Geometric diagnostics.
- *
- * Three checks run over a placed diagram: a rectangle that leaves the canvas, a
- * pair of rectangles that overlap without one owning the other, and text that
- * does not fit its box. Every finding carries a stable code and the document
- * path of the node it belongs to.
- */
-
 import type { DiagramDoc, Diagnostic, Metrics, PlacedDiagram, PlacedNode, RichText } from './model.ts';
 import { DiagramError } from './model.ts';
 import { DEFAULT_METRICS } from './metrics.ts';

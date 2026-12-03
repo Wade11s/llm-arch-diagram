@@ -1,14 +1,3 @@
-/**
- * Plain Node half of `bun run consumer:check`.
- *
- * Runs inside the throwaway consumer with only the installed tarball on the
- * path: the root and the DiagramComponents subpath, the parser, the checks,
- * and two renders of each example. It reads JSON documents written by the
- * check and compares bytes with `examples/out/`.
- *
- * Usage: node render.mjs <expected-html-dir> <slug>...
- */
-
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

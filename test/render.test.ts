@@ -309,7 +309,6 @@ describe('paint order and text semantics', () => {
 
     expect(layer(html, '.atlas-panel')).toBeLessThan(layer(html, '.atlas-wires'));
     expect(layer(html, '.atlas-wires')).toBeLessThan(layer(html, '.atlas-node'));
-    // A box keeps the node layer: it never drops behind the wires.
     const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
     expect(declaration(sheet, '.atlas-box')).not.toContain('z-index');
   });
@@ -343,8 +342,6 @@ describe('paint order and text semantics', () => {
     expect(html).toContain(
       '<div class="atlas-runs">Masked <em>grouped-query</em><br>attention</div>',
     );
-    // One wrapper per box and text node: no run is a direct child of the flex
-    // layer, where a space would collapse and a br would not break the line.
     const value = layoutDiagram(
       doc([
         operation({

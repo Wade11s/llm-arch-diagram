@@ -341,8 +341,6 @@ describe('details', () => {
     expect(sharedBadge).toBeDefined();
     if (routedBadge === undefined || sharedBadge === undefined) throw new Error('badges missing');
 
-    // A badge never sits on the expert box it labels, so it can never cover the
-    // expert text, and the router keeps clear of the badge row.
     expect(intersects(sharedBadge.rect, shared.rect)).toBe(false);
     expect(intersects(routedBadge.rect, routed.rect)).toBe(false);
     expect(sharedBadge.rect.y).toBeGreaterThanOrEqual(shared.rect.y + shared.rect.height);

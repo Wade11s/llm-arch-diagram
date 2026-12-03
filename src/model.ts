@@ -1,11 +1,3 @@
-/**
- * Canonical document types and placed geometry for atlas-diagram.
- *
- * The document is the single authored value. Layout and rendering derive from
- * it and never mutate it. All ids in this module are branded so an id that has
- * not passed { isNodeId} cannot reach the layout or renderer.
- */
-
 export type NonEmpty<T> = readonly [T, ...T[]];
 
 export type NodeId = string & { readonly __brand: 'NodeId' };
@@ -228,10 +220,6 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 export function isOperation(node: FlowNode): node is Operation {
   return node.kind === 'operation';
 }
-
-// ---------------------------------------------------------------------------
-// Placed geometry
-// ---------------------------------------------------------------------------
 
 export interface Point {
   readonly x: number;

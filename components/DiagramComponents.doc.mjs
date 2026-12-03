@@ -9,7 +9,7 @@ export default {
   keywords: ['llm architecture diagram', 'model diagram', 'transformer diagram', 'atlas'],
   usage: {
     description:
-      'Pure constructors for LLM architecture diagrams. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package.',
+      'Pure constructors for LLM architecture diagrams. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package. Every label is a `RichText` array: `em(text)` paints one run in the model accent and `br()` starts a new line inside that label.',
     bestPractices: [
       {
         guidance: true,
@@ -277,25 +277,6 @@ export default {
           required: true,
         },
       ],
-    },
-    {
-      name: 'em',
-      displayName: 'em',
-      description: 'Marks one rich-text run as emphasis; the renderer paints it in the model accent.',
-      params: [
-        {
-          name: 'text',
-          type: 'string',
-          description: 'The emphasized run.',
-          required: true,
-        },
-      ],
-    },
-    {
-      name: 'br',
-      displayName: 'br',
-      description: 'Forces a line break between rich-text runs.',
-      props: [],
     },
   ],
 };

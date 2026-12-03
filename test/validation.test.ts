@@ -339,11 +339,17 @@ describe('repeat counts', () => {
 
 describe('empty children', () => {
   test('constructors reject empty children even when the type is bypassed', () => {
-    // @ts-expect-error empty children are rejected at runtime as well as by the type
-    expectError(() => residual({ id: 'r', children: [] }), 'children.empty', 'children');
+    expectError(
+      () => Reflect.apply(residual, undefined, [{ id: 'r', children: [] }]),
+      'children.empty',
+      'children',
+    );
 
-    // @ts-expect-error empty children are rejected at runtime as well as by the type
-    expectError(() => row({ id: 'r', children: [] }), 'children.empty', 'children');
+    expectError(
+      () => Reflect.apply(row, undefined, [{ id: 'r', children: [] }]),
+      'children.empty',
+      'children',
+    );
   });
 
   test('parseDiagram rejects an empty main column', () => {
@@ -361,11 +367,17 @@ describe('empty children', () => {
 
 describe('rich text', () => {
   test('constructors reject malformed rich text runs', () => {
-    // @ts-expect-error an emphasis run needs a string
-    expectError(() => operation({ id: 'a', role: 'generic', label: [{ em: 5 }] }), 'rich-text.invalid', 'label[0]');
+    expectError(
+      () => Reflect.apply(operation, undefined, [{ id: 'a', role: 'generic', label: [{ em: 5 }] }]),
+      'rich-text.invalid',
+      'label[0]',
+    );
 
-    // @ts-expect-error a label must be an array of runs
-    expectError(() => operation({ id: 'a', role: 'generic', label: 42 }), 'rich-text.invalid', 'label');
+    expectError(
+      () => Reflect.apply(operation, undefined, [{ id: 'a', role: 'generic', label: 42 }]),
+      'rich-text.invalid',
+      'label',
+    );
   });
 
   test('parseDiagram rejects malformed rich text at its document path', () => {

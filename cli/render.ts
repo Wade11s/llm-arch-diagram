@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/**
- * JSON to standalone HTML.
- *
- * The file boundary is where unknown data enters: the CLI reads one JSON
- * `DiagramDoc`, parses it with `parseDiagram`, and renders it with
- * `renderDiagram`. It owns no layout rule. A rejected document exits 1 and
- * prints every diagnostic with its stable code and document path.
- *
- * Usage: atlas-diagram <input.json|-> [output.html|-]
- */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 

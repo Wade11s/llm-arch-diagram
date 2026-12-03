@@ -1,13 +1,3 @@
-/**
- * Provenance for {scripts/figtree-advances.json}.
- *
- * Reads the advance widths out of the Figtree woff2 files Astryx ships, so the
- * checked-in fixture can be re-derived instead of trusted. It is not part of the
- * build: the generator and the tests read the JSON only.
- *
- * Run: `bun scripts/extract-figtree-advances.ts [font-directory]`.
- */
-
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync } from 'node:zlib';

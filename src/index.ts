@@ -1,10 +1,3 @@
-/**
- * Public entry for atlas-diagram.
- *
- * The document, its constructors, the parser, the deterministic layout, the
- * geometry checks, the renderer, and the package theme. Nothing else is public.
- */
-
 export type {
   Accent,
   Detail,

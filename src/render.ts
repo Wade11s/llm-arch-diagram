@@ -1,14 +1,3 @@
-/**
- * Standalone HTML rendering.
- *
- * The output is one document: absolutely positioned HTML nodes over an SVG
- * connector layer. The caller supplies no markup, class names, paths, or tag
- * names; every byte below is generated here from the placement, the resolved
- * theme tokens, and the metrics. All text is escaped at this boundary.
- *
- * The renderer is pure. The same document and tokens produce the same bytes.
- */
-
 import type {
   Accent,
   DiagramDoc,
@@ -33,10 +22,6 @@ export interface RenderOptions {
   /** Geometry. When omitted it follows the type tokens. */
   readonly metrics?: Metrics;
 }
-
-// ---------------------------------------------------------------------------
-// Escaping and formatting
-// ---------------------------------------------------------------------------
 
 const ESCAPES: Readonly<Record<string, string>> = {
   '&': '&amp;',
@@ -81,10 +66,6 @@ function plainText(runs: RichText): string {
     .map((run) => (typeof run === 'string' ? run : run.em))
     .join('');
 }
-
-// ---------------------------------------------------------------------------
-// Styles
-// ---------------------------------------------------------------------------
 
 function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): string {
   const accent = tokens.palette[doc.accent] ?? tokens.accent;
@@ -216,10 +197,6 @@ function textOf(value: string): string {
   return escapeText(value);
 }
 
-// ---------------------------------------------------------------------------
-// Nodes
-// ---------------------------------------------------------------------------
-
 function styleOf(node: PlacedNode, extra: readonly string[]): string {
   return [
     `left: ${px(node.rect.x)}`,
@@ -274,10 +251,6 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Document
-// ---------------------------------------------------------------------------
-
 function arrowMarkers(tokens: DiagramTokens, accent: string): string {
   const marker = (id: string, colour: string): string =>
     `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="${escapeText(colour)}" /></marker>`;
@@ -289,8 +262,6 @@ function renderSvg(placed: PlacedDiagram, tokens: DiagramTokens, accent: string)
     const commands = wire.points
       .map((point, index) => `${index === 0 ? 'M' : 'L'} ${Math.round(point.x)} ${Math.round(point.y)}`)
       .join(' ');
-    // A leader that only points at a label carries no arrowhead: the references
-    // reserve arrowheads for the signal path.
     const marker =
       wire.kind === 'flow' || wire.kind === 'residual' || wire.kind === 'side'
         ? ' marker-end="url(#atlas-arrow-ink)"'
@@ -329,10 +300,6 @@ function renderDocument(
 </html>
 `;
 }
-
-// ---------------------------------------------------------------------------
-// Entry
-// ---------------------------------------------------------------------------
 
 /**
  * Place, check, and render a document.

@@ -17,7 +17,7 @@ export default {
       content: [
         {
           type: 'prose',
-          text: 'Install the package with `{@pm install atlas-diagram}`. Read the constructor types first: `{@command component DiagramComponents}` lists every constructor, its arguments, and a small example. The package root exports them all.',
+          text: 'Install the package with `{@pm install atlas-diagram}`. Read the constructor types first: `{@command component DiagramComponents}` lists every constructor, its arguments, and a small example. The package root exports them all. Every label and note is a `RichText` array, and `em(text)` paints one run in the model accent while `br()` ends the line there.',
         },
         {
           type: 'code',
@@ -65,7 +65,7 @@ export const doc = diagram({
         },
         {
           type: 'prose',
-          text: 'Describe what the model does, not where it sits. The package derives every rectangle and wire. Add an override only for a deliberate exception. Completion criterion: the document is a `DiagramDoc` value with unique ids and every anchor naming a declared main-column node or a detail panel.',
+          text: 'Describe what the model does, not where it sits. The package derives every rectangle and wire. Add an override only for a deliberate exception. The two detail bodies take named arguments: `swiglu({input, activation, gate, output})` draws the activation and gate branches into a multiply junction, and `moe({router, shared, routed})` draws a router, one shared expert, and the routed experts. The `shared` and `routed` experts are `{label, badge}` pairs. Completion criterion: the document is a `DiagramDoc` value with unique ids and every anchor naming a declared main-column node or a detail panel.',
         },
       ],
     },
@@ -75,7 +75,7 @@ export const doc = diagram({
       content: [
         {
           type: 'prose',
-          text: '`checkDiagram` returns diagnostics without throwing, each with a stable code and a document path such as `main[0].children[1].id`. `parseDiagram` runs the same checks on unknown JSON. `renderDiagram` throws when the geometry would overlap, spill text, or leave the canvas. Repair the document until every list is empty.',
+          text: '`checkDiagram` returns diagnostics without throwing, each with a stable code and a document path such as `main[0].children[1].id`. `parseDiagram` runs the same checks on unknown JSON. `renderDiagram` throws when the geometry would overlap, spill text, or leave the canvas. Repair the document until every list is empty. A note in the default left or right lane gets 240px per text line. When `checkDiagram` reports `text.overflow`, insert `br()` at a phrase boundary in that note.',
         },
         {
           type: 'code',

@@ -1,12 +1,3 @@
-/**
- * The one geometry table.
- *
- * Every length the layout reads is an integer here. Changing a number here moves
- * every diagram built with these metrics; nothing else owns a measure. Text
- * sizes live here too, so a paint-only theme change cannot move a rectangle:
- * only a theme that changes the type tokens produces different geometry.
- */
-
 import type { Metrics } from './model.ts';
 
 export const DEFAULT_METRICS: Metrics = {

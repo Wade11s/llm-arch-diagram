@@ -101,7 +101,9 @@ writes a valid input; a minimal one:
 read as its internal order. Details are right-column panels in array order, each
 `anchor` naming the main-column node it explains. Notes take `left`, `right`,
 `detail`, or `footer`: the first three anchor to a declared node id — a
-main-column node or a detail panel — while `footer` needs none. `repeat` draws
+main-column node or a detail panel — while `footer` needs none. A note in the
+left or right lane gets 240px per text line: when `checkDiagram` reports
+`text.overflow`, insert `br()` at a phrase boundary in that note. `repeat` draws
 one body with its count.
 
 Ids are unique across `main`, `details`, and `notes`. The constructors and
