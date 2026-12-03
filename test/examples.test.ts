@@ -212,10 +212,16 @@ describe('reference structure', () => {
     for (const panel of panels) {
       expect(panel.kind).toBe('detail');
       expect(panel.rect.x + panel.rect.width).toBe(1980);
-      const children = value.nodes.filter(
-        (node) => node.key.startsWith(`${panel.key}#`) || node.path.startsWith(`details[`),
-      );
-      expect(children.length).toBeGreaterThan(0);
+      const parts = panel.key === 'ffn-detail'
+        ? ['swiglu-input', 'swiglu-output']
+        : ['moe-router', 'shared-expert', 'routed-expert'];
+      for (const key of parts) {
+        const part = find(value, key).rect;
+        expect(part.x).toBeGreaterThanOrEqual(panel.rect.x);
+        expect(part.y).toBeGreaterThanOrEqual(panel.rect.y);
+        expect(part.x + part.width).toBeLessThanOrEqual(panel.rect.x + panel.rect.width);
+        expect(part.y + part.height).toBeLessThanOrEqual(panel.rect.y + panel.rect.height);
+      }
     }
   });
 

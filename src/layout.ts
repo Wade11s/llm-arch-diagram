@@ -33,6 +33,11 @@ const WIDTH_SLACK = 8;
 const DETAIL_BODY_PAD = 42;
 
 const ROW_GAP = 84;
+const SWIGLU_PAD = 38;
+const SWIGLU_GATE_GAP = 24;
+const MOE_PAD = 18;
+const MOE_EXPERT_GAP = 112;
+const MOE_EXPERT_MIN_WIDTH = 252;
 
 interface OperationVisualRule {
   readonly size: number;
@@ -579,12 +584,12 @@ class Scene {
       const path = `details[${index}]`;
       const size = this.bodySize(detail.body);
       const anchor = this.rectOf(detail.anchor);
-      const top = this.doc.details.length === 1 && anchor !== undefined
+      const originTop = this.doc.details.length === 1 && anchor !== undefined
         ? Math.max(cursor, Math.round(anchor.y + (anchor.height >> 1) - (size.height >> 1) - this.m.gaps.note))
         : cursor;
       const origin = rect(
         this.m.canvas.width - this.m.canvas.right - size.width,
-        top,
+        originTop,
         size.width,
         size.height,
       );
@@ -654,8 +659,6 @@ class Scene {
 
   private bodySize(body: DetailBody): { width: number; height: number } {
     if (body.kind === 'swiglu') {
-      const pad = 38;
-      const gap = 24;
       const part = this.partHeight();
       const leftWidth = Math.max(
         this.partWidth(body.input.label),
@@ -664,18 +667,16 @@ class Scene {
       );
       const gateWidth = this.partWidth(body.gate.label);
       return {
-        width: pad * 2 + leftWidth + gap + gateWidth,
+        width: SWIGLU_PAD * 2 + leftWidth + SWIGLU_GATE_GAP + gateWidth,
         height: DETAIL_BODY_PAD * 2 + 3 * part + 2 * ROW_GAP,
       };
     }
-    const pad = 18;
-    const gap = 112;
     const expert = Math.max(
-      252,
+      MOE_EXPERT_MIN_WIDTH,
       this.partWidth(body.shared.label),
       this.partWidth(body.routed.label),
     );
-    return { width: pad * 2 + expert * 2 + gap, height: MOE_ROUTER_Y_FROM_PANEL_TOP + ROLES.router.height + 128 };
+    return { width: MOE_PAD * 2 + expert * 2 + MOE_EXPERT_GAP, height: MOE_ROUTER_Y_FROM_PANEL_TOP + ROLES.router.height + 128 };
   }
 
   private partHeight(): number {
@@ -706,7 +707,6 @@ class Scene {
     path: string,
     container: Rect,
   ): void {
-    const pad = 38;
     const rowH = this.partHeight();
     const leftWidth = Math.max(
       this.partWidth(body.input.label),
@@ -714,8 +714,8 @@ class Scene {
       this.partWidth(body.output.label),
     );
     const gateWidth = this.partWidth(body.gate.label);
-    const leftX = origin.x + pad;
-    const gateX = leftX + leftWidth + 24;
+    const leftX = origin.x + SWIGLU_PAD;
+    const gateX = leftX + leftWidth + SWIGLU_GATE_GAP;
 
     const topRow = origin.y + DETAIL_BODY_PAD;
     const middleRow = topRow + rowH + ROW_GAP;
@@ -782,9 +782,8 @@ class Scene {
     path: string,
     container: Rect,
   ): void {
-    const pad = 18;
     const expertWidth = Math.max(
-      252,
+      MOE_EXPERT_MIN_WIDTH,
       this.partWidth(body.shared.label),
       this.partWidth(body.routed.label),
     );
@@ -793,8 +792,8 @@ class Scene {
     const centerX = origin.x + (origin.width >> 1);
 
     const sum = rect(centerX - (sumSize >> 1), origin.y + 100, sumSize, sumSize);
-    const shared = rect(origin.x + pad, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
-    const routed = rect(right(shared) + 112, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
+    const shared = rect(origin.x + MOE_PAD, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
+    const routed = rect(right(shared) + MOE_EXPERT_GAP, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
     const routerWidth = this.partWidth(body.router.label, 148);
     const router = rect(
       centerX - (routerWidth >> 1),

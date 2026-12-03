@@ -16,6 +16,11 @@ function authoredInside(a: PlacedNode, b: PlacedNode): boolean {
   return a.path === b.path || a.path.startsWith(`${b.path}.`) || b.path.startsWith(`${a.path}.`);
 }
 
+function compareText(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 function textLimit(node: PlacedNode, metrics: Metrics): { width: number; height: number } {
   switch (node.part.paint) {
     case 'box': {
@@ -147,19 +152,7 @@ export function checkPlaced(
       return true;
     })
     .sort((a, b) =>
-      a.path === b.path
-        ? a.code === b.code
-          ? a.message < b.message
-            ? -1
-            : a.message > b.message
-              ? 1
-              : 0
-          : a.code < b.code
-            ? -1
-            : 1
-        : a.path < b.path
-          ? -1
-          : 1,
+      compareText(a.path, b.path) || compareText(a.code, b.code) || compareText(a.message, b.message),
     );
 }
 

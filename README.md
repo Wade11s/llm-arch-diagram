@@ -310,7 +310,9 @@ By default it compares `llama-3-8b` and `deepseek-v3`. Pass
 - A fixed 2000px canvas, no responsive reflow, no interactivity, and no export
   beyond the standalone HTML.
 - Text widths come from a measured system font advance table. A glyph outside
-  the table uses the fallback advance, so widths can drift.
+  the table uses the fallback advance, so widths can drift. The table is
+  measured on macOS with Chromium. On another platform, run `bun run
+  font:measure` and `bun run text-width` to measure the resolved system font.
 - The theme is Astryx tokens resolved at render time. Styling is limited to the
   palette, the role table, and `detail.tone`.
 - `0.1.0`: the API is pre-1.0 and may change between minor versions.
