@@ -343,6 +343,7 @@ describe('paint coverage', () => {
 
     expect(html).toContain('atlas-badge');
     expect(html).toContain('atlas-ellipsis');
+    expect(html).toContain('data-to="moe-body#output"');
     expect(html).toContain('>1<');
     expect(html).toContain('>256<');
     expect((html.match(/class="atlas-node atlas-ellipsis"[\s\S]*?<\/div>/) ?? [''])[0].match(/<i /g)).toHaveLength(3);

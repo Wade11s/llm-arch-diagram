@@ -237,6 +237,13 @@ describe('reference structure', () => {
     expect(expert.y + expert.height).toBeLessThan(moe.rect.y + moe.rect.height);
   });
 
+  test('the dense-block note refers to the repeated stack', () => {
+    const value = placed(deepseekV3);
+    const note = deepseekV3.notes.find((entry) => entry.id === 'dense-blocks-note');
+    expect(String(note?.anchor)).toBe('blocks');
+    expect(value.wires.find((wire) => wire.from === 'dense-blocks-note')?.to).toBe('blocks');
+  });
+
   test('the MoE badges attach to the outside bottom-right corner of their expert', () => {
     const value = placed(deepseekV3);
     for (const key of ['shared-expert', 'routed-expert']) {

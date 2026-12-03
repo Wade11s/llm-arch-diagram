@@ -876,6 +876,10 @@ class Scene {
       { paint: 'ellipsis', dot: dots.dot, gap: dots.gap },
       container,
     );
+    this.wire(`${body.id}#sum`, `${body.id}#output`, 'flow', [
+      point(axisOf(sum), sum.y),
+      point(axisOf(sum), sum.y - 70),
+    ]);
     this.wire(`${body.id}#input`, body.router.id, 'flow', [
       point(axisOf(router), bottom(router) + 70),
       point(axisOf(router), bottom(router)),

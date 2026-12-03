@@ -128,7 +128,7 @@ export const deepseekV3: DiagramDoc = diagram({
     }),
     note({
       id: 'dense-blocks-note',
-      anchor: 'token-embedding',
+      anchor: 'blocks',
       position: 'below-left',
       text: [
         'First ',
