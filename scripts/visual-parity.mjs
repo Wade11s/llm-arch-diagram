@@ -13,6 +13,8 @@ const option = (name, fallback) => {
 };
 const output = resolve(ROOT, option('--output', '.pstack/atlas-visual-parity/baseline'));
 const selected = option('--samples', 'llama-3-8b,deepseek-v3').split(',').filter(Boolean);
+const currentDir = resolve(ROOT, option('--current-dir', join(PACKAGE, 'examples', 'out')));
+const currentPrefix = option('--current-prefix', '');
 const viewport = { width: 2600, height: 2400, dpr: 1 };
 
 function run(command, commandArgs, options = {}) {
@@ -39,7 +41,7 @@ function image(commandArgs, allowDifference = false) {
 const samples = selected.map((slug) => ({
   slug,
   reference: join(ROOT, 'reproduction', slug, 'workbuddy__hy4flash-free.html'),
-  current: join(PACKAGE, 'examples', 'out', `${slug}.html`),
+  current: join(currentDir, `${currentPrefix}${slug}.html`),
   original: join(ROOT, 'images', `${slug}.webp`),
   output: join(output, slug),
 }));
