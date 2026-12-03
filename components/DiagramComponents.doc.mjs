@@ -162,7 +162,7 @@ export default {
           name: 'anchor',
           type: 'string',
           description:
-            'Id of a main-column node, a side box, another detail panel, or a named part inside a detail, never its own id.',
+            'Id of the most specific node the detail explains. Use a main operation, side box, another detail panel, or a named part inside a detail, never its own id or a surrounding stack.',
           required: true,
         },
         { name: 'title', type: 'RichText', description: 'Optional panel title.' },

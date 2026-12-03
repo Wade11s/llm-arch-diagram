@@ -116,11 +116,15 @@ export const doc = diagram({
         },
         {
           type: 'prose',
+          text: 'Choose the most specific node that the detail explains. A MoE detail for the main model anchors to the main `moe` operation, not to the enclosing stack. A SwiGLU detail for an expert anchors to that named expert part. Multiple details may name the same anchor. Their array order controls the right band, not the meaning of the anchor.',
+        },
+        {
+          type: 'prose',
           text: 'A note needs `anchor` and `position`, plus `text`, `bullets`, or both. `left` and `right` sit in the lane outside the panel that holds the anchor, starting below the anchor. The six `above` and `below` positions sit against the anchor box: `-left` starts at its left edge, the bare name is centred, and `-right` starts at its right edge. `align` shifts a bare above or below note to `start`, `center`, or `end`. On `above-right` and `below-right`, `align: "end"` right-aligns the note beside the anchor. `align` does nothing for left, right, above-left, and below-left.',
         },
         {
           type: 'prose',
-          text: 'Notes measure their own lines and avoid earlier notes and painted boxes. The leader from a note to its anchor has no arrow. A bullet line is smaller than the note text and sits on its own row, so keep each bullet short.',
+          text: 'Notes measure their own lines and avoid earlier notes and painted boxes. The leader from a note to its anchor has no arrow. A bullet line is smaller than the note text and sits on its own row, so keep each bullet short. Use `em()` for accent numbers and for an accent heading such as `Resource savings:`.',
         },
       ],
     },
