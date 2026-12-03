@@ -20,12 +20,10 @@ const CONSTRUCTORS = [
   'detail',
   'diagram',
   'em',
-  'junction',
   'moe',
   'note',
   'operation',
   'residual',
-  'row',
   'stack',
   'swiglu',
 ];

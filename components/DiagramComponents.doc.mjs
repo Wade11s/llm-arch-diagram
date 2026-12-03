@@ -9,17 +9,22 @@ export default {
   keywords: ['llm architecture diagram', 'model diagram', 'transformer diagram', 'atlas'],
   usage: {
     description:
-      'Pure constructors for LLM architecture diagrams. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package. Every label is a `RichText` array: `em(text)` paints one run in the model accent and `br()` starts a new line inside that label.',
+      'Pure constructors for the atlas-diagram/2 scene API. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package. Every label is a `RichText` array: `em(text)` paints one run in the document accent and `br()` starts a new line inside that label.',
     bestPractices: [
       {
         guidance: true,
         description:
-          'Describe model semantics with operation, stack, residual, and detail; let the package own placement.',
+          'Name what the model does with operation, stack, residual, and detail. The role table and the measured label decide every size.',
+      },
+      {
+        guidance: true,
+        description:
+          'Give every node and every detail part a stable id. All ids share one namespace, and any placed id can anchor a detail or a note.',
       },
       {
         guidance: false,
         description:
-          'Position nodes by hand or write HTML; use overrides only for a deliberate nudge or size exception.',
+          'Write a canvas width, a pixel position, HTML, or SVG. The scene API has no width, per-node tone, override, row, or operator escape hatch.',
       },
     ],
   },
@@ -28,26 +33,21 @@ export default {
       name: 'diagram',
       displayName: 'diagram',
       description:
-        'Builds the DiagramDoc every other constructor feeds. It owns the title, accent, main column, details, notes, and overrides.',
+        'Builds the DiagramDoc every other constructor feeds. It owns the title, palette, main column, details, notes, and optional entrance caption.',
       props: [
         { name: 'id', type: 'string', description: 'Stable document id.', required: true },
         {
           name: 'title',
           type: 'RichText',
-          description: 'Document title; mix text with em() and br().',
+          description: 'Document title, mixed from text with em() and br().',
           required: true,
         },
         {
-          name: 'accent',
-          type: "'blue' | 'orange' | 'green' | 'pink' | 'cyan' | 'red' | 'teal'",
-          description: 'The model accent used for emphasis and accent panels.',
-          required: true,
-        },
-        {
-          name: 'width',
-          type: 'number',
+          name: 'palette',
+          type: '{title: string, accent: string, repeat: string}',
           description:
-            'Exact canvas width in pixels; omit it to auto-size. A width narrower than the content does not reflow anything: checkDiagram reports layout.outside-canvas at `width`.',
+            'The three document colours, where `title` paints the title, `accent` paints emphasis runs and accent details, and `repeat` fills the repeat tier panel. Ink, the outer grey, and white come from the Astryx theme.',
+          required: true,
         },
         {
           name: 'entrance',
@@ -63,20 +63,14 @@ export default {
         {
           name: 'details',
           type: 'readonly Detail[]',
-          description: 'Right-column detail panels.',
+          description: 'Right-band detail panels, in visual order from top to bottom.',
           default: '[]',
         },
         {
           name: 'notes',
           type: 'readonly Note[]',
-          description: 'Left, right, detail, or footer notes.',
+          description: 'Notes placed around the node each one anchors.',
           default: '[]',
-        },
-        {
-          name: 'overrides',
-          type: 'Readonly<Record<string, {kind: "nudge" | "size", ...}>>',
-          description: 'One nudge or size exception per node id.',
-          default: '{}',
         },
       ],
       examples: [
@@ -86,7 +80,7 @@ export default {
           code: `diagram({
   id: 'tiny',
   title: ['Tiny model'],
-  accent: 'blue',
+  palette: {title: '#0076ba', accent: '#0076ba', repeat: '#929292'},
   main: [operation({id: 'attn', role: 'attention', label: ['Attention']})],
 })`,
         },
@@ -96,54 +90,22 @@ export default {
       name: 'operation',
       displayName: 'operation',
       description:
-        'One semantic operation box in the model column or a detail body. The role classifies the operation and `io` gives the box the taller input/output height; the label is the text you pass.',
+        'One operation box in the model column or a detail body. The role picks the natural width band, row height, fill, and type size from the role table.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
           name: 'role',
-          type: "'io' | 'embedding' | 'norm' | 'attention' | 'ffn' | 'moe' | 'router' | 'output' | 'generic'",
-          description: 'What the operation does.',
+          type: "'io' | 'embedding' | 'norm' | 'attention' | 'ffn' | 'moe' | 'router' | 'expert' | 'output' | 'generic' | 'side'",
+          description:
+            'What the operation does, where `router` and `expert` style the named parts of a MoE detail and `side` styles the box attached by `side`.',
           required: true,
         },
         { name: 'label', type: 'RichText', description: 'The visible label.', required: true },
         {
-          name: 'tone',
-          type: "'plain' | 'muted' | 'emphasis'",
-          description: 'Paint for the box; emphasis uses the ink fill.',
-          default: "'plain'",
-        },
-        {
           name: 'side',
           type: '{id: string, label: RichText}',
-          description: 'A small label placed beside the box, such as RoPE.',
-        },
-      ],
-    },
-    {
-      name: 'junction',
-      displayName: 'junction',
-      description: 'A round add or multiply operator that joins two flows.',
-      props: [
-        { name: 'id', type: 'string', description: 'Stable node id.', required: true },
-        {
-          name: 'operator',
-          type: "'add' | 'multiply'",
-          description: 'The drawn glyph.',
-          required: true,
-        },
-      ],
-    },
-    {
-      name: 'row',
-      displayName: 'row',
-      description: 'Places operations and junctions side by side on one horizontal band.',
-      props: [
-        { name: 'id', type: 'string', description: 'Stable node id.', required: true },
-        {
-          name: 'children',
-          type: 'NonEmpty<Operation | Junction>',
-          description: 'The row members, left to right.',
-          required: true,
+          description:
+            'A small box attached beside the operation, such as RoPE. Its id joins the document and can be anchored.',
         },
       ],
     },
@@ -151,13 +113,13 @@ export default {
       name: 'residual',
       displayName: 'residual',
       description:
-        'A residual branch: its plus above the children, and a bypass derived from the bottom child.',
+        'A residual branch. The layout derives the add and the bypass from the adjacent structure, so the author writes only the operations inside the branch.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
           name: 'children',
           type: 'NonEmpty<Operation>',
-          description: 'The operations inside the branch.',
+          description: 'The operations inside the branch, in visual order.',
           required: true,
         },
       ],
@@ -166,19 +128,20 @@ export default {
       name: 'stack',
       displayName: 'stack',
       description:
-        'A panel around a group of flow nodes, optionally repeated with a brace and a count.',
+        'A panel around a group of flow nodes. A repeated stack draws one body with a brace and a count at its lower left.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
-          name: 'tone',
-          type: "'neutral' | 'contrast' | 'accent'",
-          description: 'The panel fill.',
+          name: 'tier',
+          type: "'outer' | 'repeat'",
+          description:
+            'The panel tier, `outer` for the theme grey and `repeat` for the document repeat colour.',
           required: true,
         },
         {
           name: 'repeat',
           type: '{times: number}',
-          description: 'Draw one body, a brace, and the count; times must be at least 2.',
+          description: 'Draw one body, a brace, and the count when times is an integer of at least 2.',
         },
         {
           name: 'children',
@@ -192,27 +155,27 @@ export default {
       name: 'detail',
       displayName: 'detail',
       description:
-        'A right-column panel anchored to a main-column node, with a Stack, SwiGLU, or MoE body.',
+        'A right-band panel anchored to a placed node, with a SwiGLU or MoE body. Panels fill the band in declaration order, not in anchor order.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
           name: 'anchor',
           type: 'string',
           description:
-            'Id of a main-column node or another detail panel this panel explains; a detail cannot anchor itself.',
+            'Id of a main-column node, a side box, another detail panel, or a named part inside a detail, never its own id.',
           required: true,
         },
         { name: 'title', type: 'RichText', description: 'Optional panel title.' },
         {
           name: 'tone',
           type: "'neutral' | 'accent'",
-          description: 'The panel fill.',
+          description: '`neutral` draws the dotted detail fill and `accent` draws the accent border.',
           required: true,
         },
         {
           name: 'body',
-          type: 'Stack | SwiGLU | MoE',
-          description: 'What the panel draws.',
+          type: 'SwiGLU | MoE',
+          description: 'What the panel draws, built with `swiglu` or `moe`.',
           required: true,
         },
       ],
@@ -220,30 +183,38 @@ export default {
     {
       name: 'note',
       displayName: 'note',
-      description: 'A short annotation in the left, right, detail, or footer lane.',
+      description:
+        'A short annotation placed around its anchor. The note measures its own text, avoids earlier notes and painted boxes, and joins the anchor with a leader that has no arrow.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
           name: 'anchor',
           type: 'string',
-          description:
-            'Id of the main-column node or detail panel the note points at. Required by the left and right lanes; a detail note may omit it and follows the detail panels; footer needs none.',
+          description: 'Id of the placed node the note points at.',
+          required: true,
         },
         {
-          name: 'place',
-          type: "'left' | 'right' | 'detail' | 'footer'",
-          description: 'The lane the note occupies.',
+          name: 'position',
+          type: "'above-left' | 'above' | 'above-right' | 'left' | 'right' | 'below-left' | 'below' | 'below-right'",
+          description:
+            'Where the note sits, either in the lane outside the panel that holds the anchor (`left` and `right`) or against the anchor box (the six `above` and `below` positions).',
           required: true,
+        },
+        {
+          name: 'align',
+          type: "'start' | 'center' | 'end'",
+          description:
+            'Shifts an above or below note along the anchor edge, and right-aligns an `above-right` or `below-right` note when set to `end`. Ignored by left, right, above-left, and below-left.',
         },
         {
           name: 'text',
           type: 'RichText',
-          description: 'Note text; may contain br() so the note spans several lines.',
+          description: 'Note text with optional br() line breaks, used with or without bullets.',
         },
         {
           name: 'bullets',
           type: 'NonEmpty<RichText>',
-          description: 'Bulleted note text; use text or bullets.',
+          description: 'Short lines under the text, each measured and drawn on its own line.',
         },
       ],
     },
@@ -251,36 +222,58 @@ export default {
       name: 'swiglu',
       displayName: 'swiglu',
       description:
-        'A SwiGLU detail body: four boxes around a multiply junction, with the gate branch.',
+        'A SwiGLU detail body. Input enters from the bottom, the activation and gate branches meet at a multiply, and the output leaves at the top.',
       props: [
-        { name: 'input', type: 'RichText', description: 'The input box label.', required: true },
+        { name: 'id', type: 'string', description: 'Stable body id.', required: true },
         {
-          name: 'activation',
-          type: 'RichText',
-          description: 'The activation branch label.',
+          name: 'input',
+          type: '{id: string, label: RichText}',
+          description: 'The input box at the bottom of the left column.',
           required: true,
         },
-        { name: 'gate', type: 'RichText', description: 'The gate branch label.', required: true },
-        { name: 'output', type: 'RichText', description: 'The output box label.', required: true },
+        {
+          name: 'activation',
+          type: '{id: string, label: RichText}',
+          description: 'The activation box above the input.',
+          required: true,
+        },
+        {
+          name: 'gate',
+          type: '{id: string, label: RichText}',
+          description: 'The gate box on the right, which feeds the multiply.',
+          required: true,
+        },
+        {
+          name: 'output',
+          type: '{id: string, label: RichText}',
+          description: 'The output box at the top of the left column.',
+          required: true,
+        },
       ],
     },
     {
       name: 'moe',
       displayName: 'moe',
       description:
-        'A Mixture-of-Experts detail body: a router, shared and routed experts with badges, an ellipsis, and a sum junction.',
+        'A Mixture-of-Experts detail body. The router at the bottom fans up into a shared expert and a routed expert, both feed an add above, and badges show the routing counts.',
       props: [
-        { name: 'router', type: 'RichText', description: 'The router box label.', required: true },
+        { name: 'id', type: 'string', description: 'Stable body id.', required: true },
+        {
+          name: 'router',
+          type: '{id: string, label: RichText}',
+          description: 'The router box below the experts.',
+          required: true,
+        },
         {
           name: 'shared',
-          type: '{label: RichText, badge: string}',
-          description: 'The shared-expert box and its badge.',
+          type: '{id: string, label: RichText, badge: string}',
+          description: 'The shared expert and its badge.',
           required: true,
         },
         {
           name: 'routed',
-          type: '{label: RichText, badge: string}',
-          description: 'The routed-expert box and its badge.',
+          type: '{id: string, label: RichText, badge: string}',
+          description: 'The routed expert and its badge.',
           required: true,
         },
       ],

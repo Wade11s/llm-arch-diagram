@@ -31,6 +31,12 @@ function expectIncludes(text: string, needle: string, what: string): void {
   }
 }
 
+function expectExcludes(text: string, needle: string, what: string): void {
+  if (text.includes(needle)) {
+    throw new Error(`${what}: still contains ${JSON.stringify(needle)}`);
+  }
+}
+
 function compareBytes(actual: string, expected: string, what: string): void {
   if (actual !== expected) throw new Error(`${what}: bytes differ from ${expected}`);
 }
@@ -95,14 +101,34 @@ function main(): void {
   expectIncludes(component, '# DiagramComponents', 'astryx component');
   expectIncludes(component, '### diagram', 'astryx component');
   expectIncludes(component, 'import { DiagramComponents }', 'astryx component');
+  expectIncludes(component, 'palette', 'astryx component');
+  expectIncludes(component, 'position', 'astryx component');
+  expectIncludes(component, 'swiglu', 'astryx component');
+  expectExcludes(component, '### junction', 'astryx component');
+  expectExcludes(component, '### row', 'astryx component');
+  expectExcludes(component, 'overrides', 'astryx component');
+  expectExcludes(component, "'blue'", 'astryx component');
   console.log(`astryx component DiagramComponents: ${component.length} chars`);
 
   const skillDoc = run(astryx, ['docs', 'draw-llm-architecture'], CONSUMER);
   expectIncludes(skillDoc, '# Draw an LLM architecture diagram', 'astryx docs');
   expectIncludes(skillDoc, '## Author the document', 'astryx docs');
+  expectIncludes(skillDoc, '## Details and notes', 'astryx docs');
   expectIncludes(skillDoc, '## Check and render', 'astryx docs');
   expectIncludes(skillDoc, '## Verify', 'astryx docs');
+  expectIncludes(skillDoc, 'palette', 'astryx docs');
+  expectIncludes(skillDoc, 'named part inside a detail', 'astryx docs');
+  expectExcludes(skillDoc, 'atlas-diagram/1', 'astryx docs');
+  expectExcludes(skillDoc, 'overrides', 'astryx docs');
   console.log(`astryx docs draw-llm-architecture: ${skillDoc.length} chars`);
+
+  const readme = readFileSync(join(CONSUMER, 'node_modules', 'atlas-diagram', 'README.md'), 'utf8');
+  expectIncludes(readme, 'atlas-diagram/2', 'packed README');
+  expectIncludes(readme, 'palette', 'packed README');
+  expectExcludes(readme, 'atlas-diagram/1', 'packed README');
+  expectExcludes(readme, 'overrides', 'packed README');
+  expectExcludes(readme, 'accent: \'blue\'', 'packed README');
+  console.log(`packed README: ${Buffer.byteLength(readme)} bytes`);
 
   run(astryx, ['init', '--to', 'skills'], CONSUMER);
   const skillFile = join(CONSUMER, '.agents', 'skills', 'draw-llm-architecture', 'SKILL.md');
@@ -115,9 +141,13 @@ function main(): void {
     'generated skill',
   );
   expectIncludes(skill, '## Author the document', 'generated skill');
+  expectIncludes(skill, '## Details and notes', 'generated skill');
   expectIncludes(skill, '## Check and render', 'generated skill');
   expectIncludes(skill, '## Verify', 'generated skill');
-  expectIncludes(skill, 'main-column node or a detail panel', 'generated skill');
+  expectIncludes(skill, 'named part inside a detail', 'generated skill');
+  expectIncludes(skill, 'palette', 'generated skill');
+  expectExcludes(skill, 'atlas-diagram/1', 'generated skill');
+  expectExcludes(skill, 'place:', 'generated skill');
   console.log(`generated skill ${skillFile}: ${Buffer.byteLength(skill)} bytes`);
 
   console.log(`consumer:check: ok (${CONSUMER})`);

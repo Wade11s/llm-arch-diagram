@@ -31,6 +31,7 @@
     "typecheck": "tsc --noEmit && astryx integration check --strict",
     "text-width": "bun scripts/generate-text-width.ts",
     "text-width:check": "bun scripts/generate-text-width.ts --check",
+    "font:measure": "bun scripts/measure-system-font.mjs",
     "examples": "bun examples/build.ts",
     "golden:check": "bun examples/golden.ts",
     "golden:update": "bun examples/golden.ts --update",
