@@ -112,7 +112,7 @@ export interface Note {
   readonly kind: 'note';
   readonly id: NodeId;
   readonly anchor?: NodeId;
-  readonly place: 'left' | 'right' | 'footer';
+  readonly place: 'left' | 'right' | 'detail' | 'footer';
   readonly text?: RichText;
   readonly bullets?: NonEmpty<RichText>;
 }
@@ -157,7 +157,7 @@ export const ACCENTS = [
 
 export const JUNCTION_OPERATORS = ['add', 'multiply'] as const satisfies readonly Junction['operator'][];
 
-export const NOTE_PLACES = ['left', 'right', 'footer'] as const satisfies readonly Note['place'][];
+export const NOTE_PLACES = ['left', 'right', 'detail', 'footer'] as const satisfies readonly Note['place'][];
 
 export interface DiagramDoc {
   readonly spec: 'atlas-diagram/1';

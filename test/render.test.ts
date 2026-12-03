@@ -295,6 +295,93 @@ describe('paint coverage', () => {
   });
 });
 
+describe('paint order and text semantics', () => {
+  function declaration(sheet: string, selector: string): string {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(sheet);
+    return match?.[1] ?? '';
+  }
+
+  function layer(html: string, selector: string): number {
+    const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+    const value = /(?:^|;)\s*z-index:\s*(\d+)/.exec(declaration(sheet, selector))?.[1];
+    return Number(value);
+  }
+
+  test('panels paint behind the wires and every other node paints above them', () => {
+    const html = rendered().html;
+
+    expect(layer(html, '.atlas-panel')).toBeLessThan(layer(html, '.atlas-wires'));
+    expect(layer(html, '.atlas-wires')).toBeLessThan(layer(html, '.atlas-node'));
+    // A box keeps the node layer: it never drops behind the wires.
+    const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+    expect(declaration(sheet, '.atlas-box')).not.toContain('z-index');
+  });
+
+  test('a dotted leader carries no arrowhead but the signal path does', () => {
+    const html = rendered().html;
+    const paths = html.match(/<path class="atlas-wire[^>]*>/g) ?? [];
+
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) {
+      const kind = /atlas-wire--(\w+)/.exec(path)?.[1];
+      if (kind === 'detail' || kind === 'note' || kind === 'bus') {
+        expect(path).not.toContain('marker-end');
+      } else {
+        expect(path).toContain('marker-end');
+      }
+    }
+  });
+
+  test('runs live in one block wrapper so spaces and br runs keep their meaning', () => {
+    const html = renderDiagram(
+      doc([
+        operation({
+          id: 'attn',
+          role: 'attention',
+          label: ['Masked ', em('grouped-query'), br(), 'attention'],
+        }),
+      ]),
+    ).html;
+
+    expect(html).toContain(
+      '<div class="atlas-runs">Masked <em>grouped-query</em><br>attention</div>',
+    );
+    // One wrapper per box and text node: no run is a direct child of the flex
+    // layer, where a space would collapse and a br would not break the line.
+    const value = layoutDiagram(
+      doc([
+        operation({
+          id: 'attn',
+          role: 'attention',
+          label: ['Masked ', em('grouped-query'), br(), 'attention'],
+        }),
+      ]),
+    );
+    const wrapped = value.nodes.filter(
+      (node) => node.part.paint === 'box' || node.part.paint === 'text',
+    );
+    expect(html.match(/class="atlas-runs"/g)?.length).toBe(wrapped.length);
+  });
+
+  test('emphasis takes the model accent and an emphasis fill keeps its own ink', () => {
+    const html = rendered().html;
+    const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+
+    expect(declaration(sheet, '.atlas-node em')).toContain('color: var(--atlas-doc-accent)');
+    expect(declaration(sheet, '.atlas-box--emphasis em')).toContain('color: inherit');
+  });
+
+  test('the entrance text is painted in ink, not in a panel fill', () => {
+    const html = rendered().html;
+    const entrance = /<div class="atlas-node atlas-text ([^"]*)" data-key="llama-3-8b#entrance"/.exec(
+      html,
+    )?.[1];
+
+    expect(entrance).toBe('atlas-text--ink atlas-align--center');
+  });
+});
+
 /** The default theme's local tokens, read through the public theme module. */
 function rawTokens(): Readonly<Record<string, string>> {
   const tokens = tokensFromTheme();

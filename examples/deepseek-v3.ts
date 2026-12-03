@@ -143,7 +143,7 @@ export const deepseekV3: DiagramDoc = diagram({
     }),
     note({
       id: 'savings-note',
-      place: 'footer',
+      place: 'detail',
       text: ['Resource savings:'],
       bullets: [
         ['Model size is ', em('671B')],

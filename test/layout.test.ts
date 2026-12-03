@@ -60,6 +60,13 @@ function inside(area: Rect, outer: Rect): boolean {
   );
 }
 
+function intersects(first: Rect, second: Rect): boolean {
+  return (
+    Math.min(first.x + first.width, second.x + second.width) > Math.max(first.x, second.x) &&
+    Math.min(first.y + first.height, second.y + second.height) > Math.max(first.y, second.y)
+  );
+}
+
 const attention = operation({ id: 'attn', role: 'attention', label: ['Self ', em('attention')] });
 const ffn = operation({ id: 'ffn', role: 'ffn', label: ['SwiGLU FFN'], tone: 'muted' });
 
@@ -329,8 +336,21 @@ describe('details', () => {
     expect(sum.rect.x).toBeLessThan(routed.rect.x + routed.rect.width);
 
     const routedBadge = badges[1];
+    const sharedBadge = badges[0];
     expect(routedBadge).toBeDefined();
-    expect(inside(routedBadge?.rect ?? { x: 0, y: 0, width: 0, height: 0 }, routed.rect)).toBe(true);
+    expect(sharedBadge).toBeDefined();
+    if (routedBadge === undefined || sharedBadge === undefined) throw new Error('badges missing');
+
+    // A badge never sits on the expert box it labels, so it can never cover the
+    // expert text, and the router keeps clear of the badge row.
+    expect(intersects(sharedBadge.rect, shared.rect)).toBe(false);
+    expect(intersects(routedBadge.rect, routed.rect)).toBe(false);
+    expect(sharedBadge.rect.y).toBeGreaterThanOrEqual(shared.rect.y + shared.rect.height);
+    expect(routedBadge.rect.y).toBeGreaterThanOrEqual(routed.rect.y + routed.rect.height);
+    expect(routedBadge.rect.x + routedBadge.rect.width).toBe(routed.rect.x + routed.rect.width);
+    expect(intersects(routedBadge.rect, router.rect)).toBe(false);
+    expect(inside(routedBadge.rect, panel.rect)).toBe(true);
+    expect(inside(sharedBadge.rect, panel.rect)).toBe(true);
   });
 
   test('a detail body stack is laid out like the main column', () => {
@@ -409,6 +429,36 @@ describe('notes', () => {
     );
 
     expect(byId(value, 'plain').rect.x).toBe(DEFAULT_METRICS.canvas.marginX);
+    expect(wires(value, 'note')).toHaveLength(0);
+  });
+
+  test('a detail note sits in the detail column under the detail panel', () => {
+    const value = placed(
+      doc([attention], {
+        details: [
+          detail({
+            id: 'moe-detail',
+            anchor: 'attn',
+            tone: 'neutral',
+            body: moe({
+              router: ['Router'],
+              shared: { label: ['Shared'], badge: '1' },
+              routed: { label: ['Routed'], badge: '256' },
+            }),
+          }),
+        ],
+        notes: [
+          note({ id: 'savings', place: 'detail', text: ['Resource savings:'], bullets: [['One']] }),
+        ],
+      }),
+    );
+
+    const panel = container(value, 'moe-detail', 'detail');
+    const savings = byId(value, 'savings');
+
+    expect(savings.rect.x).toBe(panel.rect.x);
+    expect(savings.rect.width).toBe(DEFAULT_METRICS.columns.detail);
+    expect(savings.rect.y).toBeGreaterThan(panel.rect.y + panel.rect.height);
     expect(wires(value, 'note')).toHaveLength(0);
   });
 });

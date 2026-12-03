@@ -673,9 +673,11 @@ function placeMoE(
     m.type.line,
   );
   const routerWidth = Math.floor(width / 2);
+  const badgeTop = bandTop + height + m.gaps.badge;
+  const routerTop = badgeTop + m.node.badge + gap;
   const routerArea = rect(
     x + Math.floor((width - routerWidth) / 2),
-    bandTop + height + gap,
+    routerTop,
     routerWidth,
     height,
   );
@@ -726,12 +728,19 @@ function badge(
     m.node.badge,
     widthOf(label, m.type.badge, m.type.strong) + m.node.badgePadding * 2,
   );
+  // The badge sits outside its expert box, flush with the box's right edge, so
+  // it can never cover the expert label however wide the box or the badge is.
   return node(
     owner,
     key,
     path,
     'decoration',
-    rect(anchor.x + anchor.width - width, anchor.y + anchor.height - m.node.badge, width, m.node.badge),
+    rect(
+      anchor.x + anchor.width - width,
+      anchor.y + anchor.height + m.gaps.badge,
+      width,
+      m.node.badge,
+    ),
     {
       paint: 'badge',
       text: label,
@@ -1044,6 +1053,9 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
   const leftNotes = doc.notes.filter((note) => note.place === 'left');
   const rightNotes = doc.notes.filter((note) => note.place === 'right');
   const footerNotes = doc.notes.filter((note) => note.place === 'footer');
+  // A detail-column note is a commentary on the details above it, so it takes
+  // the detail column and the detail width instead of a footer lane.
+  const detailNotes = doc.notes.filter((note) => note.place === 'detail');
 
   const sideOps = hasSideOps(doc.main);
   const reserveSide = sideOps ? m.columns.side + m.gaps.row : 0;
@@ -1154,7 +1166,23 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
     rightCursor = y + height + m.gaps.note;
   }
 
-  let contentBottom = Math.max(mainBottom, detailBottom);
+  let detailNoteCursor = detailCursor;
+  let detailNoteBottom = detailBottom;
+  for (const noteItem of detailNotes) {
+    const height = noteHeight(noteItem, m);
+    const placed = placeNote(
+      noteItem,
+      rect(detailX, detailNoteCursor, m.columns.detail, height),
+      `notes[${doc.notes.indexOf(noteItem)}]`,
+      m,
+    );
+    items.push(placed.item);
+    wires.push(...placed.wires);
+    detailNoteCursor += height + m.gaps.detail;
+    detailNoteBottom = detailNoteCursor - m.gaps.detail;
+  }
+
+  let contentBottom = Math.max(mainBottom, detailBottom, detailNoteBottom);
   if (leftNotes.length > 0) contentBottom = Math.max(contentBottom, leftCursor - m.gaps.note);
   if (rightNotes.length > 0) contentBottom = Math.max(contentBottom, rightCursor - m.gaps.note);
 
@@ -1190,7 +1218,7 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
         'entrance',
         rect(m.canvas.marginX, entranceTop, innerWidth, m.type.line),
         doc.entrance,
-        'muted',
+        'ink',
         'center',
         m.type.small,
         PLAIN,

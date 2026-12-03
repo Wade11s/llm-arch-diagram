@@ -64,6 +64,17 @@ function runsHtml(runs: RichText): string {
     .join('');
 }
 
+/**
+ * One block wrapper around the runs of a node.
+ *
+ * Runs are inline content: a `<br>` ends a line and a space between two runs
+ * stays a space. A flex parent would turn each run into its own box and collapse
+ * both, so every node keeps its runs in exactly one block child.
+ */
+function runsBlock(runs: RichText): string {
+  return `<div class="atlas-runs">${runsHtml(runs)}</div>`;
+}
+
 function plainText(runs: RichText): string {
   return runs
     .filter((run): run is string | { readonly em: string } => typeof run === 'string' || 'em' in run)
@@ -111,21 +122,30 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
         overflow: hidden;
         isolation: isolate;
       }
+      /* Paint order: panel fills first, then the wires, then every other node,
+         so a connector crosses a panel but never a box, a badge, or a label. */
       .atlas-wires {
         position: absolute;
         inset: 0;
-        z-index: 0;
+        z-index: 1;
         overflow: visible;
       }
       .atlas-node {
         position: absolute;
-        z-index: 1;
+        z-index: 2;
         display: flex;
         align-items: center;
         line-height: var(--atlas-line);
         white-space: normal;
       }
-      .atlas-node em { font-style: normal; font-weight: 700; }
+      .atlas-runs { display: block; }
+      .atlas-node em {
+        font-style: normal;
+        font-weight: 700;
+        color: var(--atlas-doc-accent);
+      }
+      .atlas-box--emphasis em { color: inherit; }
+      .atlas-text--accent em { color: inherit; }
       .atlas-align--center { justify-content: center; text-align: center; }
       .atlas-align--start { justify-content: flex-start; text-align: left; }
       .atlas-align--end { justify-content: flex-end; text-align: right; }
@@ -138,6 +158,7 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
       .atlas-box--muted { background: var(--atlas-muted); color: var(--atlas-ink); }
       .atlas-box--emphasis { background: var(--atlas-ink); color: var(--atlas-on-fill); }
       .atlas-panel {
+        z-index: 0;
         border: var(--atlas-stroke) solid var(--atlas-ink);
         border-radius: var(--atlas-radius-panel);
       }
@@ -219,7 +240,7 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
 
   switch (part.paint) {
     case 'box':
-      return `<div class="atlas-node atlas-box atlas-box--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, [...fontStyle(part), `padding-inline: ${px(metrics.panel.paddingX)}`])}">${runsHtml(part.runs)}</div>`;
+      return `<div class="atlas-node atlas-box atlas-box--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, [...fontStyle(part), `padding-inline: ${px(metrics.panel.paddingX)}`])}">${runsBlock(part.runs)}</div>`;
     case 'panel':
       return `<div class="atlas-node atlas-panel atlas-panel--${part.tone}${part.dashed ? ' atlas-panel--dashed' : ''}" ${attrs} style="${styleOf(node, [])}"></div>`;
     case 'operator':
@@ -234,7 +255,7 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
       return `<div class="atlas-node atlas-text atlas-text--ink" ${attrs} style="${styleOf(node, fontStyle(part))}">${body}</div>`;
     }
     case 'text':
-      return `<div class="atlas-node atlas-text atlas-text--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, fontStyle(part))}">${runsHtml(part.runs)}</div>`;
+      return `<div class="atlas-node atlas-text atlas-text--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, fontStyle(part))}">${runsBlock(part.runs)}</div>`;
     case 'brace': {
       const width = Math.max(1, node.rect.width);
       const height = Math.max(1, node.rect.height);
@@ -268,8 +289,12 @@ function renderSvg(placed: PlacedDiagram, tokens: DiagramTokens, accent: string)
     const commands = wire.points
       .map((point, index) => `${index === 0 ? 'M' : 'L'} ${Math.round(point.x)} ${Math.round(point.y)}`)
       .join(' ');
+    // A leader that only points at a label carries no arrowhead: the references
+    // reserve arrowheads for the signal path.
     const marker =
-      wire.kind === 'bus' ? '' : ` marker-end="url(#atlas-arrow-${wire.kind === 'detail' || wire.kind === 'note' ? 'accent' : 'ink'})"`;
+      wire.kind === 'flow' || wire.kind === 'residual' || wire.kind === 'side'
+        ? ' marker-end="url(#atlas-arrow-ink)"'
+        : '';
     return `<path class="atlas-wire atlas-wire--${wire.kind}" data-from="${escapeText(wire.from)}" data-to="${escapeText(wire.to)}" d="${commands}"${marker} />`;
   });
 

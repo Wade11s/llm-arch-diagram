@@ -234,6 +234,65 @@ describe('reference structure', () => {
   });
 });
 
+describe('reviewed visual semantics', () => {
+  test('every box and text node keeps its runs in one block wrapper', () => {
+    for (const example of EXAMPLES) {
+      const html = renderDiagram(example.doc).html;
+      const wrapped = layoutDiagram(example.doc).nodes.filter(
+        (node) => node.part.paint === 'box' || node.part.paint === 'text',
+      );
+
+      expect(html.match(/class="atlas-runs"/g)?.length).toBe(wrapped.length);
+      expect(html).not.toMatch(/atlas-align--(?:center|start)"[^>]*>[^<]*<br>/);
+    }
+  });
+
+  test('no dashed leader in either example points with an arrowhead', () => {
+    for (const example of EXAMPLES) {
+      const html = renderDiagram(example.doc).html;
+      const leaders = (html.match(/<path class="atlas-wire[^>]*>/g) ?? []).filter(
+        (path) => path.includes('atlas-wire--detail') || path.includes('atlas-wire--note'),
+      );
+
+      expect(leaders.length).toBeGreaterThan(0);
+      for (const leader of leaders) expect(leader).not.toContain('marker-end');
+    }
+  });
+
+  test('the MoE badges sit outside their expert boxes', () => {
+    const value = placed(deepseekV3);
+    const panel = value.nodes.find((node) => node.key === 'moe-detail');
+    const experts = ['moe-detail#moe-shared', 'moe-detail#moe-routed'];
+
+    expect(panel).toBeDefined();
+    for (const key of experts) {
+      const expert = value.nodes.find((node) => node.key === key);
+      const badge = value.nodes.find((node) => node.key === `${key}-badge`);
+      expect(expert).toBeDefined();
+      expect(badge).toBeDefined();
+      if (expert === undefined || badge === undefined) continue;
+
+      expect(badge.rect.y).toBeGreaterThanOrEqual(expert.rect.y + expert.rect.height);
+      expect(badge.rect.x + badge.rect.width).toBe(expert.rect.x + expert.rect.width);
+      expect(badge.rect.height).toBeGreaterThan(0);
+    }
+  });
+
+  test('the DeepSeek savings note stays in the right detail area', () => {
+    const value = placed(deepseekV3);
+    const panel = value.nodes.find((node) => node.key === 'moe-detail');
+    const savings = value.nodes.find((node) => node.key === 'savings-note');
+
+    expect(deepseekV3.notes.find((note) => note.id === 'savings-note')?.place).toBe('detail');
+    expect(panel).toBeDefined();
+    expect(savings).toBeDefined();
+    if (panel === undefined || savings === undefined) return;
+
+    expect(savings.rect.x).toBe(panel.rect.x);
+    expect(savings.rect.y).toBeGreaterThan(panel.rect.y + panel.rect.height);
+  });
+});
+
 describe('repeated stack side lane regression', () => {
   test('a side operation in a repeated stack stays out of the repeat brace', () => {
     const value = diagram({
