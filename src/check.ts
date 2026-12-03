@@ -12,12 +12,7 @@ function overlaps(a: PlacedNode, b: PlacedNode): boolean {
   return right > left && bottom > top;
 }
 
-/**
- * Two nodes belong together when one is authored inside the other: a panel and
- * its children, or an expert and the badge attached to its corner. Those pairs
- * are drawn inside each other on purpose and are never reported.
- */
-function related(a: PlacedNode, b: PlacedNode): boolean {
+function authoredInside(a: PlacedNode, b: PlacedNode): boolean {
   return a.path === b.path || a.path.startsWith(`${b.path}.`) || b.path.startsWith(`${a.path}.`);
 }
 
@@ -127,7 +122,7 @@ export function checkPlaced(
     if (first === undefined) continue;
     for (let other = index + 1; other < placed.nodes.length; other++) {
       const second = placed.nodes[other];
-      if (second === undefined || related(first, second)) continue;
+      if (second === undefined || authoredInside(first, second)) continue;
       if (first.part.paint === 'none' || second.part.paint === 'none') continue;
       if (!overlaps(first, second)) continue;
       found.push({
@@ -176,7 +171,6 @@ export function checkDiagram(
   return checkPlaced(layoutDiagram(doc, metrics), metrics);
 }
 
-/** Reject the diagnostics of a placement with the first one as the headline. */
 export function reject(diagnostics: readonly Diagnostic[]): void {
   const [first, ...rest] = diagnostics;
   if (first === undefined) return;

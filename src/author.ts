@@ -22,7 +22,7 @@ import type {
   SwiGLUPart,
 } from './model.ts';
 import {
-  at,
+  underPath,
   fail,
   isNodeId,
   isRecord,
@@ -109,10 +109,6 @@ export function readColour(value: unknown, path: string): string {
   return value;
 }
 
-/**
- * Validate rich text runs and return a normalized copy. Runs are plain text,
- * emphasis, or a line break; anything else is rejected with its run path.
- */
 export function readRichText(value: unknown, path: string): RichText {
   if (!Array.isArray(value) || value.length === 0) {
     fail('rich-text.invalid', path, 'rich text must be a non-empty array of runs');
@@ -197,7 +193,7 @@ export function operation(input: OperationInput): Operation {
   const role = readEnum(input.role, OPERATION_ROLES, 'role');
   const label = readRichText(input.label, 'label');
   const attached =
-    input.side === undefined ? undefined : at('side', () => readSide(input.side as SideInput, 'side'));
+    input.side === undefined ? undefined : underPath('side', () => readSide(input.side as SideInput, 'side'));
 
   return {
     kind: 'operation',
@@ -354,7 +350,7 @@ export function readDetailBody(value: DetailBody, path: string): DetailBody {
     fail('field.invalid', path, 'expected a detail body object');
   }
 
-  return at(path, () => {
+  return underPath(path, () => {
     switch (value.kind) {
       case 'swiglu':
         return swiglu(value);

@@ -201,21 +201,15 @@ export class DiagramError extends Error {
   }
 }
 
-/** Reject the current authoring step with one stable diagnostic. */
 export function fail(code: DiagnosticCode, path: string, message: string): never {
   throw new DiagramError([{ code, path, message }]);
 }
 
-/** Join a document path with one object key. */
 export function joinPath(base: string, key: string): string {
   return base === '' ? key : `${base}.${key}`;
 }
 
-/**
- * Run a nested authoring step and prefix its diagnostic paths with {path}.
- * Constructors use it so a nested body keeps its own path segment.
- */
-export function at<T>(path: string, build: () => T): T {
+export function underPath<T>(path: string, build: () => T): T {
   try {
     return build();
   } catch (error) {

@@ -35,7 +35,6 @@ function escapeText(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
 }
 
-/** Markup and declaration delimiters a CSS value may never carry. */
 const CSS_UNSAFE = /[<>;{}\\\u0000-\u001f\u007f]/;
 const CSS_FUNCTION = /(?:url|expression|var)\s*\(/i;
 const CSS_COMMENT = /\/\*|\*\//;

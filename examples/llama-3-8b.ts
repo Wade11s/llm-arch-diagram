@@ -1,11 +1,3 @@
-/**
- * Llama 3 (8B), authored through the public constructors.
- *
- * The reference motifs: one outer decoder panel, a repeated 32-block panel with
- * a brace and count, both residual additions, RoPE as a side input, the SwiGLU
- * detail, and the four dimension notes plus the native context note.
- */
-
 import type { DiagramDoc } from '../src/index.ts';
 import { br, detail, diagram, em, note, operation, residual, stack, swiglu } from '../src/index.ts';
 

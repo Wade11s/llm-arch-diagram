@@ -38,15 +38,9 @@ import {
   swiglu,
 } from './author.ts';
 
-/** Object levels an authoring document may nest before the parser refuses it. */
 const MAX_NESTING = 64;
 
-/**
- * Reject a document that is too deep or contains a reference cycle, before the
- * recursive readers run. The walk is iterative, so a hostile input can never
- * surface as a raw RangeError.
- */
-function preflight(input: unknown): void {
+function rejectDeepOrCyclicInput(input: unknown): void {
   type Step =
     | { readonly enter: unknown; readonly path: string; readonly depth: number }
     | { readonly leave: object };
@@ -87,7 +81,7 @@ function preflight(input: unknown): void {
 }
 
 export function parseDiagram(input: unknown): DiagramDoc {
-  preflight(input);
+  rejectDeepOrCyclicInput(input);
   const root = readRecord(input, '');
 
   const spec = readText(readField(root, 'spec', ''), 'spec');
@@ -114,7 +108,6 @@ export function parseDiagram(input: unknown): DiagramDoc {
   });
 }
 
-/** A node id, validated with the document path the author can repair. */
 function readId(value: unknown, path: string): string {
   const text = readText(value, path);
   if (!isNodeId(text)) {

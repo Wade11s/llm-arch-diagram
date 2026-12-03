@@ -28,20 +28,13 @@ import { measureRichText, widthOf } from './text-width.ts';
 const PLAIN: TextWeight = 400;
 const STRONG: TextWeight = 700;
 
-/** Horizontal slack a box keeps beyond its measured text. */
 const WIDTH_SLACK = 8;
 
-/** Padding above the first child inside a detail body panel. */
-const BODY_PAD = 42;
+const DETAIL_BODY_PAD = 42;
 
-/** Vertical rhythm inside a detail body. */
 const ROW_GAP = 84;
 
-/**
- * One row of the role table: the natural width band, the row height, the fill,
- * and the type size a main-column box gets from its semantic role.
- */
-interface RoleStyle {
+interface OperationVisualRule {
   readonly size: number;
   readonly weight: TextWeight;
   readonly height: number;
@@ -51,7 +44,7 @@ interface RoleStyle {
   readonly expert: boolean;
 }
 
-const ROLES: Readonly<Record<OperationRole, RoleStyle>> = {
+const ROLES: Readonly<Record<OperationRole, OperationVisualRule>> = {
   io: { size: -2, weight: PLAIN, height: 63, minWidth: 255, inset: 24, tone: 'plain', expert: false },
   embedding: { size: 1, weight: PLAIN, height: 68, minWidth: 385, inset: 0, tone: 'plain', expert: false },
   norm: { size: 0, weight: PLAIN, height: 65, minWidth: 254, inset: 0, tone: 'plain', expert: false },
@@ -81,7 +74,6 @@ function bottom(area: Rect): number {
   return area.y + area.height;
 }
 
-/** The flow axis of a rectangle. Placement keeps every rect centred here. */
 function axisOf(area: Rect): number {
   return area.x + (area.width >> 1);
 }
@@ -108,8 +100,7 @@ function union(first: Rect, second: Rect): Rect {
   );
 }
 
-/** One placed flow node and the two points the vertical flow connects. */
-interface Item {
+interface FlowItem {
   readonly id: string;
   readonly head: Point;
   readonly tail: Point;
@@ -117,18 +108,13 @@ interface Item {
   readonly open?: ResidualRecord;
 }
 
-/** The flow a list of siblings exposes to its parent. */
-type ListItem = Item;
-
-/** A residual waiting for the connector it taps and the lane it drives into. */
 interface ResidualRecord {
   readonly id: string;
   readonly key: string;
   readonly sum: Rect;
   readonly tail: Point;
   laneX?: number;
-  /** The lowest visible edge of the structure this residual belongs to. */
-  floor?: number;
+  visibleFloor?: number;
   connectorY?: number;
 }
 
@@ -186,8 +172,6 @@ class Scene {
     };
   }
 
-  // ---------------------------------------------------------------- primitives
-
   private add(
     id: string,
     key: string,
@@ -239,8 +223,7 @@ class Scene {
     return this.byKey.get(key)?.rect;
   }
 
-  /** The outermost panel around a placed key, or its own rectangle. */
-  private outsideOf(key: string): Rect {
+    private outsideOf(key: string): Rect {
     const index = this.nodes.findIndex((node) => node.key === key);
     const own = index >= 0 ? this.nodes[index]?.rect : undefined;
     if (own === undefined) {
@@ -248,8 +231,6 @@ class Scene {
     }
     return (index >= 0 ? this.outside[index] : undefined) ?? own;
   }
-
-  // -------------------------------------------------------------------- title
 
   private placeTitle(): Rect {
     const measured = measureRichText(this.doc.title, this.m.type.title, STRONG);
@@ -280,18 +261,16 @@ class Scene {
     return area;
   }
 
-  // --------------------------------------------------------------- main column
-
   private placeList(
     children: readonly FlowNode[],
     top: number,
     path: string,
     container: Rect | undefined,
-  ): ListItem {
+  ): FlowItem {
     let cursor = top;
-    let previous: { item: Item; node: FlowNode } | undefined;
-    let first: Item | undefined;
-    let last: Item | undefined;
+    let previous: { item: FlowItem; node: FlowNode } | undefined;
+    let first: FlowItem | undefined;
+    let last: FlowItem | undefined;
 
     for (const [index, child] of children.entries()) {
       if (previous !== undefined) {
@@ -323,7 +302,7 @@ class Scene {
     top: number,
     path: string,
     container: Rect | undefined,
-  ): Item {
+  ): FlowItem {
     switch (node.kind) {
       case 'operation':
         return this.placeOperation(node, top, path, container);
@@ -343,7 +322,7 @@ class Scene {
     top: number,
     path: string,
     container: Rect | undefined,
-  ): Item {
+  ): FlowItem {
     const area = this.operationRect(node, top);
     this.add(node.id, node.id, path, 'operation', area, this.boxPart(node.label, node.role), container);
 
@@ -442,7 +421,7 @@ class Scene {
     top: number,
     path: string,
     container: Rect | undefined,
-  ): Item {
+  ): FlowItem {
     const size = this.m.node.operator;
     const sum = rect(this.axis - (size >> 1), top, size, size);
     const sumKey = `${node.id}#plus`;
@@ -491,7 +470,7 @@ class Scene {
     top: number,
     path: string,
     container: Rect | undefined,
-  ): Item {
+  ): FlowItem {
     const childrenStart = this.nodes.length;
     const residualsStart = this.residuals.length;
     const children = this.placeList(
@@ -549,7 +528,7 @@ class Scene {
     }
 
     if (children.open !== undefined) {
-      children.open.floor = bottom(panel);
+      children.open.visibleFloor = bottom(panel);
     }
 
     return {
@@ -593,8 +572,6 @@ class Scene {
     );
   }
 
-  // ------------------------------------------------------------------- details
-
   private placeDetails(top: number): void {
     let cursor = top;
 
@@ -633,7 +610,7 @@ class Scene {
         (note) => note.anchor === detail.id && note.position.startsWith('below'),
       );
       const reserved = below.reduce(
-        (sum, note) => sum + this.noteSize(note).height + this.m.gaps.note,
+        (sum, note) => sum + this.measureNote(note).height + this.m.gaps.note,
         0,
       );
       cursor = bottom(origin) + this.m.gaps.detail + reserved;
@@ -688,7 +665,7 @@ class Scene {
       const gateWidth = this.partWidth(body.gate.label);
       return {
         width: pad * 2 + leftWidth + gap + gateWidth,
-        height: BODY_PAD * 2 + 3 * part + 2 * ROW_GAP,
+        height: DETAIL_BODY_PAD * 2 + 3 * part + 2 * ROW_GAP,
       };
     }
     const pad = 18;
@@ -698,7 +675,7 @@ class Scene {
       this.partWidth(body.shared.label),
       this.partWidth(body.routed.label),
     );
-    return { width: pad * 2 + expert * 2 + gap, height: MOE_ROUTER_Y + ROLES.router.height + 128 };
+    return { width: pad * 2 + expert * 2 + gap, height: MOE_ROUTER_Y_FROM_PANEL_TOP + ROLES.router.height + 128 };
   }
 
   private partHeight(): number {
@@ -740,7 +717,7 @@ class Scene {
     const leftX = origin.x + pad;
     const gateX = leftX + leftWidth + 24;
 
-    const topRow = origin.y + BODY_PAD;
+    const topRow = origin.y + DETAIL_BODY_PAD;
     const middleRow = topRow + rowH + ROW_GAP;
     const bottomRow = middleRow + rowH + ROW_GAP;
 
@@ -816,12 +793,12 @@ class Scene {
     const centerX = origin.x + (origin.width >> 1);
 
     const sum = rect(centerX - (sumSize >> 1), origin.y + 100, sumSize, sumSize);
-    const shared = rect(origin.x + pad, origin.y + MOE_EXPERT_Y, expertWidth, expertHeight);
-    const routed = rect(right(shared) + 112, origin.y + MOE_EXPERT_Y, expertWidth, expertHeight);
+    const shared = rect(origin.x + pad, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
+    const routed = rect(right(shared) + 112, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
     const routerWidth = this.partWidth(body.router.label, 148);
     const router = rect(
       centerX - (routerWidth >> 1),
-      origin.y + MOE_ROUTER_Y,
+      origin.y + MOE_ROUTER_Y_FROM_PANEL_TOP,
       routerWidth,
       ROLES.router.height,
     );
@@ -904,22 +881,14 @@ class Scene {
     }
   }
 
-  // --------------------------------------------------------------------- notes
-
-  /**
-   * Measure a note. Text keeps its own lines; a bulleted list is wrapped to a
-   * column so a long resource list stays under its panel instead of running off
-   * the canvas. Wrapping happens here, not in CSS, so the check and the paint
-   * read the same line breaks.
-   */
-  private noteSize(note: Note): NoteBox {
-    const cap = note.bullets === undefined ? undefined : NOTE_COLUMN;
+    private measureNote(note: Note): NoteBox {
+    const columnCap = note.bullets === undefined ? undefined : NOTE_COLUMN;
     const text =
       note.text === undefined
         ? undefined
-        : wrap(note.text, this.m.type.note, STRONG, cap);
+        : wrap(note.text, this.m.type.note, STRONG, columnCap);
     const bullets = (note.bullets ?? []).map((bullet) =>
-      wrap(['• ', ...bullet], this.m.type.bullet, PLAIN, cap),
+      wrap(['• ', ...bullet], this.m.type.bullet, PLAIN, columnCap),
     );
     const widths = [
       ...(text === undefined ? [] : text.widths),
@@ -940,17 +909,15 @@ class Scene {
   }
 
   private placeNotes(): void {
-    // A list under a detail panel keeps the space the band reserved for it;
-    // every other note avoids the list instead of pushing it off the canvas.
     const detailIds = new Set(this.doc.details.map((detail) => detail.id as string));
-    const rank = (note: Note): number =>
+    const detailListRank = (note: Note): number =>
       note.position.startsWith('below') && detailIds.has(note.anchor) ? 0 : 1;
     const order = this.doc.notes
       .map((note, index) => ({ note, index }))
-      .sort((a, b) => rank(a.note) - rank(b.note) || a.index - b.index);
+      .sort((a, b) => detailListRank(a.note) - detailListRank(b.note) || a.index - b.index);
 
     for (const { note, index } of order) {
-      const size = this.noteSize(note);
+      const size = this.measureNote(note);
       const anchor = this.rectOf(note.anchor);
       if (anchor === undefined) continue;
       const outside = this.outsideOf(note.anchor);
@@ -1028,8 +995,7 @@ class Scene {
     }
   }
 
-  /** Push a note clear of earlier notes and of painted panels and boxes. */
-  private avoid(candidate: Rect, within: (area: Rect) => Rect, upward: boolean): Rect {
+    private avoid(candidate: Rect, within: (area: Rect) => Rect, upward: boolean): Rect {
     let area = candidate;
     for (let attempt = 0; attempt < 12; attempt++) {
       const blockers = [...this.noteRects, ...this.solids].filter((other) =>
@@ -1069,9 +1035,7 @@ class Scene {
     ]);
   }
 
-  // ------------------------------------------------------------------ entrance
-
-  private placeEntrance(main: ListItem): void {
+  private placeEntrance(main: FlowItem): void {
     const entrance = this.doc.entrance;
     if (entrance === undefined) return;
     const measured = measureRichText(entrance, this.m.type.node + 4, PLAIN);
@@ -1098,12 +1062,10 @@ class Scene {
     ]);
   }
 
-  // ------------------------------------------------------------------ residual
-
   private closeResidual(record: ResidualRecord | undefined, next: Point): void {
     if (record === undefined) return;
     const from = record.tail.y;
-    const to = record.floor === undefined ? next.y : Math.min(next.y, record.floor);
+    const to = record.visibleFloor === undefined ? next.y : Math.min(next.y, record.visibleFloor);
     record.connectorY = Math.round((from + Math.max(from, to)) / 2);
   }
 
@@ -1122,11 +1084,9 @@ class Scene {
   }
 }
 
-/** The router row inside a MoE body, measured from the panel top. */
-const MOE_EXPERT_Y = 270;
-const MOE_ROUTER_Y = 504;
+const MOE_EXPERT_Y_FROM_PANEL_TOP = 270;
+const MOE_ROUTER_Y_FROM_PANEL_TOP = 504;
 
-/** A measured note: its box, its wrapped text, and its wrapped bullets. */
 interface NoteBox {
   readonly width: number;
   readonly height: number;
@@ -1134,18 +1094,13 @@ interface NoteBox {
   readonly bullets: readonly RichText[];
 }
 
-/** Widest a bulleted note column may grow before its lines wrap. */
 const NOTE_COLUMN = 560;
 
-/**
- * Wrap rich text to a pixel budget, keeping every run and every authored break.
- * Words are split on spaces; an emphasised run stays one atom.
- */
 function wrap(
   runs: RichText,
   fontSize: number,
   weight: TextWeight,
-  cap: number | undefined,
+  columnCap: number | undefined,
 ): { text: RichText; widths: number[]; count: number } {
   const atom = (text: string, strong: boolean): number =>
     widthOf(text, fontSize, strong ? STRONG : weight);
@@ -1173,7 +1128,7 @@ function wrap(
         continue;
       }
       const measured = atom(run.em, true);
-      if (cap !== undefined && width + measured > cap && line.length > 0) finish();
+      if (columnCap !== undefined && width + measured > columnCap && line.length > 0) finish();
       line.push(run);
       width += measured;
       continue;
@@ -1187,7 +1142,7 @@ function wrap(
         }
         continue;
       }
-      if (cap !== undefined && width + measured > cap && line.length > 0) finish();
+      if (columnCap !== undefined && width + measured > columnCap && line.length > 0) finish();
       line.push(word);
       width += measured;
     }
@@ -1200,7 +1155,6 @@ function wrap(
   return { text, widths, count: lines.length };
 }
 
-/** Vertical space between two siblings, by what the upper one hangs below it. */
 function gapBetween(upper: FlowNode, lower: FlowNode, m: Metrics): number {
   if (upper.kind === 'stack' && upper.repeat !== undefined) return m.gaps.repeat;
   if (upper.kind === 'stack' || lower.kind === 'stack') return m.gaps.panel;

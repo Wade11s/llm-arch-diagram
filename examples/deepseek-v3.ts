@@ -1,13 +1,3 @@
-/**
- * DeepSeek-V3 (671B), authored through the public constructors.
- *
- * The reference motifs: one outer decoder panel, a repeated 61-block accent
- * panel with a brace and count, both residual additions, partial RoPE as a side
- * input, the MoE body with shared and routed experts and their badges, the
- * SwiGLU detail anchored inside the MoE body, the two left notes, the dimension
- * notes, and the footer list.
- */
-
 import type { DiagramDoc } from '../src/index.ts';
 import {
   br,
