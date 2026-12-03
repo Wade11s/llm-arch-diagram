@@ -90,7 +90,6 @@ export {
   diagramTheme,
   metricsFromTokens,
   mixWithWhite,
-  resolveThemeTokens,
   tokensFromTheme,
 } from './theme.ts';
 export type { DiagramTheme, DiagramTokens } from './theme.ts';

@@ -1,87 +1,57 @@
 /**
  * The package-owned Astryx diagram theme and its token resolution.
  *
- * The theme is an Astryx theme value: a name, the base it extends, and
- * `localTokens` of `--atlas-*` custom properties. An Astryx app can hand it to
- * `defineTheme`; this package resolves it without React, the DOM, or the
- * gallery. `tokensFromTheme` follows `resolveThemeTokens` semantics for the
- * light mode: a `var(--token)` reference is followed until a literal value is
- * reached, first inside the theme, then in the Astryx neutral base.
+ * {diagramTheme} is a real Astryx theme: `defineTheme` extends the neutral
+ * theme and overrides the documented tokens this package paints and measures
+ * with. {tokensFromTheme} resolves a theme through `resolveThemeTokens`, the
+ * server-safe Astryx helper, so the standalone renderer needs no React, DOM,
+ * stylesheet, or gallery import.
  *
- * Paint comes from the theme. Geometry comes from {Metrics}. Only the type
- * tokens cross that line: {metricsFromTokens} turns them into the type block, so
- * a theme that changes them deliberately moves rectangles and a theme that
- * changes only colours does not.
+ * Paint and type come from Astryx tokens. Geometry comes from {Metrics}. Only
+ * the type tokens cross that line: {metricsFromTokens} turns them into the type
+ * block, so a theme that changes them deliberately moves rectangles and a theme
+ * that changes only colours does not.
  */
 
-import type { Accent, Metrics } from './model.ts';
-import { DEFAULT_METRICS } from './metrics.ts';
+import {defineTheme} from '@astryxdesign/core/theme';
+import type {DefinedTheme} from '@astryxdesign/core/theme';
+import {resolveThemeTokens} from '@astryxdesign/core/theme/tokens';
+import {neutralTheme} from '@astryxdesign/theme-neutral';
 
-/** The shape this package reads from an Astryx theme. */
-export interface DiagramTheme {
-  readonly name: string;
-  readonly extends?: string;
-  readonly localTokens: Readonly<Record<string, string>>;
-}
+import type {Accent, Metrics} from './model.ts';
+import {DEFAULT_METRICS} from './metrics.ts';
+
+/** The Astryx theme shape this package reads and returns. */
+export type DiagramTheme = DefinedTheme;
 
 /**
- * The Astryx neutral light values this theme references. They are the literal
- * end of every `var(--color-*)` chain in the default theme, so the standalone
- * renderer never needs the Astryx stylesheet.
+ * The diagram theme.
+ *
+ * The overridden tokens are the diagram's own paint and type: an ink darker
+ * than text-primary, the two panel greys, the 3px stroke, the 14px node radius,
+ * and the five type sizes the layout measures. Every other value comes from the
+ * Astryx neutral theme. The renderer reads them back by name through
+ * {tokensFromTheme}; no custom `--atlas-*` theme token exists.
  */
-const NEUTRAL_LIGHT: Readonly<Record<string, string>> = {
-  '--color-info': '#0074e2',
-  '--color-on-accent': '#FFFFFF',
-  '--color-background-surface': '#FFFFFF',
-  '--color-text-primary': '#000000',
-  '--color-text-secondary': '#445564',
-  '--color-data-gray-1': '#F1F4F7',
-  '--color-data-categorical-blue': '#0171E3',
-  '--color-data-categorical-orange': '#EB6E00',
-  '--color-data-categorical-green': '#0B991F',
-  '--color-data-categorical-pink': '#F351C0',
-  '--color-data-categorical-cyan': '#0171A4',
-  '--color-data-categorical-red': '#F5394F',
-  '--color-data-categorical-teal': '#08A3A3',
-};
-
-const FONT_STACK =
-  'Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-
-/** The diagram theme. All values are literal or reach a literal in neutral. */
-export const diagramTheme: DiagramTheme = {
+export const diagramTheme = defineTheme({
   name: 'atlas-diagram',
-  extends: 'neutral',
-  localTokens: {
-    '--atlas-ink': '#0B1220',
-    '--atlas-surface': 'var(--color-background-surface)',
-    '--atlas-muted': 'var(--color-data-gray-1)',
-    '--atlas-on-fill': 'var(--color-on-accent)',
-    '--atlas-accent': 'var(--color-info)',
-    '--atlas-panel-neutral': '#E7EBEF',
-    '--atlas-panel-contrast': '#CBD2DA',
-    '--atlas-font': FONT_STACK,
-    '--atlas-stroke': '3px',
-    '--atlas-stroke-heavy': '5px',
-    '--atlas-radius-node': '14px',
-    '--atlas-radius-panel': '28px',
-    '--atlas-radius-badge': '8px',
-    '--atlas-type-title': '64px',
-    '--atlas-type-node': '22px',
-    '--atlas-type-badge': '18px',
-    '--atlas-type-note': '22px',
-    '--atlas-type-small': '20px',
-    '--atlas-accent-blue': 'var(--color-data-categorical-blue)',
-    '--atlas-accent-orange': 'var(--color-data-categorical-orange)',
-    '--atlas-accent-green': 'var(--color-data-categorical-green)',
-    '--atlas-accent-pink': 'var(--color-data-categorical-pink)',
-    '--atlas-accent-cyan': 'var(--color-data-categorical-cyan)',
-    '--atlas-accent-red': 'var(--color-data-categorical-red)',
-    '--atlas-accent-teal': 'var(--color-data-categorical-teal)',
+  extends: neutralTheme,
+  tokens: {
+    '--color-text-primary': '#0B1220',
+    '--color-background-muted': '#E7EBEF',
+    '--color-data-gray-2': '#CBD2DA',
+    '--border-width': '3px',
+    '--radius-container': '14px',
+    '--radius-element': '8px',
+    '--text-display-1-size': '64px',
+    '--text-large-size': '22px',
+    '--text-supporting-size': '18px',
+    '--text-body-size': '22px',
+    '--text-label-size': '20px',
   },
-};
+});
 
-/** Resolved paint and type values for the standalone renderer. */
+/** Resolved paint, type, and length values for the standalone renderer. */
 export interface DiagramTokens {
   readonly mode: 'light';
   readonly font: string;
@@ -96,7 +66,6 @@ export interface DiagramTokens {
     readonly contrast: string;
   };
   readonly stroke: number;
-  readonly strokeHeavy: number;
   readonly radius: {
     readonly node: number;
     readonly panel: number;
@@ -111,98 +80,100 @@ export interface DiagramTokens {
   };
 }
 
-/** Fallbacks for a theme that omits a token the renderer needs. */
-const FALLBACK: Readonly<Record<string, string>> = {
-  '--atlas-ink': '#0B1220',
-  '--atlas-surface': '#FFFFFF',
-  '--atlas-muted': '#F1F4F7',
-  '--atlas-on-fill': '#FFFFFF',
-  '--atlas-accent': '#0074e2',
-  '--atlas-panel-neutral': '#E7EBEF',
-  '--atlas-panel-contrast': '#CBD2DA',
-  '--atlas-font': FONT_STACK,
-};
+/** The Astryx token each {DiagramTokens} paint or length field reads. */
+const SOURCE = {
+  font: '--font-family-body',
+  ink: '--color-text-primary',
+  surface: '--color-background-surface',
+  muted: '--color-data-gray-1',
+  onFill: '--color-on-accent',
+  accent: '--color-info',
+  panelNeutral: '--color-background-muted',
+  panelContrast: '--color-data-gray-2',
+  stroke: '--border-width',
+  radiusNode: '--radius-container',
+  radiusPanel: '--radius-page',
+  radiusBadge: '--radius-element',
+  typeTitle: '--text-display-1-size',
+  typeNode: '--text-large-size',
+  typeBadge: '--text-supporting-size',
+  typeNote: '--text-body-size',
+  typeSmall: '--text-label-size',
+  accentBlue: '--color-data-categorical-blue',
+  accentOrange: '--color-data-categorical-orange',
+  accentGreen: '--color-data-categorical-green',
+  accentPink: '--color-data-categorical-pink',
+  accentCyan: '--color-data-categorical-cyan',
+  accentRed: '--color-data-categorical-red',
+  accentTeal: '--color-data-categorical-teal',
+} as const satisfies Record<string, string>;
 
 /**
  * Resolve a theme's tokens to literal values.
  *
- * A theme is a modification of {diagramTheme}, so a token it omits keeps the
- * package value. Unknown `var()` targets fall through to the fallback table and
- * cycles resolve to the fallback instead of looping, so a partial or hostile
- * theme still renders.
+ * `resolveThemeTokens` follows every `var()` reference and evaluates the theme
+ * functions Astryx emits, so the result is concrete text for one explicit mode.
+ * Lengths arrive as `px` or `rem`; a rem is 16px, the same root the Astryx
+ * stylesheet uses, and the value is rounded because geometry is integers.
  */
 export function tokensFromTheme(theme: DiagramTheme = diagramTheme): DiagramTokens {
-  const merged: Record<string, string> = {
-    ...NEUTRAL_LIGHT,
-    ...diagramTheme.localTokens,
-    ...theme.localTokens,
-  };
-
-  const resolve = (value: string, seen: ReadonlySet<string>): string | undefined => {
-    const match = /^var\(\s*(--[A-Za-z0-9-]+)\s*(?:,\s*(.+?)\s*)?\)$/.exec(value);
-    if (match === null) return value;
-    const name = match[1] ?? '';
-    const inline = match[2];
-    if (seen.has(name)) return undefined;
-    const next = merged[name];
-    if (next === undefined) return inline;
-    return resolve(next, new Set([...seen, name]));
-  };
+  const tokens = resolveThemeTokens(theme, {mode: 'light'});
 
   const paint = (name: string): string => {
-    const declared = merged[name];
-    if (declared === undefined) return FALLBACK[name] ?? '#000000';
-    return resolve(declared, new Set([name])) ?? FALLBACK[name] ?? '#000000';
+    const value = tokens[name] ?? '';
+    if (value.includes('var(')) {
+      throw new Error(`atlas-diagram: theme token ${name} did not resolve to a literal value`);
+    }
+    return value;
   };
 
   const length = (name: string, fallback: number): number => {
-    const value = paint(name);
-    const parsed = Number(value.endsWith('px') ? value.slice(0, -2) : value);
-    return Number.isFinite(parsed) ? Math.round(parsed) : fallback;
+    const value = paint(name).trim();
+    const parsed = /^(-?\d+(?:\.\d+)?)(px|rem)?$/.exec(value);
+    if (parsed === null) return fallback;
+    const size = Number(parsed[1]);
+    const px = parsed[2] === 'rem' ? size * 16 : size;
+    return Number.isFinite(px) ? Math.round(px) : fallback;
   };
 
   const type = DEFAULT_METRICS.type;
 
   return {
     mode: 'light',
-    font: paint('--atlas-font'),
-    ink: paint('--atlas-ink'),
-    surface: paint('--atlas-surface'),
-    muted: paint('--atlas-muted'),
-    onFill: paint('--atlas-on-fill'),
-    accent: paint('--atlas-accent'),
+    font: paint(SOURCE.font),
+    ink: paint(SOURCE.ink),
+    surface: paint(SOURCE.surface),
+    muted: paint(SOURCE.muted),
+    onFill: paint(SOURCE.onFill),
+    accent: paint(SOURCE.accent),
     palette: {
-      blue: paint('--atlas-accent-blue'),
-      orange: paint('--atlas-accent-orange'),
-      green: paint('--atlas-accent-green'),
-      pink: paint('--atlas-accent-pink'),
-      cyan: paint('--atlas-accent-cyan'),
-      red: paint('--atlas-accent-red'),
-      teal: paint('--atlas-accent-teal'),
+      blue: paint(SOURCE.accentBlue),
+      orange: paint(SOURCE.accentOrange),
+      green: paint(SOURCE.accentGreen),
+      pink: paint(SOURCE.accentPink),
+      cyan: paint(SOURCE.accentCyan),
+      red: paint(SOURCE.accentRed),
+      teal: paint(SOURCE.accentTeal),
     },
     panel: {
-      neutral: paint('--atlas-panel-neutral'),
-      contrast: paint('--atlas-panel-contrast'),
+      neutral: paint(SOURCE.panelNeutral),
+      contrast: paint(SOURCE.panelContrast),
     },
-    stroke: length('--atlas-stroke', 3),
-    strokeHeavy: length('--atlas-stroke-heavy', 5),
+    stroke: length(SOURCE.stroke, 3),
     radius: {
-      node: length('--atlas-radius-node', 14),
-      panel: length('--atlas-radius-panel', 28),
-      badge: length('--atlas-radius-badge', 8),
+      node: length(SOURCE.radiusNode, 14),
+      panel: length(SOURCE.radiusPanel, 28),
+      badge: length(SOURCE.radiusBadge, 8),
     },
     type: {
-      title: length('--atlas-type-title', type.title),
-      node: length('--atlas-type-node', type.node),
-      badge: length('--atlas-type-badge', type.badge),
-      note: length('--atlas-type-note', type.note),
-      small: length('--atlas-type-small', type.small),
+      title: length(SOURCE.typeTitle, type.title),
+      node: length(SOURCE.typeNode, type.node),
+      badge: length(SOURCE.typeBadge, type.badge),
+      note: length(SOURCE.typeNote, type.note),
+      small: length(SOURCE.typeSmall, type.small),
     },
   };
 }
-
-/** Alias named for the Astryx API this mirrors. */
-export const resolveThemeTokens = tokensFromTheme;
 
 /**
  * The diagram metrics for a token set.

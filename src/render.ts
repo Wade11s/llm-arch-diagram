@@ -144,7 +144,7 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
         font-weight: 700;
         color: var(--atlas-doc-accent);
       }
-      .atlas-box--emphasis em { color: inherit; }
+      .atlas-box--emphasis em { color: var(--atlas-doc-accent); }
       .atlas-text--accent em { color: inherit; }
       .atlas-align--center { justify-content: center; text-align: center; }
       .atlas-align--start { justify-content: flex-start; text-align: left; }

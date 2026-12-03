@@ -6,6 +6,7 @@ import {
   checkDiagram,
   detail,
   diagram,
+  diagramTheme,
   em,
   layoutDiagram,
   moe,
@@ -16,6 +17,8 @@ import {
   swiglu,
   tokensFromTheme,
 } from '../src/index.ts';
+import {defineTheme} from '@astryxdesign/core/theme';
+
 import type { DiagramDoc, DiagramTheme, NonEmpty, FlowNode, RenderedDiagram } from '../src/index.ts';
 
 const attention = operation({ id: 'attn', role: 'attention', label: ['Self ', em('attention')] });
@@ -79,15 +82,11 @@ describe('standalone document', () => {
 
   test('a paint-only theme changes the bytes and not the rectangles', () => {
     const plain = rendered();
-    const inkTheme: DiagramTheme = {
+    const inkTheme: DiagramTheme = defineTheme({
       name: 'ink',
-      extends: 'neutral',
-      localTokens: {
-        ...rawTokens(),
-        '--atlas-ink': '#112233',
-        '--atlas-accent-blue': '#AA0011',
-      },
-    };
+      extends: diagramTheme,
+      tokens: {'--color-text-primary': '#112233', '--color-data-categorical-blue': '#AA0011'},
+    });
     const painted = renderDiagram(sample(), { theme: inkTheme });
 
     expect(JSON.stringify(painted.placed)).toBe(JSON.stringify(plain.placed));
@@ -100,14 +99,11 @@ describe('standalone document', () => {
   test('a type theme changes geometry on purpose', () => {
     const short = doc([operation({ id: 'a', role: 'generic', label: ['A'] })]);
     const plain = renderDiagram(short);
-    const bigTheme: DiagramTheme = {
+    const bigTheme: DiagramTheme = defineTheme({
       name: 'big',
-      extends: 'neutral',
-      localTokens: {
-        ...rawTokens(),
-        '--atlas-type-node': '30px',
-      },
-    };
+      extends: diagramTheme,
+      tokens: {'--text-large-size': '30px'},
+    });
     const big = renderDiagram(short, { theme: bigTheme });
 
     expect(JSON.stringify(big.placed)).not.toBe(JSON.stringify(plain.placed));
@@ -369,7 +365,9 @@ describe('paint order and text semantics', () => {
     const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
 
     expect(declaration(sheet, '.atlas-node em')).toContain('color: var(--atlas-doc-accent)');
-    expect(declaration(sheet, '.atlas-box--emphasis em')).toContain('color: inherit');
+    expect(declaration(sheet, '.atlas-box--emphasis em')).toContain(
+      'color: var(--atlas-doc-accent)',
+    );
   });
 
   test('the entrance text is painted in ink, not in a panel fill', () => {
@@ -381,35 +379,3 @@ describe('paint order and text semantics', () => {
     expect(entrance).toBe('atlas-text--ink atlas-align--center');
   });
 });
-
-/** The default theme's local tokens, read through the public theme module. */
-function rawTokens(): Readonly<Record<string, string>> {
-  const tokens = tokensFromTheme();
-  return {
-    '--atlas-ink': tokens.ink,
-    '--atlas-surface': tokens.surface,
-    '--atlas-muted': tokens.muted,
-    '--atlas-on-fill': tokens.onFill,
-    '--atlas-accent': tokens.accent,
-    '--atlas-panel-neutral': tokens.panel.neutral,
-    '--atlas-panel-contrast': tokens.panel.contrast,
-    '--atlas-font': tokens.font,
-    '--atlas-stroke': `${tokens.stroke}px`,
-    '--atlas-stroke-heavy': `${tokens.strokeHeavy}px`,
-    '--atlas-radius-node': `${tokens.radius.node}px`,
-    '--atlas-radius-panel': `${tokens.radius.panel}px`,
-    '--atlas-radius-badge': `${tokens.radius.badge}px`,
-    '--atlas-type-title': `${tokens.type.title}px`,
-    '--atlas-type-node': `${tokens.type.node}px`,
-    '--atlas-type-badge': `${tokens.type.badge}px`,
-    '--atlas-type-note': `${tokens.type.note}px`,
-    '--atlas-type-small': `${tokens.type.small}px`,
-    '--atlas-accent-blue': tokens.palette.blue,
-    '--atlas-accent-orange': tokens.palette.orange,
-    '--atlas-accent-green': tokens.palette.green,
-    '--atlas-accent-pink': tokens.palette.pink,
-    '--atlas-accent-cyan': tokens.palette.cyan,
-    '--atlas-accent-red': tokens.palette.red,
-    '--atlas-accent-teal': tokens.palette.teal,
-  };
-}
