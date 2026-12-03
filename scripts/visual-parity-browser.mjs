@@ -17,12 +17,12 @@ async function measure(source, kind) {
   await page.waitForLoadState();
   await page.evaluate(async () => { await document.fonts.ready; });
   return page.evaluate((pageKind) => {
-    const canvas = document.querySelector(pageKind === 'reference' ? '#canvas' : 'main.atlas');
-    if (!(canvas instanceof HTMLElement)) throw new Error('diagram canvas not found');
+    const canvas = document.querySelector(pageKind === 'reference' ? '#canvas' : 'main.atlas, [data-atlas-canvas], #canvas, main');
+    if (!(canvas instanceof Element)) throw new Error('diagram canvas not found');
     const canvasRect = canvas.getBoundingClientRect();
     const selector = pageKind === 'reference'
       ? '[id], .box, .label, .title, .badge, .circle, svg rect, svg path'
-      : '.atlas-node, .atlas-wires path';
+      : '[data-key], [id], .atlas-node, .box, .label, .title, .badge, .circle, .atlas-wires path';
     const elements = [...new Set(document.querySelectorAll(selector))].map((element, index) => {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);

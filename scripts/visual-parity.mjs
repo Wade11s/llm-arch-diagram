@@ -84,12 +84,14 @@ for (const sample of samples) {
     normalized: join(sample.output, 'current-normalized.png'),
     side: join(sample.output, 'side-by-side.png'),
     overlay: join(sample.output, 'overlay.png'),
+    originalOverlay: join(sample.output, 'original-overlay.png'),
     diff: join(sample.output, 'diff.png'),
   };
   image([sample.original, '-resize', `${size}!`, paths.original]);
   image([join(sample.output, 'current.png'), '-resize', `${size}!`, paths.normalized]);
   image([paths.original, paths.normalized, '+append', paths.side]);
   image([join(sample.output, 'reference.png'), paths.normalized, '-compose', 'blend', '-define', 'compose:args=50,50', '-composite', paths.overlay]);
+  image([paths.original, paths.normalized, '-compose', 'blend', '-define', 'compose:args=50,50', '-composite', paths.originalOverlay]);
   image([join(sample.output, 'reference.png'), paths.normalized, '-compose', 'difference', '-composite', '-colorspace', 'Gray', '-auto-level', paths.diff]);
 
   const repeatScreenshotAe = image(['compare', '-metric', 'AE', join(sample.output, 'current.png'), join(sample.output, 'current-repeat.png'), 'null:'], true);
