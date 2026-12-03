@@ -646,6 +646,7 @@ class Scene {
   }
 
   private placeDetailTitle(detail: Detail, origin: Rect, path: string): void {
+    if (detail.title === undefined) return;
     const height = this.m.node.detailTitle;
     this.add(
       detail.id,
@@ -972,7 +973,7 @@ class Scene {
     outside: Rect,
   ): Rect {
     const gap = this.m.gaps.note;
-    const above = Math.round(outside.y - gap - size.height);
+    const above = Math.round(outside.y - this.m.gaps.detail - size.height);
     const rightX = Math.round(right(outside) + gap);
     const leftX = Math.round(outside.x - gap - size.width);
     const belowY = Math.round(Math.max(bottom(anchor), bottom(outside)) + gap);

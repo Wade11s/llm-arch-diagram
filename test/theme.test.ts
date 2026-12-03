@@ -180,16 +180,16 @@ describe('theme and geometry', () => {
 
 describe('text width data', () => {
   test('advances are integers and widths round up from them', () => {
-    expect(advanceOf('A')).toBe(677);
-    expect(advanceOf('A', 700)).toBe(714);
+    expect(advanceOf('A')).toBe(648);
+    expect(advanceOf('A', 700)).toBe(685);
     expect(advanceOf('')).toBe(0);
-    expect(widthOf('A', 22)).toBe(Math.ceil((677 * 22) / 1000));
+    expect(widthOf('A', 22)).toBe(Math.ceil((648 * 22) / 1000));
     expect(Number.isInteger(widthOf('A very wide label', 22))).toBe(true);
   });
 
   test('an unlisted code point uses the documented fallback', () => {
     expect(advanceOf('\u4e2d')).toBe(1000);
-    expect(advanceOf('A\u4e2d')).toBe(677 + 1000);
+    expect(advanceOf('A\u4e2d')).toBe(648 + 1000);
   });
 
   test('the live document and its parsed copy measure the same', () => {

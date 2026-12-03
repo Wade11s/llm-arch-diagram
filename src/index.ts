@@ -86,4 +86,4 @@ export {
 } from './theme.ts';
 export type { DiagramTheme, DiagramTokens } from './theme.ts';
 
-export { FIGTREE_FALLBACK_ADVANCE, FIGTREE_UNITS_PER_EM, advanceOf, widthOf } from './text-width.ts';
+export { TEXT_FALLBACK_ADVANCE, TEXT_UNITS_PER_EM, advanceOf, widthOf } from './text-width.ts';

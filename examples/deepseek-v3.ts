@@ -151,8 +151,8 @@ export const deepseekV3: DiagramDoc = diagram({
       text: ['Resource savings:'],
       bullets: [
         ['Model size is ', em('671B')],
-        ['but only ', em('1 (shared) + 8 experts'), ' active per token'],
-        ['only ', em('37B'), ' parameters are active per inference step'],
+        ['but only ', em('1 (shared) + 8 experts'), br(), 'active per token'],
+        ['only ', em('37B'), ' parameters are active', br(), 'per inference step'],
       ],
     }),
   ],

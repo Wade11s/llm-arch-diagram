@@ -2,12 +2,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
-const FIXTURE = `${HERE}figtree-advances.json`;
+const FIXTURE = `${HERE}system-font-advances.json`;
 const TARGET = `${HERE}../src/text-width.ts`;
 const WEIGHTS = ['400', '700'] as const;
 
 interface Fixture {
   readonly unitsPerEm: number;
+  readonly fallbackAdvance: number;
   readonly weights: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }
 
@@ -20,8 +21,8 @@ function renderTable(fixture: Fixture): string {
     const entries = Object.entries(advances)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([char, advance]) => {
-        if (!Number.isInteger(advance) || advance <= 0) {
-          throw new Error(`advance for ${JSON.stringify(char)} must be a positive integer`);
+        if (!Number.isInteger(advance) || advance < 0) {
+          throw new Error(`advance for ${JSON.stringify(char)} must be a non-negative integer`);
         }
         return `    ${JSON.stringify(char)}: ${advance},`;
       });
@@ -33,10 +34,10 @@ function render(fixture: Fixture): string {
   return `import type { RichText, TextWeight } from './model.ts';
 
 /** Font units the advances are expressed in. */
-export const FIGTREE_UNITS_PER_EM = ${fixture.unitsPerEm};
+export const TEXT_UNITS_PER_EM = ${fixture.unitsPerEm};
 
 /** Advance assumed for a code point the table does not list. */
-export const FIGTREE_FALLBACK_ADVANCE = 1000;
+export const TEXT_FALLBACK_ADVANCE = ${fixture.fallbackAdvance};
 
 /** Advance widths in font units, per weight. */
 export const TEXT_ADVANCES: Readonly<
@@ -47,20 +48,20 @@ ${renderTable(fixture)}
 
 /**
  * The advance a string occupies in font units. Every run is measured code point
- * by code point; an unlisted code point uses {FIGTREE_FALLBACK_ADVANCE}.
+ * by code point; an unlisted code point uses {TEXT_FALLBACK_ADVANCE}.
  */
 export function advanceOf(text: string, weight: TextWeight = 400): number {
   const table = TEXT_ADVANCES[weight];
   let units = 0;
   for (const char of text) {
-    units += table[char] ?? FIGTREE_FALLBACK_ADVANCE;
+    units += table[char] ?? TEXT_FALLBACK_ADVANCE;
   }
   return units;
 }
 
 /** Rounded-up pixel width of one run at a font size. */
 export function widthOf(text: string, fontSize: number, weight: TextWeight = 400): number {
-  return Math.ceil((advanceOf(text, weight) * fontSize) / FIGTREE_UNITS_PER_EM);
+  return Math.ceil((advanceOf(text, weight) * fontSize) / TEXT_UNITS_PER_EM);
 }
 
 /** Measured rich text: one width per line, in pixels, and the line count. */
@@ -84,7 +85,7 @@ export function measureRichText(
   let open = false;
 
   const endLine = (): void => {
-    lines.push(Math.ceil((units * fontSize) / FIGTREE_UNITS_PER_EM));
+    lines.push(Math.ceil((units * fontSize) / TEXT_UNITS_PER_EM));
     units = 0;
   };
 
