@@ -5,7 +5,7 @@ import { brotliDecompressSync } from 'node:zlib';
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 
 const DEFAULT_FONT_DIR =
-  `${HERE}../../node_modules/@astryxdesign/theme-neutral/fonts/`;
+  `${HERE}../node_modules/@astryxdesign/theme-neutral/fonts/`;
 
 const CHARSET =
   " !\"'()*+,-./0123456789:<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz–—…’“”×·";

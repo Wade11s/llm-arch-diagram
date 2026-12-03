@@ -72,7 +72,7 @@ export interface MeasuredText {
 /**
  * Measure rich text the way the renderer lays it out: a \`br\` run ends a line,
  * an \`em\` run is measured at the strong weight, and every line is rounded up
- * independently.
+ * independently. A trailing \`br\` closes the current line and opens no new one.
  */
 export function measureRichText(
   runs: RichText,
@@ -81,6 +81,7 @@ export function measureRichText(
 ): MeasuredText {
   const lines: number[] = [];
   let units = 0;
+  let open = false;
 
   const endLine = (): void => {
     lines.push(Math.ceil((units * fontSize) / FIGTREE_UNITS_PER_EM));
@@ -90,15 +91,18 @@ export function measureRichText(
   for (const run of runs) {
     if (typeof run === 'string') {
       units += advanceOf(run, weight);
+      open = true;
       continue;
     }
     if ('br' in run) {
       endLine();
+      open = false;
       continue;
     }
     units += advanceOf(run.em, 700);
+    open = true;
   }
-  endLine();
+  if (open || lines.length === 0) endLine();
 
   return { lines, count: lines.length };
 }

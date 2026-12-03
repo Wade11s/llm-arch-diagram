@@ -177,6 +177,7 @@ export type DiagnosticCode =
   | 'repeat.invalid'
   | 'rich-text.invalid'
   | 'anchor.unknown'
+  | 'anchor.invalid'
   | 'override.unknown'
   | 'override.invalid'
   | 'field.missing'
@@ -211,6 +212,35 @@ export class DiagramError extends Error {
 /** Reject the current authoring step with one stable diagnostic. */
 export function fail(code: DiagnosticCode, path: string, message: string): never {
   throw new DiagramError([{ code, path, message }]);
+}
+
+/** Join a document path with one object key. */
+export function joinPath(base: string, key: string): string {
+  return base === '' ? key : `${base}.${key}`;
+}
+
+/**
+ * Run a nested authoring step and prefix its diagnostic paths with {path}.
+ * Constructors use it so a nested body keeps its own path segment.
+ */
+export function at<T>(path: string, build: () => T): T {
+  try {
+    return build();
+  } catch (error) {
+    if (error instanceof DiagramError && path !== '') {
+      const [first, ...rest] = error.diagnostics.map((diagnostic) => ({
+        ...diagnostic,
+        path: prefixPath(path, diagnostic.path),
+      }));
+      throw new DiagramError([first, ...rest]);
+    }
+    throw error;
+  }
+}
+
+function prefixPath(prefix: string, path: string): string {
+  if (path === '') return prefix;
+  return path.startsWith('[') ? `${prefix}${path}` : `${prefix}.${path}`;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -288,6 +318,8 @@ export type PlacedPart =
       readonly align: 'start' | 'center' | 'end';
       readonly fontSize: number;
       readonly weight: TextWeight;
+      /** Line box in pixels when it differs from the metrics text line. */
+      readonly lineHeight?: number;
     }
   | { readonly paint: 'none' };
 
@@ -334,6 +366,7 @@ export interface Metrics {
   readonly canvas: {
     readonly marginX: number;
     readonly marginY: number;
+    /** Smallest canvas the auto-sizing layout produces. */
     readonly width: number;
     readonly minHeight: number;
   };
@@ -342,14 +375,12 @@ export interface Metrics {
     readonly detail: number;
     readonly note: number;
     readonly side: number;
-    readonly gap: number;
   };
   readonly node: {
     readonly operationHeight: number;
     readonly ioHeight: number;
     readonly junctionSize: number;
     readonly detailHeader: number;
-    readonly noteWidth: number;
     readonly noteMinHeight: number;
     readonly badge: number;
     readonly badgePadding: number;
@@ -368,11 +399,10 @@ export interface Metrics {
   readonly panel: {
     readonly paddingX: number;
     readonly paddingY: number;
+    readonly border: number;
   };
   readonly lanes: {
-    readonly flow: number;
     readonly residual: number;
-    readonly side: number;
     readonly detail: number;
     readonly note: number;
   };

@@ -539,6 +539,159 @@ describe('overrides', () => {
   });
 });
 
+describe('repeat counts', () => {
+  function countRect(times: number): { readonly width: number; readonly x: number } {
+    const value = placed(
+      doc([
+        stack({ id: 'layers', tone: 'contrast', repeat: { times }, children: [attention] }),
+      ]),
+    );
+    const count = byId(value, 'layers#count');
+    return { width: count.rect.width, x: count.rect.x };
+  }
+
+  test('three-digit repeat counts fit their gutter and the brace follows the count', () => {
+    for (const times of [100, 256]) {
+      const value = placed(
+        doc([stack({ id: 'layers', tone: 'contrast', repeat: { times }, children: [attention] })]),
+      );
+      const count = byId(value, 'layers#count');
+      const brace = byId(value, 'layers#brace');
+
+      expect(checkDiagram(doc([stack({ id: 'layers', tone: 'contrast', repeat: { times }, children: [attention] })]))).toEqual([]);
+      expect(count.rect.width).toBeGreaterThanOrEqual(DEFAULT_METRICS.node.repeat);
+      expect(brace.rect.x).toBe(count.rect.x + count.rect.width);
+    }
+  });
+
+  test('a wider count grows the gutter instead of spilling', () => {
+    expect(countRect(256).width).toBeGreaterThan(countRect(32).width);
+    expect(countRect(32).width).toBe(DEFAULT_METRICS.node.repeat);
+  });
+});
+
+describe('canvas width', () => {
+  test('a width below the natural content width reports one root width diagnostic', () => {
+    const plain = doc([operation({ id: 'a', role: 'generic', label: ['A'] })]);
+    const narrow = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], { width: 640 });
+    const diagnostics = checkDiagram(narrow);
+    const natural = layoutDiagram(plain).width;
+
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0]?.code).toBe('layout.outside-canvas');
+    expect(diagnostics[0]?.path).toBe('width');
+    expect(diagnostics[0]?.message).toContain('640');
+    expect(diagnostics[0]?.message).toContain(String(natural));
+    expect(diagnostics.some((entry) => entry.path === 'main[0]')).toBe(false);
+  });
+
+  test('a width at or above the natural width is accepted', () => {
+    const natural = layoutDiagram(doc([operation({ id: 'a', role: 'generic', label: ['A'] })])).width;
+    const exact = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], { width: natural });
+
+    expect(checkDiagram(exact)).toEqual([]);
+    expect(layoutDiagram(exact).width).toBe(natural);
+  });
+
+  test('an omitted width auto-sizes to at least the metrics minimum', () => {
+    const auto = layoutDiagram(doc([operation({ id: 'a', role: 'generic', label: ['A'] })]));
+
+    expect(auto.width).toBe(DEFAULT_METRICS.canvas.width);
+  });
+});
+
+describe('detail column reservation', () => {
+  test('a detail note reserves the detail column even without a detail panel', () => {
+    const value = doc([attention], {
+      notes: [note({ id: 'savings', place: 'detail', text: ['Resource savings:'] })],
+    });
+    const noteRect = byId(placed(value), 'savings').rect;
+
+    expect(placed(value).width).toBeGreaterThanOrEqual(
+      noteRect.x + noteRect.width + DEFAULT_METRICS.canvas.marginX,
+    );
+    expect(checkDiagram(value)).toEqual([]);
+  });
+});
+
+describe('row side lanes', () => {
+  test('two side operations in one row stack in the shared lane without overlap', () => {
+    const value = doc(
+      [
+        row({
+          id: 'pair',
+          children: [
+            operation({
+              id: 'left',
+              role: 'attention',
+              label: ['Left'],
+              side: { id: 'left-side', label: ['Left gate'] },
+            }),
+            operation({
+              id: 'right',
+              role: 'attention',
+              label: ['Right'],
+              side: { id: 'right-side', label: ['Right gate'] },
+            }),
+          ],
+        }),
+        operation({ id: 'input', role: 'io', label: ['Tokens'] }),
+      ],
+    );
+
+    const placedValue = placed(value);
+    const first = byId(placedValue, 'left-side').rect;
+    const second = byId(placedValue, 'right-side').rect;
+    const pair = container(placedValue, 'pair', 'row').rect;
+
+    expect(checkDiagram(value)).toEqual([]);
+    expect(intersects(first, second)).toBe(false);
+    expect(first.x).toBe(second.x);
+    expect(first.y + first.height).toBeLessThanOrEqual(second.y);
+    expect(first.y).toBeGreaterThanOrEqual(pair.y);
+    expect(first.y + first.height).toBeLessThanOrEqual(pair.y + pair.height);
+    expect(second.y + second.height).toBeLessThanOrEqual(pair.y + pair.height);
+
+    const sideWires = wires(placedValue, 'side');
+    expect(sideWires.map((wire) => [wire.from, wire.to]).sort()).toEqual([
+      ['left-side', 'left'],
+      ['right-side', 'right'],
+    ]);
+    const intoLeft = sideWires.find((wire) => wire.from === 'left-side');
+    expect(intoLeft?.points.at(-1)?.x).toBe(byId(placedValue, 'left').rect.x);
+    expect(intoLeft?.points.at(-1)?.y).toBe(
+      byId(placedValue, 'left').rect.y + Math.round(byId(placedValue, 'left').rect.height / 2),
+    );
+  });
+});
+
+describe('title lines', () => {
+  const titleMetrics = DEFAULT_METRICS.type;
+
+  test('a two-line title occupies two title lines and pushes the content down', () => {
+    const one = placed(doc([attention], { title: ['One line'] }));
+    const two = placed(doc([attention], { title: ['First', br(), 'Second'] }));
+
+    expect(byId(one, 'doc#title').rect.height).toBe(titleMetrics.titleLine);
+    expect(byId(two, 'doc#title').rect.height).toBe(titleMetrics.titleLine * 2);
+    expect(byId(two, 'attn').rect.y - byId(one, 'attn').rect.y).toBe(titleMetrics.titleLine);
+    expect(checkDiagram(doc([attention], { title: ['First', br(), 'Second'] }))).toEqual([]);
+  });
+
+  test('a note label that ends in br() does not measure a phantom line', () => {
+    const trailing = placed(
+      doc([attention], {
+        notes: [note({ id: 'n', place: 'footer', text: ['One', br(), 'Two', br()] })],
+      }),
+    );
+    const plain = placed(
+      doc([attention], { notes: [note({ id: 'n', place: 'footer', text: ['One', br(), 'Two'] })] }),
+    );
+
+    expect(byId(trailing, 'n').rect.height).toBe(byId(plain, 'n').rect.height);
+  });
+});
+
 describe('geometry diagnostics', () => {
   test('text that does not fit its node is reported with its document path', () => {
     const bad = doc([
@@ -555,7 +708,7 @@ describe('geometry diagnostics', () => {
     expect(overflow?.path).toBe('main[0]');
   });
 
-  test('a node pushed past a fixed canvas is reported as outside the canvas', () => {
+  test('a node pushed past the content width is reported at the root width', () => {
     const outside = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], {
       width: 640,
       overrides: { a: { kind: 'nudge', dx: 400, dy: 0 } },
@@ -563,7 +716,8 @@ describe('geometry diagnostics', () => {
 
     const diagnostics = checkDiagram(outside);
     const found = diagnostics.find((entry) => entry.code === 'layout.outside-canvas');
-    expect(found?.path).toBe('main[0]');
+    expect(found?.path).toBe('width');
+    expect(diagnostics.some((entry) => entry.path === 'main[0]')).toBe(false);
   });
 
   test('overlapping boxes are reported against the later document path', () => {

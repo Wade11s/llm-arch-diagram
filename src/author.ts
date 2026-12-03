@@ -30,6 +30,7 @@ import {
   OPERATION_ROLES,
   OPERATION_TONES,
   STACK_TONES,
+  at,
   fail,
   isRecord,
 } from './model.ts';
@@ -161,10 +162,12 @@ function requireNonEmpty<T>(value: readonly T[], path: string): NonEmpty<T> {
 }
 
 function readRichTextList(value: NonEmpty<RichText>, path: string): NonEmpty<RichText> {
-  const items = requireNonEmpty(value, path).map((text, index) =>
-    readRichText(text, `${path}[${index}]`),
-  );
-  return requireNonEmpty(items, path);
+  if (value.length === 0) {
+    fail('field.invalid', path, 'expected at least one item');
+  }
+  const items = value.map((text, index) => readRichText(text, `${path}[${index}]`));
+  const [first, ...rest] = items;
+  return [first, ...rest];
 }
 
 export interface OperationInput {
@@ -358,18 +361,24 @@ export function readDetailBody(value: DetailBody, path: string): DetailBody {
     fail('field.invalid', path, 'expected a detail body object');
   }
 
-  switch (value.kind) {
-    case 'stack':
-      return stack(value);
-    case 'swiglu':
-      return swiglu(value);
-    case 'moe':
-      return moe(value);
-    default: {
-      const _exhaustive: never = value;
-      return fail('kind.invalid', `${path}.kind`, `unknown detail body kind: ${String(_exhaustive)}`);
+  return at(path, () => {
+    switch (value.kind) {
+      case 'stack':
+        return stack(value);
+      case 'swiglu':
+        return swiglu(value);
+      case 'moe':
+        return moe(value);
+      default: {
+        const _exhaustive: never = value;
+        return fail(
+          'kind.invalid',
+          `${path}.kind`,
+          `unknown detail body kind: ${String(_exhaustive)}`,
+        );
+      }
     }
-  }
+  });
 }
 
 export interface NoteInput {
@@ -434,18 +443,23 @@ export function diagram(input: DiagramInput): DiagramDoc {
   }
 
   const declared = new Map<string, string>();
-  main.forEach((node, index) => collectFlowIds(node, `main[${index}]`, declared));
-  details.forEach((entry, index) => collectDetailIds(entry, `details[${index}]`, declared));
+  const anchors = new Map<string, string>();
+  main.forEach((node, index) => collectFlowIds(node, `main[${index}]`, declared, anchors));
+  details.forEach((entry, index) => collectDetailIds(entry, `details[${index}]`, declared, anchors));
   notes.forEach((entry, index) => {
     claimId(declared, entry.id, `notes[${index}].id`);
   });
 
   details.forEach((entry, index) => {
-    requireAnchor(declared, entry.anchor, `details[${index}].anchor`);
+    const path = `details[${index}].anchor`;
+    if (entry.anchor === entry.id) {
+      fail('anchor.invalid', path, 'a detail cannot anchor itself');
+    }
+    requireAnchor(declared, anchors, entry.anchor, path);
   });
   notes.forEach((entry, index) => {
     if (entry.anchor !== undefined) {
-      requireAnchor(declared, entry.anchor, `notes[${index}].anchor`);
+      requireAnchor(declared, anchors, entry.anchor, `notes[${index}].anchor`);
     }
   });
 
@@ -490,13 +504,70 @@ function claimId(declared: Map<string, string>, id: NodeId, path: string): void 
   declared.set(id, path);
 }
 
-function requireAnchor(declared: Map<string, string>, anchor: NodeId, path: string): void {
+function requireAnchor(
+  declared: ReadonlyMap<string, string>,
+  anchors: ReadonlyMap<string, string>,
+  anchor: NodeId,
+  path: string,
+): void {
+  if (anchors.has(anchor)) return;
   if (!declared.has(anchor)) {
     fail('anchor.unknown', path, `anchor "${anchor}" does not exist in this document`);
   }
+  fail(
+    'anchor.invalid',
+    path,
+    `anchor "${anchor}" is not a main-column node or detail panel`,
+  );
 }
 
-function collectFlowIds(node: FlowNode, path: string, declared: Map<string, string>): void {
+function collectFlowIds(
+  node: FlowNode,
+  path: string,
+  declared: Map<string, string>,
+  anchors: Map<string, string>,
+): void {
+  claimId(declared, node.id, `${path}.id`);
+  anchors.set(node.id, `${path}.id`);
+
+  switch (node.kind) {
+    case 'operation':
+      if (node.side !== undefined) {
+        claimId(declared, node.side.id, `${path}.side.id`);
+        anchors.set(node.side.id, `${path}.side.id`);
+      }
+      return;
+    case 'junction':
+      return;
+    case 'row':
+    case 'residual':
+    case 'stack':
+      node.children.forEach((child, index) => {
+        collectFlowIds(child, `${path}.children[${index}]`, declared, anchors);
+      });
+      return;
+    default: {
+      const _exhaustive: never = node;
+      return _exhaustive;
+    }
+  }
+}
+
+function collectDetailIds(
+  entry: Detail,
+  path: string,
+  declared: Map<string, string>,
+  anchors: Map<string, string>,
+): void {
+  claimId(declared, entry.id, `${path}.id`);
+  anchors.set(entry.id, `${path}.id`);
+  if (entry.body.kind === 'stack') {
+    collectBodyIds(entry.body, `${path}.body`, declared);
+  }
+}
+
+/** Detail-body ids are addressable by overrides but never by an anchor. */
+function collectBodyIds(node: FlowNode, path: string, declared: Map<string, string>): void {
   claimId(declared, node.id, `${path}.id`);
 
   switch (node.kind) {
@@ -511,20 +582,13 @@ function collectFlowIds(node: FlowNode, path: string, declared: Map<string, stri
     case 'residual':
     case 'stack':
       node.children.forEach((child, index) => {
-        collectFlowIds(child, `${path}.children[${index}]`, declared);
+        collectBodyIds(child, `${path}.children[${index}]`, declared);
       });
       return;
     default: {
       const _exhaustive: never = node;
       return _exhaustive;
     }
-  }
-}
-
-function collectDetailIds(entry: Detail, path: string, declared: Map<string, string>): void {
-  claimId(declared, entry.id, `${path}.id`);
-  if (entry.body.kind === 'stack') {
-    collectFlowIds(entry.body, `${path}.body`, declared);
   }
 }
 

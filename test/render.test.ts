@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  DEFAULT_METRICS,
   DiagramError,
   br,
   checkDiagram,
@@ -230,6 +231,81 @@ describe('rejection', () => {
     const diagnostics = checkDiagram(bad);
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(renderDiagram).toBeFunction();
+  });
+});
+
+describe('reviewed guarantees', () => {
+  test('a width below the content width is rejected at the root width path', () => {
+    const narrow = doc([operation({ id: 'a', role: 'generic', label: ['A'] })], { width: 640 });
+
+    try {
+      renderDiagram(narrow);
+      throw new Error('expected a DiagramError');
+    } catch (error) {
+      if (!(error instanceof DiagramError)) throw error;
+      expect(error.code).toBe('layout.outside-canvas');
+      expect(error.path).toBe('width');
+    }
+  });
+
+  test('a two-line title paints with the title line height', () => {
+    const html = renderDiagram(doc([operation({ id: 'a', role: 'generic', label: ['A'] })], {
+      title: ['First', br(), 'Second'],
+    })).html;
+    const title = /<div[^>]*data-key="[^"]*#title"[^>]*>/.exec(html)?.[0] ?? '';
+
+    expect(title).toContain(`line-height: ${DEFAULT_METRICS.type.titleLine}px`);
+    expect(title).toContain(`height: ${DEFAULT_METRICS.type.titleLine * 2}px`);
+  });
+
+  test('the stylesheet writes no unused accent custom property', () => {
+    const html = rendered().html;
+
+    expect(html).toContain('--atlas-doc-accent:');
+    expect(html).not.toContain('--atlas-accent:');
+  });
+
+  test('a theme token that would break our stylesheet throws before producing HTML', () => {
+    const hostile = defineTheme({
+      name: 'hostile',
+      extends: diagramTheme,
+      tokens: { '--color-text-primary': '#000; } .atlas { display: none } /*' },
+    });
+
+    try {
+      renderDiagram(sample(), { theme: hostile });
+      throw new Error('expected a DiagramError');
+    } catch (error) {
+      if (!(error instanceof DiagramError)) throw error;
+      expect(error.code).toBe('field.invalid');
+      expect(error.path).toBe('tokens.ink');
+    }
+  });
+
+  test('a token value supplied directly is guarded the same way', () => {
+    const tokens = { ...tokensFromTheme(), ink: 'red\n}' };
+
+    expect(() => renderDiagram(sample(), { tokens })).toThrow(DiagramError);
+    expect(() => renderDiagram(sample(), { tokens: { ...tokensFromTheme(), font: 'url(evil)' } })).toThrow(
+      DiagramError,
+    );
+    expect(() =>
+      renderDiagram(sample(), { tokens: { ...tokensFromTheme(), ink: 'expression(alert(1))' } }),
+    ).toThrow(DiagramError);
+    expect(() => renderDiagram(sample(), { tokens: { ...tokensFromTheme(), ink: '  ' } })).toThrow(
+      DiagramError,
+    );
+    expect(() =>
+      renderDiagram(sample(), { tokens: { ...tokensFromTheme(), panel: { neutral: '</style>', contrast: '#ffffff' } } }),
+    ).toThrow(DiagramError);
+  });
+
+  test('the default quoted font stack and normal colour values still render', () => {
+    const html = rendered().html;
+
+    expect(html).toContain('"Segoe UI"');
+    expect(html).toContain('font-family: var(--atlas-font)');
+    expect(html).toContain('color: var(--atlas-ink)');
   });
 });
 

@@ -46,7 +46,8 @@ export default {
         {
           name: 'width',
           type: 'number',
-          description: 'Canvas width in pixels; defaults to the metrics width.',
+          description:
+            'Exact canvas width in pixels; omit it to auto-size. A width narrower than the content does not reflow anything: checkDiagram reports layout.outside-canvas at `width`.',
         },
         {
           name: 'entrance',
@@ -95,7 +96,7 @@ export default {
       name: 'operation',
       displayName: 'operation',
       description:
-        'One semantic operation box in the model column or a detail body. The role picks the label, not the paint.',
+        'One semantic operation box in the model column or a detail body. The role classifies the operation and `io` gives the box the taller input/output height; the label is the text you pass.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
@@ -197,7 +198,8 @@ export default {
         {
           name: 'anchor',
           type: 'string',
-          description: 'Id of the main-column node this panel explains.',
+          description:
+            'Id of a main-column node or another detail panel this panel explains; a detail cannot anchor itself.',
           required: true,
         },
         { name: 'title', type: 'RichText', description: 'Optional panel title.' },
@@ -224,7 +226,8 @@ export default {
         {
           name: 'anchor',
           type: 'string',
-          description: 'Id of the node the note points at; needed by the left, right, and detail lanes.',
+          description:
+            'Id of the main-column node or detail panel the note points at. Required by the left and right lanes; a detail note may omit it and follows the detail panels; footer needs none.',
         },
         {
           name: 'place',
@@ -232,7 +235,11 @@ export default {
           description: 'The lane the note occupies.',
           required: true,
         },
-        { name: 'text', type: 'RichText', description: 'A single line of note text.' },
+        {
+          name: 'text',
+          type: 'RichText',
+          description: 'Note text; may contain br() so the note spans several lines.',
+        },
         {
           name: 'bullets',
           type: 'NonEmpty<RichText>',

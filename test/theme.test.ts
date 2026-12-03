@@ -141,7 +141,6 @@ describe('theme and geometry', () => {
         '--color-text-primary': '#101820',
         '--color-data-categorical-orange': '#123456',
         '--color-background-muted': '#FAFAFA',
-        '--border-width': '5px',
         '--radius-container': '4px',
       }),
     );
@@ -150,6 +149,15 @@ describe('theme and geometry', () => {
     expect(JSON.stringify(layoutDiagram(doc(), metricsFromTokens(tokens)))).toBe(
       JSON.stringify(plain),
     );
+  });
+
+  test('the stroke token is a geometry token that reaches the panel border', () => {
+    const tokens = tokensFromTheme(cloneTheme({...diagramTheme.tokens, '--border-width': '5px'}));
+    const metrics = metricsFromTokens(tokens);
+
+    expect(DEFAULT_METRICS.panel.border).toBe(3);
+    expect(metrics.panel.border).toBe(5);
+    expect(metrics.panel.paddingX).toBe(DEFAULT_METRICS.panel.paddingX);
   });
 
   test('a theme with different type tokens changes geometry once', () => {

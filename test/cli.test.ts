@@ -87,6 +87,30 @@ describe('CLI', () => {
     expect(written.stdout).toBe('');
   });
 
+  test('a document larger than one pipe buffer arrives whole on stdout', async () => {
+    const main = Array.from({ length: 240 }, (_, index) =>
+      operation({
+        id: `op-${index}`,
+        role: 'generic',
+        label: [`Operation number ${index} with a descriptive label`],
+      }),
+    );
+    const value = diagram({
+      id: 'large',
+      title: ['Large'],
+      accent: 'blue',
+      main: [main[0], ...main.slice(1)],
+    });
+    const expected = renderDiagram(value).html;
+    const result = await run([fixture('large.json', JSON.parse(JSON.stringify(value)))]);
+
+    expect(expected.length).toBeGreaterThan(64 * 1024);
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe('');
+    expect(result.stdout.length).toBe(expected.length);
+    expect(result.stdout).toBe(expected);
+  });
+
   test('authored strings are escaped at the CLI boundary', async () => {
     const file = fixture('hostile.json', JSON.parse(hostileDoc()));
     const result = await run([file]);

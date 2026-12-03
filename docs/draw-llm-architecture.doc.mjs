@@ -65,7 +65,7 @@ export const doc = diagram({
         },
         {
           type: 'prose',
-          text: 'Describe what the model does, not where it sits. The package derives every rectangle and wire. Add an override only for a deliberate exception. The two detail bodies take named arguments: `swiglu({input, activation, gate, output})` draws the activation and gate branches into a multiply junction, and `moe({router, shared, routed})` draws a router, one shared expert, and the routed experts. The `shared` and `routed` experts are `{label, badge}` pairs. Completion criterion: the document is a `DiagramDoc` value with unique ids and every anchor naming a declared main-column node or a detail panel.',
+          text: 'Describe what the model does, not where it sits. The package derives every rectangle and wire. Add an override only for a deliberate exception. The two detail bodies take named arguments: `swiglu({input, activation, gate, output})` draws the activation and gate branches into a multiply junction, and `moe({router, shared, routed})` draws a router, one shared expert, and the routed experts. The `shared` and `routed` experts are `{label, badge}` pairs. Completion criterion: the document is a `DiagramDoc` value with unique ids. Every detail anchors to a main-column node or a detail panel and never to itself; a left or right note anchors the same way. A detail note may omit its anchor and then follows the detail panels, and a footer note needs none. Anchoring to a note or to a detail body is rejected.',
         },
       ],
     },
@@ -75,7 +75,7 @@ export const doc = diagram({
       content: [
         {
           type: 'prose',
-          text: '`checkDiagram` returns diagnostics without throwing, each with a stable code and a document path such as `main[0].children[1].id`. `parseDiagram` runs the same checks on unknown JSON. `renderDiagram` throws when the geometry would overlap, spill text, or leave the canvas. Repair the document until every list is empty. A note in the default left or right lane gets 240px per text line. When `checkDiagram` reports `text.overflow`, insert `br()` at a phrase boundary in that note.',
+          text: '`checkDiagram` returns diagnostics without throwing, each with a stable code and a document path such as `main[0].children[1].id`. `parseDiagram` runs the same checks on unknown JSON. `renderDiagram` throws when the geometry would overlap, spill text, or leave the canvas. Repair the document until every list is empty. Omit `width` and the canvas auto-sizes to the content; an explicit `width` is exact and never reflows, so a width narrower than the content reports `layout.outside-canvas` at `width` instead of shrinking anything. Note text is rich text and may contain `br()`. A note in the left or right lane gets 240px per line: when `checkDiagram` reports `text.overflow`, insert `br()` at a phrase boundary in that note.',
         },
         {
           type: 'code',

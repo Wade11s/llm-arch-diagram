@@ -126,6 +126,7 @@ function text(
   align: 'start' | 'center' | 'end',
   fontSize: number,
   weight: TextWeight,
+  lineHeight?: number,
 ): PlacedNode {
   return node(id, key, path, 'decoration', area, {
     paint: 'text',
@@ -134,6 +135,7 @@ function text(
     align,
     fontSize,
     weight,
+    ...(lineHeight !== undefined ? { lineHeight } : {}),
   });
 }
 
@@ -189,6 +191,7 @@ function placeOperation(
   path: string,
   m: Metrics,
   laneX: number | undefined,
+  sideTop?: number,
 ): Placement {
   const height = operationHeight(op, m);
   const area = rect(x, top, width, height);
@@ -212,7 +215,7 @@ function placeOperation(
     const sideX = laneX ?? x - m.gaps.row - m.columns.side;
     const sideArea = rect(
       sideX,
-      top + Math.floor((height - sideHeight) / 2),
+      sideTop ?? top + Math.floor((height - sideHeight) / 2),
       m.columns.side,
       sideHeight,
     );
@@ -266,18 +269,36 @@ function placeRow(
   laneX: number | undefined,
 ): Placement {
   const count = row.children.length;
-  const height = Math.max(...row.children.map((child) => childHeight(child, m)));
+  const sideCount = row.children.filter(
+    (child) => child.kind === 'operation' && child.side !== undefined,
+  ).length;
+  const sideHeight = m.node.operationHeight;
+  const sideBand =
+    sideCount === 0 ? 0 : sideCount * sideHeight + (sideCount - 1) * m.gaps.badge;
+  const height = Math.max(sideBand, ...row.children.map((child) => childHeight(child, m)));
   const slot = Math.floor((width - m.gaps.row * (count - 1)) / count);
   const items: PlacedNode[] = [
     node(row.id, row.id, path, 'row', rect(x, top, width, height), { paint: 'none' }),
   ];
   const wires: WireSpec[] = [];
   const keys: string[] = [];
+  const sideBase = top + Math.floor((height - sideBand) / 2);
+  let sideIndex = 0;
 
   row.children.forEach((child, index) => {
     const slotX = x + index * (slot + m.gaps.row);
     const childTop = top + Math.floor((height - childHeight(child, m)) / 2);
-    const placed = placeFlow(child, slotX, slot, childTop, `${path}.children[${index}]`, m, laneX);
+    const childPath = `${path}.children[${index}]`;
+    let placed: Placement;
+    if (child.kind === 'junction') {
+      placed = placeJunction(child, slotX, slot, childTop, childPath, m);
+    } else {
+      const sideTop =
+        child.side === undefined
+          ? undefined
+          : sideBase + sideIndex++ * (sideHeight + m.gaps.badge);
+      placed = placeOperation(child, slotX, slot, childTop, childPath, m, laneX, sideTop);
+    }
     items.push(...placed.items);
     wires.push(...placed.wires);
     keys.push(placed.key);
@@ -374,6 +395,12 @@ function placeResidual(
   };
 }
 
+/** The count gutter: the measured "N ×" label, never narrower than the metrics minimum. */
+function repeatWidth(times: number, m: Metrics): number {
+  const [width] = measureRichText([{ em: String(times) }, ' ×'], m.type.note).lines;
+  return Math.max(m.node.repeat, width ?? 0);
+}
+
 function placeStack(
   stackNode: Stack,
   x: number,
@@ -384,7 +411,9 @@ function placeStack(
   laneX: number | undefined,
 ): Placement {
   const repeatGutter =
-    stackNode.repeat === undefined ? 0 : m.node.repeat + m.node.brace + m.gaps.stack;
+    stackNode.repeat === undefined
+      ? 0
+      : repeatWidth(stackNode.repeat.times, m) + m.node.brace + m.gaps.stack;
   const ownsLane = laneX === undefined && hasSideOps(stackNode.children);
   const sideGutter = ownsLane ? m.columns.side + m.gaps.row : 0;
   const innerLaneX = ownsLane ? x + m.panel.paddingX : laneX;
@@ -414,8 +443,9 @@ function placeStack(
   const wires: WireSpec[] = [...sequence.wires];
 
   if (stackNode.repeat !== undefined) {
+    const countWidth = repeatWidth(stackNode.repeat.times, m);
     const braceArea = rect(
-      x + m.panel.paddingX + m.node.repeat,
+      x + m.panel.paddingX + countWidth,
       innerTop,
       m.node.brace,
       sequence.height,
@@ -433,7 +463,7 @@ function placeStack(
         rect(
           x + m.panel.paddingX,
           innerTop + Math.floor((sequence.height - m.type.line) / 2),
-          m.node.repeat,
+          countWidth,
           m.type.line,
         ),
         [{ em: String(stackNode.repeat.times) }, ' ×'],
@@ -625,7 +655,8 @@ function placeMoE(
   const height = m.node.operationHeight;
   const gap = m.gaps.row;
   const size = m.node.junctionSize;
-  const expertWidth = Math.floor((width - gap * 2 - m.node.ellipsis) / 2);
+  const expertGap = m.gaps.stack;
+  const expertWidth = Math.floor((width - expertGap * 2 - m.node.ellipsis) / 2);
   const bandTop = top + size + gap;
 
   const sumKey = `${owner}#moe-sum`;
@@ -880,9 +911,16 @@ function materialize(
               ]);
         break;
       }
-      case 'side':
-        points = dedupe([anchorPoint(from, { side: 'right' }), anchorPoint(to, { side: 'left' })]);
+      case 'side': {
+        const start = anchorPoint(from, { side: 'right' });
+        const end = anchorPoint(to, { side: 'left' });
+        const lane = Math.round((start.x + end.x) / 2);
+        points =
+          start.y === end.y
+            ? dedupe([start, end])
+            : dedupe([start, { x: lane, y: start.y }, { x: lane, y: end.y }, end]);
         break;
+      }
       case 'detail': {
         const start = anchorPoint(from, { side: 'right' });
         const end = anchorPoint(to, { side: 'left' });
@@ -1020,19 +1058,21 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
       ? rightNoteX + m.columns.note + m.gaps.detail
       : mainRight + m.gaps.detail;
   const contentRight =
-    doc.details.length > 0
+    doc.details.length > 0 || detailNotes.length > 0
       ? detailX + m.columns.detail
       : rightNotes.length > 0
         ? rightNoteX + m.columns.note
         : mainRight;
-  const width = doc.width ?? contentRight + m.canvas.marginX;
+  const width = doc.width ?? Math.max(m.canvas.width, contentRight + m.canvas.marginX);
   const innerWidth = width - m.canvas.marginX * 2;
 
   const items: PlacedNode[] = [];
   const wires: WireSpec[] = [];
   const paths = new Map<string, string>();
 
-  const titleArea = rect(m.canvas.marginX, m.canvas.marginY, innerWidth, m.type.titleLine);
+  const titleLines = measureRichText(doc.title, m.type.title, m.type.strong).count;
+  const titleHeight = titleLines * m.type.titleLine;
+  const titleArea = rect(m.canvas.marginX, m.canvas.marginY, innerWidth, titleHeight);
   items.push(
     text(
       doc.id,
@@ -1044,10 +1084,11 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
       'start',
       m.type.title,
       m.type.strong,
+      m.type.titleLine,
     ),
   );
 
-  const contentTop = m.canvas.marginY + m.type.titleLine + m.gaps.section;
+  const contentTop = m.canvas.marginY + titleHeight + m.gaps.section;
   const main = placeSequence(
     doc.main,
     (index) => `main[${index}]`,

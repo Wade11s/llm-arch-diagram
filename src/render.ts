@@ -10,9 +10,10 @@ import type {
   RichText,
 } from './model.ts';
 import { layoutDiagram } from './layout.ts';
-import { checkPlaced, reject } from './check.ts';
+import { checkDocument, reject } from './check.ts';
 import type { DiagramTheme, DiagramTokens } from './theme.ts';
 import { diagramTheme, metricsFromTokens, mixWithWhite, tokensFromTheme } from './theme.ts';
+import { fail } from './model.ts';
 
 export interface RenderOptions {
   /** An Astryx theme value. The package theme is the default. */
@@ -33,6 +34,52 @@ const ESCAPES: Readonly<Record<string, string>> = {
 
 function escapeText(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
+}
+
+/** Markup and declaration delimiters a CSS value may never carry. */
+const CSS_UNSAFE = /[<>;{}\\\u0000-\u001f\u007f]/;
+const CSS_FUNCTION = /(?:url|expression|var)\s*\(/i;
+const CSS_COMMENT = /\/\*|\*\//;
+
+/**
+ * Reject a token value that would end the declaration or the stylesheet.
+ * Colours and the quoted font stack stay legal; escaping is not used because
+ * CSS does not read HTML entities.
+ */
+function assertCssValue(path: string, value: string): string {
+  if (value.trim().length === 0) {
+    fail('field.invalid', path, 'a theme token must not be empty');
+  }
+  if (CSS_UNSAFE.test(value) || CSS_FUNCTION.test(value) || CSS_COMMENT.test(value)) {
+    fail('field.invalid', path, 'a theme token must be a plain CSS value');
+  }
+  return value;
+}
+
+function checkedTokens(tokens: DiagramTokens): DiagramTokens {
+  const checked = (path: string, value: string): string => assertCssValue(`tokens.${path}`, value);
+  return {
+    ...tokens,
+    font: checked('font', tokens.font),
+    ink: checked('ink', tokens.ink),
+    surface: checked('surface', tokens.surface),
+    muted: checked('muted', tokens.muted),
+    onFill: checked('onFill', tokens.onFill),
+    accent: checked('accent', tokens.accent),
+    palette: {
+      blue: checked('palette.blue', tokens.palette.blue),
+      orange: checked('palette.orange', tokens.palette.orange),
+      green: checked('palette.green', tokens.palette.green),
+      pink: checked('palette.pink', tokens.palette.pink),
+      cyan: checked('palette.cyan', tokens.palette.cyan),
+      red: checked('palette.red', tokens.palette.red),
+      teal: checked('palette.teal', tokens.palette.teal),
+    },
+    panel: {
+      neutral: checked('panel.neutral', tokens.panel.neutral),
+      contrast: checked('panel.contrast', tokens.panel.contrast),
+    },
+  };
 }
 
 function px(value: number): string {
@@ -77,7 +124,6 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
         --atlas-surface: ${tokens.surface};
         --atlas-muted: ${tokens.muted};
         --atlas-on-fill: ${tokens.onFill};
-        --atlas-accent: ${textOf(tokens.accent)};
         --atlas-doc-accent: ${textOf(accent)};
         --atlas-doc-accent-soft: ${textOf(accentSoft)};
         --atlas-panel-neutral: ${tokens.panel.neutral};
@@ -229,8 +275,13 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
       ].join('');
       return `<div class="atlas-node atlas-text atlas-text--ink" ${attrs} style="${styleOf(node, fontStyle(part))}">${body}</div>`;
     }
-    case 'text':
-      return `<div class="atlas-node atlas-text atlas-text--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, fontStyle(part))}">${runsBlock(part.runs)}</div>`;
+    case 'text': {
+      const lineHeight =
+        part.lineHeight === undefined
+          ? []
+          : [`line-height: ${px(part.lineHeight)}`];
+      return `<div class="atlas-node atlas-text atlas-text--${part.tone} atlas-align--${part.align}" ${attrs} style="${styleOf(node, [...fontStyle(part), ...lineHeight])}">${runsBlock(part.runs)}</div>`;
+    }
     case 'brace': {
       const width = Math.max(1, node.rect.width);
       const height = Math.max(1, node.rect.height);
@@ -307,10 +358,10 @@ function renderDocument(
  * one HTML file with no external stylesheet, script, or font file.
  */
 export function renderDiagram(doc: DiagramDoc, options: RenderOptions = {}): RenderedDiagram {
-  const tokens = options.tokens ?? tokensFromTheme(options.theme ?? diagramTheme);
+  const tokens = checkedTokens(options.tokens ?? tokensFromTheme(options.theme ?? diagramTheme));
   const metrics = options.metrics ?? metricsFromTokens(tokens);
   const placed = layoutDiagram(doc, metrics);
-  const diagnostics: readonly Diagnostic[] = checkPlaced(placed, metrics);
+  const diagnostics: readonly Diagnostic[] = checkDocument(doc, placed, metrics);
   reject(diagnostics);
   return { html: renderDocument(doc, placed, tokens, metrics), placed, diagnostics };
 }

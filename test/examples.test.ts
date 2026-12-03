@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { deepseekV3 } from '../examples/deepseek-v3.ts';
 import { llama3_8b } from '../examples/llama-3-8b.ts';
 import {
+  DEFAULT_METRICS,
   checkDiagram,
   diagram,
   layoutDiagram,
@@ -335,7 +336,7 @@ describe('repeated stack side lane regression', () => {
 
     expect(rope.rect.x + rope.rect.width).toBeLessThan(brace.rect.x);
     expect(rope.rect.x).toBeLessThan(count.rect.x);
-    expect(rope.rect.width).toBe(180);
+    expect(rope.rect.width).toBe(DEFAULT_METRICS.columns.side);
   });
 
   test('the side lane does not move when a nested repeat count changes', () => {

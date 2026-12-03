@@ -99,18 +99,27 @@ writes a valid input; a minimal one:
 
 `main` is the model column in visual order, top to bottom; a node's `children`
 read as its internal order. Details are right-column panels in array order, each
-`anchor` naming the main-column node it explains. Notes take `left`, `right`,
-`detail`, or `footer`: the first three anchor to a declared node id — a
-main-column node or a detail panel — while `footer` needs none. A note in the
-left or right lane gets 240px per text line: when `checkDiagram` reports
-`text.overflow`, insert `br()` at a phrase boundary in that note. `repeat` draws
-one body with its count.
+`anchor` naming the main-column node or the other detail panel it explains. A
+detail cannot anchor itself, and a note or a detail-body node is never an anchor
+target. Notes take `left`, `right`, `detail`, or `footer`. A left or right note
+needs an anchor; a detail note may omit one and then follows the detail panels
+in the right column, which is reserved even when `details` is empty; a footer
+note needs none. Note text is rich text, so `br()` breaks it across lines: a
+note in the left or right lane gets 240px per line, and when `checkDiagram`
+reports `text.overflow` the repair is a `br()` at a phrase boundary. `repeat`
+draws one body with its count.
 
 Ids are unique across `main`, `details`, and `notes`. The constructors and
 `parseDiagram` reject a duplicate id or an anchor or override naming nothing, at
 the document path that made the claim. Geometry follows this order, so
-reordering is a semantic change and never needs coordinates. `overrides` exist
-for a deliberate size or nudge exception, not for placement.
+reordering is a semantic change and never needs coordinates.
+
+`width` is an exact canvas width in pixels. Omit it and the canvas auto-sizes to
+the content plus the margins, never narrower than the metrics minimum. A small
+explicit width does not shrink or reflow the content: `checkDiagram` reports one
+`layout.outside-canvas` diagnostic at `width` naming the requested and the
+required width, and `renderDiagram` throws it. `overrides` exist for a
+deliberate size or nudge exception, not for placement.
 
 ## Astryx
 

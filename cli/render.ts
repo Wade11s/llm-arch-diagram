@@ -63,4 +63,6 @@ function main(argv: readonly string[]): number {
   }
 }
 
-process.exit(main(process.argv.slice(2)));
+// `exitCode` lets the stdout pipe drain; `process.exit` can truncate a document
+// larger than the pipe buffer.
+process.exitCode = main(process.argv.slice(2));

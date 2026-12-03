@@ -19,14 +19,15 @@ import type {
 import {
   ACCENTS,
   DETAIL_TONES,
-  DiagramError,
   JUNCTION_OPERATORS,
   NOTE_PLACES,
   OPERATION_ROLES,
   OPERATION_TONES,
   STACK_TONES,
+  at,
   fail,
   isRecord,
+  joinPath,
 } from './model.ts';
 import {
   detail,
@@ -46,7 +47,56 @@ import {
   swiglu,
 } from './author.ts';
 
+/** Object levels an authoring document may nest before the parser refuses it. */
+const MAX_NESTING = 64;
+
+/**
+ * Reject a document that is too deep or contains a reference cycle, before the
+ * recursive readers run. The walk is iterative, so a hostile input can never
+ * surface as a raw RangeError.
+ */
+function preflight(input: unknown): void {
+  type Step =
+    | { readonly enter: unknown; readonly path: string; readonly depth: number }
+    | { readonly leave: object };
+
+  const steps: Step[] = [{ enter: input, path: '', depth: 0 }];
+  const open = new Set<object>();
+
+  while (steps.length > 0) {
+    const step = steps.pop();
+    if (step === undefined) break;
+    if ('leave' in step) {
+      open.delete(step.leave);
+      continue;
+    }
+    const { enter, path, depth } = step;
+    if (typeof enter !== 'object' || enter === null) continue;
+    if (open.has(enter)) {
+      fail('field.invalid', path, 'input contains a reference cycle');
+    }
+    if (depth > MAX_NESTING) {
+      fail('field.invalid', path, `input nests deeper than ${MAX_NESTING} levels`);
+    }
+
+    open.add(enter);
+    steps.push({ leave: enter });
+    if (Array.isArray(enter)) {
+      for (let index = enter.length - 1; index >= 0; index--) {
+        steps.push({ enter: enter[index], path: `${path}[${index}]`, depth: depth + 1 });
+      }
+      continue;
+    }
+    const entries = Object.entries(enter);
+    for (let index = entries.length - 1; index >= 0; index--) {
+      const [key, child] = entries[index] ?? ['', undefined];
+      steps.push({ enter: child, path: joinPath(path, key), depth: depth + 1 });
+    }
+  }
+}
+
 export function parseDiagram(input: unknown): DiagramDoc {
+  preflight(input);
   const root = readRecord(input, '');
 
   const spec = readText(readField(root, 'spec', ''), 'spec');
@@ -77,30 +127,11 @@ export function parseDiagram(input: unknown): DiagramDoc {
   });
 }
 
-function at<T>(path: string, build: () => T): T {
-  try {
-    return build();
-  } catch (error) {
-    if (error instanceof DiagramError && path !== '') {
-      const [first, ...rest] = error.diagnostics.map((diagnostic) => ({
-        ...diagnostic,
-        path: prefixPath(path, diagnostic.path),
-      }));
-      throw new DiagramError([first, ...rest]);
-    }
-    throw error;
+function readKind(record: Record<string, unknown>, path: string, expected: string): void {
+  const kind = readField(record, 'kind', path);
+  if (kind !== expected) {
+    fail('kind.invalid', joinPath(path, 'kind'), `expected "${expected}"`);
   }
-}
-
-function prefixPath(prefix: string, path: string): string {
-  if (path === '') {
-    return prefix;
-  }
-  return path.startsWith('[') ? `${prefix}${path}` : `${prefix}.${path}`;
-}
-
-function joinPath(base: string, key: string): string {
-  return base === '' ? key : `${base}.${key}`;
 }
 
 function readRecord(value: unknown, path: string): Record<string, unknown> {
@@ -112,7 +143,7 @@ function readRecord(value: unknown, path: string): Record<string, unknown> {
 
 function readField(record: Record<string, unknown>, key: string, path: string): unknown {
   const keyPath = joinPath(path, key);
-  if (!(key in record)) {
+  if (!Object.hasOwn(record, key)) {
     fail('field.missing', keyPath, `missing "${key}"`);
   }
   return record[key];
@@ -126,6 +157,9 @@ function readOptional<T>(
   path: string,
   read: Reader<T>,
 ): T | undefined {
+  if (!Object.hasOwn(record, key)) {
+    return undefined;
+  }
   const value = record[key];
   if (value === undefined) {
     return undefined;
@@ -146,11 +180,10 @@ function readArrayOptional<T>(
   path: string,
   readItem: Reader<T>,
 ): readonly T[] {
-  const value = record[key];
-  if (value === undefined) {
-    return [];
-  }
-  return readArray(value, joinPath(path, key), readItem);
+  const value = readOptional(record, key, path, (items, itemsPath) =>
+    readArray(items, itemsPath, readItem),
+  );
+  return value ?? [];
 }
 
 function readNonEmpty<T>(
@@ -204,6 +237,7 @@ function parseFlowNode(value: unknown, path: string): FlowNode {
 
 function parseOperation(value: unknown, path: string): Operation {
   const record = readRecord(value, path);
+  readKind(record, path, 'operation');
   const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
   const role = readEnum(readField(record, 'role', path), OPERATION_ROLES, joinPath(path, 'role'));
   const label = readRichText(readField(record, 'label', path), joinPath(path, 'label'));
@@ -314,6 +348,7 @@ function parseRepeat(value: unknown, path: string): { readonly times: number } {
 
 function parseDetail(value: unknown, path: string): Detail {
   const record = readRecord(value, path);
+  readKind(record, path, 'detail');
   const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
   const anchor = readText(readField(record, 'anchor', path), joinPath(path, 'anchor'));
   const tone = readEnum(readField(record, 'tone', path), DETAIL_TONES, joinPath(path, 'tone'));
@@ -386,6 +421,7 @@ function parseMoEBranch(
 
 function parseNote(value: unknown, path: string): Note {
   const record = readRecord(value, path);
+  readKind(record, path, 'note');
   const id = readText(readField(record, 'id', path), joinPath(path, 'id'));
   const anchor = readOptional(record, 'anchor', path, (text, anchorPath) =>
     readText(text, anchorPath),

@@ -22,33 +22,34 @@ function overlaps(a: PlacedNode, b: PlacedNode): boolean {
   return right > left && bottom > top;
 }
 
-function textLimit(node: PlacedNode, metrics: Metrics): { width: number; height: number; padX: number; padY: number } {
+function textLimit(node: PlacedNode, metrics: Metrics): { width: number; height: number } {
   switch (node.part.paint) {
-    case 'box':
+    case 'box': {
+      const inset = metrics.panel.paddingX + metrics.panel.border;
       return {
-        width: node.rect.width - metrics.panel.paddingX * 2,
-        height: node.rect.height,
-        padX: metrics.panel.paddingX,
-        padY: 0,
+        width: node.rect.width - inset * 2,
+        height: node.rect.height - metrics.panel.border * 2,
       };
+    }
     case 'badge':
       return {
         width: node.rect.width - metrics.node.badgePadding * 2,
         height: node.rect.height,
-        padX: metrics.node.badgePadding,
-        padY: 0,
       };
-    case 'note':
-    case 'text':
-      return { width: node.rect.width, height: node.rect.height, padX: 0, padY: 0 };
     default:
-      return { width: node.rect.width, height: node.rect.height, padX: 0, padY: 0 };
+      return { width: node.rect.width, height: node.rect.height };
   }
+}
+
+function lineHeightOf(node: PlacedNode, metrics: Metrics): number {
+  return node.part.paint === 'text' && node.part.lineHeight !== undefined
+    ? node.part.lineHeight
+    : metrics.type.line;
 }
 
 function overflowOf(node: PlacedNode, metrics: Metrics): Diagnostic | undefined {
   const part = node.part;
-  const lineHeight = metrics.type.line;
+  const lineHeight = lineHeightOf(node, metrics);
   const limit = textLimit(node, metrics);
 
   const measure = (runs: RichText, fontSize: number, weight: 400 | 700): Diagnostic | undefined => {
@@ -108,16 +109,43 @@ export function checkPlaced(
   placed: PlacedDiagram,
   metrics: Metrics = DEFAULT_METRICS,
 ): readonly Diagnostic[] {
+  return inspect(placed, metrics, true);
+}
+
+/**
+ * The width check needs the authored document: an explicit `width` is an exact
+ * canvas width, so a width narrower than the auto-sized content is one root
+ * finding instead of one finding per overflowing node.
+ */
+function widthFinding(doc: DiagramDoc, metrics: Metrics): Diagnostic | undefined {
+  if (doc.width === undefined) return undefined;
+  const { width: _requested, ...auto } = doc;
+  const required = layoutDiagram(auto, metrics).width;
+  if (doc.width >= required) return undefined;
+  return {
+    code: 'layout.outside-canvas',
+    path: 'width',
+    message: `width ${doc.width}px is narrower than the ${required}px this content needs; omit width to auto-size`,
+  };
+}
+
+function inspect(
+  placed: PlacedDiagram,
+  metrics: Metrics,
+  nodeOutsideCanvas: boolean,
+): readonly Diagnostic[] {
   const found: Diagnostic[] = [];
 
-  for (const node of placed.nodes) {
-    const { x, y, width, height } = node.rect;
-    if (x < 0 || y < 0 || x + width > placed.width || y + height > placed.height) {
-      found.push({
-        code: 'layout.outside-canvas',
-        path: screens(node),
-        message: `${node.kind} at ${x},${y} ${width}x${height} leaves the ${placed.width}x${placed.height} canvas`,
-      });
+  if (nodeOutsideCanvas) {
+    for (const node of placed.nodes) {
+      const { x, y, width, height } = node.rect;
+      if (x < 0 || y < 0 || x + width > placed.width || y + height > placed.height) {
+        found.push({
+          code: 'layout.outside-canvas',
+          path: screens(node),
+          message: `${node.kind} at ${x},${y} ${width}x${height} leaves the ${placed.width}x${placed.height} canvas`,
+        });
+      }
     }
   }
 
@@ -163,9 +191,23 @@ export function checkPlaced(
     );
 }
 
+/** Diagnostics for a document and the placement laid out from it. */
+export function checkDocument(
+  doc: DiagramDoc,
+  placed: PlacedDiagram,
+  metrics: Metrics = DEFAULT_METRICS,
+): readonly Diagnostic[] {
+  const width = widthFinding(doc, metrics);
+  const found = inspect(placed, metrics, width === undefined);
+  return width === undefined ? found : [width, ...found];
+}
+
 /** Place and check a document. Never throws on a geometry problem. */
-export function checkDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRICS): readonly Diagnostic[] {
-  return checkPlaced(layoutDiagram(doc, metrics), metrics);
+export function checkDiagram(
+  doc: DiagramDoc,
+  metrics: Metrics = DEFAULT_METRICS,
+): readonly Diagnostic[] {
+  return checkDocument(doc, layoutDiagram(doc, metrics), metrics);
 }
 
 /** Reject the diagnostics of a placement with the first one as the headline. */

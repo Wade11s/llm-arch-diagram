@@ -173,6 +173,7 @@ export function metricsFromTokens(
   const baseType = base.type;
   return {
     ...base,
+    panel: { ...base.panel, border: tokens.stroke },
     type: {
       ...baseType,
       title: tokens.type.title,
