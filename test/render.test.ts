@@ -411,6 +411,29 @@ describe('paint order and text semantics', () => {
     expect(declaration(sheet, '.atlas-box')).not.toContain('z-index');
   });
 
+  test('nested panels paint the outer container before the repeat container', () => {
+    const html = renderDiagram(doc([
+      stack({
+        id: 'outer',
+        tier: 'outer',
+        children: [stack({
+          id: 'repeat',
+          tier: 'repeat',
+          repeat: { times: 2 },
+          children: [operation({ id: 'a', role: 'generic', label: ['A'] })],
+        })],
+      }),
+    ])).html;
+
+    expect(html.indexOf('data-key="outer"')).toBeLessThan(html.indexOf('data-key="repeat"'));
+  });
+
+  test('the main flow exits above the top container', () => {
+    const html = rendered().html;
+    expect(html).toContain('data-to="probe#output"');
+    expect(html).toContain('marker-end="url(#atlas-arrow-ink)"');
+  });
+
   test('a dotted leader carries no arrowhead while the signal path does', () => {
     const html = rendered().html;
     const paths = html.match(/<path class="atlas-wire[^>]*>/g) ?? [];

@@ -317,7 +317,13 @@ function renderDocument(
   tokens: DiagramTokens,
   metrics: Metrics,
 ): string {
-  const nodes = placed.nodes
+  const panels = placed.nodes
+    .filter((node) => node.part.paint === 'panel')
+    .map((node, index) => ({ node, index }))
+    .sort((a, b) => a.node.path.split('.').length - b.node.path.split('.').length || a.index - b.index)
+    .map(({ node }) => node);
+  const content = placed.nodes.filter((node) => node.part.paint !== 'panel');
+  const nodes = [...panels, ...content]
     .map((node) => renderNode(node, metrics))
     .filter((markup): markup is string => markup !== undefined);
 

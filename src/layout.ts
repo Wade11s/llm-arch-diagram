@@ -167,6 +167,11 @@ class Scene {
     const title = this.placeTitle();
     const top = Math.max(this.m.canvas.top, bottom(title) + this.m.gaps.band);
     const main = this.placeList(this.doc.main, top, 'main', undefined);
+    const first = this.doc.main[0];
+    this.wire(first.id, `${this.doc.id}#output`, 'flow', [
+      main.head,
+      point(this.axis, top - 70),
+    ]);
     this.placeEntrance(main);
     this.placeDetails(top);
     this.placeNotes();

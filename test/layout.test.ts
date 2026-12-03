@@ -66,7 +66,7 @@ describe('simple main column', () => {
     expect(upper.y).toBeLessThan(lower.y);
     expect(upper.x + (upper.width >> 1)).toBe(lower.x + (lower.width >> 1));
     const flows = placed.wires.filter((wire) => wire.kind === 'flow');
-    expect(flows.map((wire) => [wire.from, wire.to])).toEqual([['lower', 'upper']]);
+    expect(flows.map((wire) => [wire.from, wire.to])).toEqual([['lower', 'upper'], ['upper', 'probe#output']]);
     expect(flows[0]?.points[0]?.y).toBe(lower.y);
     expect(flows[0]?.points[1]?.y).toBe(upper.y + upper.height);
   });
