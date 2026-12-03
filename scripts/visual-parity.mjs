@@ -62,8 +62,9 @@ const browser = run('ego-browser', ['nodejs'], {
   input: `const CONFIG = ${JSON.stringify(config)};\n${browserSource}`,
 });
 if (browser.status !== 0) throw new Error(`ego-browser exited ${browser.status}`);
-const taskSpaceId = Number(/"taskSpaceId":(\d+)/.exec(browser.stdout)?.[1]);
-if (Number.isInteger(taskSpaceId)) {
+const taskSpaceId = Number(/"taskSpaceId":(\d+)/.exec(`${browser.stdout}${browser.stderr}`)?.[1]);
+if (!Number.isInteger(taskSpaceId)) throw new Error('browser did not report a TaskSpace id');
+{
   const finished = run('ego-browser', ['nodejs'], {
     input: `const task = await taskSpace(${taskSpaceId}); await task.finish({ keep: [] }); console.log({ finished: ${taskSpaceId} });`,
   });

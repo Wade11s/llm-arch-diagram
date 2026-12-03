@@ -85,6 +85,7 @@ for (const sample of CONFIG.samples) {
   const reference = await measure(sample.reference, 'reference');
   await capture(`${sample.output}/reference.png`, reference.canvas);
   const current = await measure(sample.current, 'current');
+  // Warm the compositor before the two captures used for raster stability.
   await page.cdp('Page.captureScreenshot', {
     format: 'png',
     clip: { x: 0, y: 0, width: current.canvas.width, height: current.canvas.height, scale: 1 },
