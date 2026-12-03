@@ -191,7 +191,10 @@ export type DiagnosticCode =
   | 'field.invalid'
   | 'enum.invalid'
   | 'kind.invalid'
-  | 'spec.unsupported';
+  | 'spec.unsupported'
+  | 'layout.overlap'
+  | 'layout.outside-canvas'
+  | 'text.overflow';
 
 /** A rejected document. The first diagnostic is exposed as { code} and { path}. */
 export class DiagramError extends Error {
@@ -250,17 +253,80 @@ export type PlacedNodeKind =
   | 'note'
   | 'decoration';
 
+/** Text weight used by the advance table. */
+export type TextWeight = 400 | 700;
+
+export type PartTone = 'plain' | 'muted' | 'emphasis';
+
+/**
+ * What a placed rectangle paints. The layout never names a tag, a class, or a
+ * path; the renderer switches on {paint} and owns the markup for each variant.
+ */
+export type PlacedPart =
+  | {
+      readonly paint: 'box';
+      readonly tone: PartTone;
+      readonly align: 'center' | 'start';
+      readonly runs: RichText;
+      readonly fontSize: number;
+      readonly weight: TextWeight;
+    }
+  | {
+      readonly paint: 'panel';
+      readonly tone: 'neutral' | 'contrast' | 'accent';
+      readonly dashed: boolean;
+    }
+  | {
+      readonly paint: 'note';
+      readonly runs?: RichText;
+      readonly bullets: readonly RichText[];
+      readonly fontSize: number;
+      readonly weight: TextWeight;
+    }
+  | {
+      readonly paint: 'badge';
+      readonly text: string;
+      readonly emphasis: boolean;
+      readonly fontSize: number;
+      readonly weight: TextWeight;
+    }
+  | { readonly paint: 'operator'; readonly operator: 'add' | 'multiply' }
+  | { readonly paint: 'brace' }
+  | { readonly paint: 'ellipsis' }
+  | {
+      readonly paint: 'text';
+      readonly runs: RichText;
+      readonly tone: 'ink' | 'muted' | 'accent';
+      readonly align: 'start' | 'center' | 'end';
+      readonly fontSize: number;
+      readonly weight: TextWeight;
+    }
+  | { readonly paint: 'none' };
+
+/**
+ * One placed rectangle.
+ *
+ * {key} is unique across the diagram. It is the document id for an authored
+ * node and `id#part` for a derived part; document ids cannot contain `#`, so the
+ * two never collide. {id} is always the authored node that owns the rectangle,
+ * and {path} is the document path used by diagnostics, extended with a part
+ * segment such as `.plus` for derived geometry.
+ */
 export interface PlacedNode {
+  readonly key: string;
   readonly id: NodeId;
+  readonly path: string;
   readonly kind: PlacedNodeKind;
   readonly rect: Rect;
+  readonly part: PlacedPart;
 }
 
-export type WireKind = 'flow' | 'residual' | 'side' | 'detail' | 'note' | 'brace';
+export type WireKind = 'flow' | 'residual' | 'side' | 'detail' | 'note' | 'bus';
 
+/** A connector between two placed keys; {points} is the final polyline. */
 export interface Wire {
-  readonly from: NodeId;
-  readonly to: NodeId;
+  readonly from: string;
+  readonly to: string;
   readonly kind: WireKind;
   readonly points: readonly Point[];
 }
@@ -281,25 +347,35 @@ export interface Metrics {
     readonly marginX: number;
     readonly marginY: number;
     readonly width: number;
+    readonly minHeight: number;
   };
   readonly columns: {
     readonly main: number;
     readonly detail: number;
     readonly note: number;
+    readonly side: number;
     readonly gap: number;
   };
   readonly node: {
-    readonly ioHeight: number;
     readonly operationHeight: number;
+    readonly ioHeight: number;
     readonly junctionSize: number;
     readonly detailHeader: number;
     readonly noteWidth: number;
+    readonly noteMinHeight: number;
+    readonly badge: number;
+    readonly badgePadding: number;
+    readonly brace: number;
+    readonly repeat: number;
+    readonly ellipsis: number;
   };
   readonly gaps: {
     readonly row: number;
     readonly stack: number;
     readonly detail: number;
     readonly note: number;
+    readonly section: number;
+    readonly badge: number;
   };
   readonly panel: {
     readonly paddingX: number;
@@ -312,11 +388,18 @@ export interface Metrics {
     readonly detail: number;
     readonly note: number;
   };
+  readonly type: {
+    readonly title: number;
+    readonly titleLine: number;
+    readonly node: number;
+    readonly badge: number;
+    readonly note: number;
+    readonly small: number;
+    readonly line: number;
+    readonly strong: TextWeight;
+  };
 }
 
-export interface RenderOptions {
-  readonly metrics?: Metrics;
-}
 export interface RenderedDiagram {
   readonly html: string;
   readonly placed: PlacedDiagram;

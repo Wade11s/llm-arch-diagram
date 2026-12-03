@@ -15,7 +15,9 @@
   ],
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "text-width": "bun scripts/generate-text-width.ts",
+    "text-width:check": "bun scripts/generate-text-width.ts --check"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

@@ -1,0 +1,328 @@
+import { describe, expect, test } from 'bun:test';
+
+import {
+  DiagramError,
+  br,
+  checkDiagram,
+  detail,
+  diagram,
+  em,
+  layoutDiagram,
+  moe,
+  note,
+  operation,
+  parseDiagram,
+  renderDiagram,
+  swiglu,
+  tokensFromTheme,
+} from '../src/index.ts';
+import type { DiagramDoc, DiagramTheme, NonEmpty, FlowNode, RenderedDiagram } from '../src/index.ts';
+
+const attention = operation({ id: 'attn', role: 'attention', label: ['Self ', em('attention')] });
+const ffn = operation({ id: 'ffn', role: 'ffn', label: ['SwiGLU FFN'], tone: 'muted' });
+
+function doc(main: NonEmpty<FlowNode>, extra: Partial<Parameters<typeof diagram>[0]> = {}): DiagramDoc {
+  return diagram({
+    id: 'llama-3-8b',
+    title: ['Llama 3 ', em('8B')],
+    accent: 'blue',
+    main,
+    ...extra,
+  });
+}
+
+function sample(): DiagramDoc {
+  return doc([attention, ffn], {
+    entrance: ['Sample input text'],
+    details: [
+      detail({
+        id: 'ffn-detail',
+        anchor: 'ffn',
+        title: ['Feed forward'],
+        tone: 'accent',
+        body: swiglu({
+          input: ['x'],
+          activation: ['SiLU activation'],
+          gate: ['Gate'],
+          output: ['Down projection'],
+        }),
+      }),
+    ],
+    notes: [
+      note({ id: 'heads', anchor: 'attn', place: 'left', text: [em('32'), ' heads'] }),
+      note({ id: 'footer', place: 'footer', bullets: [[em('One')], ['Two']] }),
+    ],
+  });
+}
+
+function rendered(value: DiagramDoc = sample()): RenderedDiagram {
+  return renderDiagram(value);
+}
+
+describe('standalone document', () => {
+  test('renders one standalone HTML file with an absolute node layer and an SVG wire layer', () => {
+    const result = rendered();
+    const html = result.html;
+
+    expect(html.startsWith('<!doctype html>')).toBe(true);
+    expect(html).toContain('<svg class="atlas-wires"');
+    expect(html).toContain('position: absolute');
+    expect(html).toContain('data-key="attn"');
+    expect(html).toContain('data-key="ffn-detail"');
+    expect(html).toContain('atlas-wire--flow');
+    expect(html).toContain('atlas-wire--detail');
+    expect(html).not.toContain('<link');
+    expect(html).not.toContain('<script');
+    expect(html).toContain('Sample input text');
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  test('a paint-only theme changes the bytes and not the rectangles', () => {
+    const plain = rendered();
+    const inkTheme: DiagramTheme = {
+      name: 'ink',
+      extends: 'neutral',
+      localTokens: {
+        ...rawTokens(),
+        '--atlas-ink': '#112233',
+        '--atlas-accent-blue': '#AA0011',
+      },
+    };
+    const painted = renderDiagram(sample(), { theme: inkTheme });
+
+    expect(JSON.stringify(painted.placed)).toBe(JSON.stringify(plain.placed));
+    expect(painted.html).not.toBe(plain.html);
+    expect(painted.html).toContain('#112233');
+    expect(painted.html).toContain('#AA0011');
+    expect(plain.html).not.toContain('#112233');
+  });
+
+  test('a type theme changes geometry on purpose', () => {
+    const short = doc([operation({ id: 'a', role: 'generic', label: ['A'] })]);
+    const plain = renderDiagram(short);
+    const bigTheme: DiagramTheme = {
+      name: 'big',
+      extends: 'neutral',
+      localTokens: {
+        ...rawTokens(),
+        '--atlas-type-node': '30px',
+      },
+    };
+    const big = renderDiagram(short, { theme: bigTheme });
+
+    expect(JSON.stringify(big.placed)).not.toBe(JSON.stringify(plain.placed));
+    expect(big.html).toContain('font-size: 30px');
+  });
+
+  test('the same document renders identical bytes every time, before and after a JSON round trip', () => {
+    const first = rendered();
+    const second = rendered();
+    const roundTripped = renderDiagram(parseDiagram(JSON.parse(JSON.stringify(sample()))));
+
+    expect(second.html).toBe(first.html);
+    expect(roundTripped.html).toBe(first.html);
+  });
+
+  test('layout bytes are stable when the theme is passed explicitly', () => {
+    const first = renderDiagram(sample(), { tokens: tokensFromTheme() });
+    const second = renderDiagram(sample(), { tokens: tokensFromTheme() });
+    expect(second.html).toBe(first.html);
+  });
+});
+
+describe('escaping', () => {
+  test('every authored string is escaped at the renderer boundary', () => {
+    const hostile = diagram({
+      id: 'hostile',
+      title: ['<D&>'],
+      accent: 'green',
+      main: [
+        operation({
+          id: 'evil',
+          role: 'generic',
+          label: ['<script>alert("x")&\'</script>'],
+        }),
+      ],
+      notes: [note({ id: 'n', place: 'footer', text: ['<b>not bold</b>'] })],
+    });
+
+    const html = renderDiagram(hostile).html;
+
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<b>not bold</b>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('&lt;b&gt;not bold&lt;/b&gt;');
+    expect(html).toContain('&amp;');
+    expect(html).toContain('&quot;');
+    expect(html).toContain('&#39;');
+    expect(html).toContain('&lt;D&amp;&gt;');
+  });
+
+  test('rich text keeps emphasis and line breaks without accepting markup', () => {
+    const html = renderDiagram(
+      diagram({
+        id: 'rich',
+        title: ['Rich'],
+        accent: 'blue',
+        main: [
+          operation({ id: 'a', role: 'generic', label: ['A ', em('<strong>'), br(), 'B'] }),
+        ],
+      }),
+    ).html;
+
+    expect(html).toContain('<em>&lt;strong&gt;</em>');
+    expect(html).toContain('<br>');
+    expect(html).not.toContain('<strong>');
+  });
+
+  test('a bullet list renders escaped items', () => {
+    const html = renderDiagram(
+      diagram({
+        id: 'bullets',
+        title: ['Bullets'],
+        accent: 'blue',
+        main: [operation({ id: 'a', role: 'generic', label: ['A'] })],
+        notes: [note({ id: 'n', place: 'footer', bullets: [['<x>']] })],
+      }),
+    ).html;
+
+    expect(html).toContain('atlas-bullet');
+    expect(html).toContain('&lt;x&gt;');
+  });
+});
+
+describe('rejection', () => {
+  test('a geometry problem throws with the first code and path', () => {
+    const bad = diagram({
+      id: 'bad',
+      title: ['Bad'],
+      accent: 'blue',
+      main: [
+        operation({
+          id: 'wide',
+          role: 'generic',
+          label: ['A label that is far too long to fit inside one main column node, which is a thing an author can still get wrong even when the column is wide'],
+        }),
+      ],
+    });
+
+    try {
+      renderDiagram(bad);
+      throw new Error('expected a DiagramError');
+    } catch (error) {
+      if (!(error instanceof DiagramError)) throw error;
+      expect(error.code).toBe('text.overflow');
+      expect(error.path).toBe('main[0]');
+      expect(error.diagnostics.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('checkDiagram reports without throwing so an Agent can repair', () => {
+    const bad = diagram({
+      id: 'bad',
+      title: ['Bad'],
+      accent: 'blue',
+      main: [
+        operation({
+          id: 'wide',
+          role: 'generic',
+          label: ['A label that is far too long to fit inside one main column node, which is a thing an author can still get wrong even when the column is wide'],
+        }),
+      ],
+    });
+
+    const diagnostics = checkDiagram(bad);
+    expect(diagnostics.length).toBeGreaterThan(0);
+    expect(renderDiagram).toBeFunction();
+  });
+});
+
+describe('paint coverage', () => {
+  test('every painted placed node appears in the markup exactly once', () => {
+    const value = sample();
+    const placed = layoutDiagram(value);
+    const painted = placed.nodes.filter((node) => node.part.paint !== 'none');
+    const html = renderDiagram(value).html;
+
+    for (const node of painted) {
+      const key = node.key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      expect(html.match(new RegExp(`data-key="${key}"`, 'g'))?.length ?? 0).toBe(1);
+    }
+  });
+
+  test('a MoE body paints its badges and its ellipsis', () => {
+    const html = renderDiagram(
+      doc([operation({ id: 'experts', role: 'moe', label: ['MoE'] })], {
+        details: [
+          detail({
+            id: 'moe-detail',
+            anchor: 'experts',
+            tone: 'neutral',
+            body: moe({
+              router: ['Router'],
+              shared: { label: ['Shared'], badge: 'shared' },
+              routed: { label: ['Routed'], badge: 'x8' },
+            }),
+          }),
+        ],
+      }),
+    ).html;
+
+    expect(html).toContain('atlas-badge');
+    expect(html).toContain('atlas-ellipsis');
+    expect(html).toContain('>shared<');
+    expect(html).toContain('>x8<');
+  });
+
+  test('an operator paints its glyph and a brace paints a generated path', () => {
+    const html = renderDiagram(
+      doc([operation({ id: 'a', role: 'generic', label: ['A'] })], {
+        notes: [note({ id: 'n', place: 'left', text: ['N'] })],
+        details: [
+          detail({
+            id: 'd',
+            anchor: 'a',
+            tone: 'neutral',
+            body: swiglu({ input: ['x'], activation: ['SiLU'], gate: ['G'], output: ['O'] }),
+          }),
+        ],
+      }),
+    ).html;
+
+    expect(html).toContain('atlas-operator');
+    expect(html).toContain('>×<');
+    expect(html).toContain('atlas-brace');
+  });
+});
+
+/** The default theme's local tokens, read through the public theme module. */
+function rawTokens(): Readonly<Record<string, string>> {
+  const tokens = tokensFromTheme();
+  return {
+    '--atlas-ink': tokens.ink,
+    '--atlas-surface': tokens.surface,
+    '--atlas-muted': tokens.muted,
+    '--atlas-on-fill': tokens.onFill,
+    '--atlas-accent': tokens.accent,
+    '--atlas-panel-neutral': tokens.panel.neutral,
+    '--atlas-panel-contrast': tokens.panel.contrast,
+    '--atlas-font': tokens.font,
+    '--atlas-stroke': `${tokens.stroke}px`,
+    '--atlas-stroke-heavy': `${tokens.strokeHeavy}px`,
+    '--atlas-radius-node': `${tokens.radius.node}px`,
+    '--atlas-radius-panel': `${tokens.radius.panel}px`,
+    '--atlas-radius-badge': `${tokens.radius.badge}px`,
+    '--atlas-type-title': `${tokens.type.title}px`,
+    '--atlas-type-node': `${tokens.type.node}px`,
+    '--atlas-type-badge': `${tokens.type.badge}px`,
+    '--atlas-type-note': `${tokens.type.note}px`,
+    '--atlas-type-small': `${tokens.type.small}px`,
+    '--atlas-accent-blue': tokens.palette.blue,
+    '--atlas-accent-orange': tokens.palette.orange,
+    '--atlas-accent-green': tokens.palette.green,
+    '--atlas-accent-pink': tokens.palette.pink,
+    '--atlas-accent-cyan': tokens.palette.cyan,
+    '--atlas-accent-red': tokens.palette.red,
+    '--atlas-accent-teal': tokens.palette.teal,
+  };
+}
