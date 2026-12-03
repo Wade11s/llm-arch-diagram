@@ -11,13 +11,19 @@
   },
   "types": "./src/index.ts",
   "files": [
-    "src"
+    "src",
+    "cli"
   ],
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "text-width": "bun scripts/generate-text-width.ts",
-    "text-width:check": "bun scripts/generate-text-width.ts --check"
+    "text-width:check": "bun scripts/generate-text-width.ts --check",
+    "examples": "bun examples/build.ts",
+    "golden:check": "bun examples/golden.ts",
+    "golden:update": "bun examples/golden.ts --update",
+    "cli": "bun cli/render.ts",
+    "check": "bun run typecheck && bun run text-width:check && bun test && bun run examples && bun run golden:check"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

@@ -182,19 +182,19 @@ function placeFlow(
   top: number,
   path: string,
   m: Metrics,
-  lane: boolean,
+  laneX: number | undefined,
 ): Placement {
   switch (flowNode.kind) {
     case 'operation':
-      return placeOperation(flowNode, x, width, top, path, m);
+      return placeOperation(flowNode, x, width, top, path, m, laneX);
     case 'junction':
       return placeJunction(flowNode, x, width, top, path, m);
     case 'row':
-      return placeRow(flowNode, x, width, top, path, m, lane);
+      return placeRow(flowNode, x, width, top, path, m, laneX);
     case 'residual':
-      return placeResidual(flowNode, x, width, top, path, m, lane);
+      return placeResidual(flowNode, x, width, top, path, m, laneX);
     case 'stack':
-      return placeStack(flowNode, x, width, top, path, m, lane);
+      return placeStack(flowNode, x, width, top, path, m, laneX);
     default: {
       const _exhaustive: never = flowNode;
       return _exhaustive;
@@ -209,6 +209,7 @@ function placeOperation(
   top: number,
   path: string,
   m: Metrics,
+  laneX: number | undefined,
 ): Placement {
   const height = operationHeight(op, m);
   const area = rect(x, top, width, height);
@@ -229,8 +230,9 @@ function placeOperation(
 
   if (op.side !== undefined) {
     const sideHeight = m.node.operationHeight;
+    const sideX = laneX ?? x - m.gaps.row - m.columns.side;
     const sideArea = rect(
-      x - m.gaps.row - m.columns.side,
+      sideX,
       top + Math.floor((height - sideHeight) / 2),
       m.columns.side,
       sideHeight,
@@ -282,7 +284,7 @@ function placeRow(
   top: number,
   path: string,
   m: Metrics,
-  lane: boolean,
+  laneX: number | undefined,
 ): Placement {
   const count = row.children.length;
   const height = Math.max(...row.children.map((child) => childHeight(child, m)));
@@ -296,7 +298,7 @@ function placeRow(
   row.children.forEach((child, index) => {
     const slotX = x + index * (slot + m.gaps.row);
     const childTop = top + Math.floor((height - childHeight(child, m)) / 2);
-    const placed = placeFlow(child, slotX, slot, childTop, `${path}.children[${index}]`, m, lane);
+    const placed = placeFlow(child, slotX, slot, childTop, `${path}.children[${index}]`, m, laneX);
     items.push(...placed.items);
     wires.push(...placed.wires);
     keys.push(placed.key);
@@ -325,7 +327,7 @@ function placeResidual(
   top: number,
   path: string,
   m: Metrics,
-  lane: boolean,
+  laneX: number | undefined,
 ): Placement {
   const size = m.node.junctionSize;
   const plusKey = `${residualNode.id}#plus`;
@@ -344,7 +346,7 @@ function placeResidual(
   let cursor = top + size + m.gaps.stack;
 
   residualNode.children.forEach((child, index) => {
-    const placed = placeOperation(child, x, width, cursor, `${path}.children[${index}]`, m);
+    const placed = placeOperation(child, x, width, cursor, `${path}.children[${index}]`, m, laneX);
     placements.push(placed);
     items.push(...placed.items);
     wires.push(...placed.wires);
@@ -400,12 +402,15 @@ function placeStack(
   top: number,
   path: string,
   m: Metrics,
-  lane: boolean,
+  laneX: number | undefined,
 ): Placement {
   const repeatGutter =
     stackNode.repeat === undefined ? 0 : m.node.repeat + m.node.brace + m.gaps.stack;
-  const ownsLane = !lane && hasSideOps(stackNode.children);
+  // A lane already reserved further out keeps every side operation on it, so a
+  // nested repeat gutter never pushes a side box into its own brace.
+  const ownsLane = laneX === undefined && hasSideOps(stackNode.children);
   const sideGutter = ownsLane ? m.columns.side + m.gaps.row : 0;
+  const innerLaneX = ownsLane ? x + m.panel.paddingX : laneX;
   const gutter = repeatGutter + sideGutter;
   const innerX = x + m.panel.paddingX + gutter;
   const innerWidth = width - m.panel.paddingX * 2 - gutter;
@@ -417,7 +422,7 @@ function placeStack(
     innerWidth,
     innerTop,
     m,
-    lane || ownsLane,
+    innerLaneX,
   );
   const height = sequence.height + m.panel.paddingY * 2;
   const area = rect(x, top, width, height);
@@ -473,7 +478,7 @@ function placeSequence(
   width: number,
   top: number,
   m: Metrics,
-  lane: boolean,
+  laneX: number | undefined,
 ): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
   const items: PlacedNode[] = [];
   const wires: WireSpec[] = [];
@@ -481,7 +486,7 @@ function placeSequence(
   let cursor = top;
 
   nodes.forEach((flowNode, index) => {
-    const placed = placeFlow(flowNode, x, width, cursor, pathAt(index), m, lane);
+    const placed = placeFlow(flowNode, x, width, cursor, pathAt(index), m, laneX);
     placements.push(placed);
     items.push(...placed.items);
     wires.push(...placed.wires);
@@ -554,7 +559,7 @@ function placeBody(
 ): { readonly items: readonly PlacedNode[]; readonly wires: readonly WireSpec[]; readonly height: number } {
   switch (body.kind) {
     case 'stack': {
-      const placed = placeFlow(body, x, width, top, `${path}.body`, m, false);
+      const placed = placeFlow(body, x, width, top, `${path}.body`, m, undefined);
       return { items: placed.items, wires: placed.wires, height: placed.rect.height };
     }
     case 'swiglu':
@@ -923,9 +928,23 @@ function materialize(
         break;
       }
       case 'note': {
-        const below = to.y >= from.y + from.height;
         const left = to.x + to.width <= from.x;
         const right = to.x >= from.x + from.width;
+        // A note in a side lane is reached through that lane whichever way it
+        // sits vertically, so a leader never cuts down through the main column.
+        if (left || right) {
+          const start = anchorPoint(from, { side: left ? 'left' : 'right' });
+          const end = anchorPoint(to, { side: left ? 'right' : 'left' });
+          const lane = left
+            ? Math.min(start.x, end.x + m.lanes.note)
+            : Math.max(start.x, end.x - m.lanes.note);
+          points =
+            start.y === end.y
+              ? dedupe([start, end])
+              : dedupe([start, { x: lane, y: start.y }, { x: lane, y: end.y }, end]);
+          break;
+        }
+        const below = to.y >= from.y + from.height;
         if (below) {
           const start = anchorPoint(from, { side: 'bottom' });
           const end = anchorPoint(to, { side: 'top' });
@@ -936,15 +955,13 @@ function materialize(
               : dedupe([start, { x: start.x, y: lane }, { x: end.x, y: lane }, end]);
           break;
         }
-        const start = anchorPoint(from, { side: left ? 'left' : 'right' });
-        const end = anchorPoint(to, { side: left || !right ? 'right' : 'left' });
-        const lane = left
-          ? Math.min(start.x, end.x + m.lanes.note)
-          : Math.max(start.x, end.x - m.lanes.note);
+        const start = anchorPoint(from, { side: 'top' });
+        const end = anchorPoint(to, { side: 'bottom' });
+        const lane = Math.min(start.y, end.y + m.lanes.note);
         points =
-          start.y === end.y
+          start.x === end.x
             ? dedupe([start, end])
-            : dedupe([start, { x: lane, y: start.y }, { x: lane, y: end.y }, end]);
+            : dedupe([start, { x: start.x, y: lane }, { x: end.x, y: lane }, end]);
         break;
       }
       case 'residual': {
@@ -1028,9 +1045,13 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
   const rightNotes = doc.notes.filter((note) => note.place === 'right');
   const footerNotes = doc.notes.filter((note) => note.place === 'footer');
 
-  const reserveSide = hasSideOps(doc.main) ? m.columns.side + m.gaps.row : 0;
+  const sideOps = hasSideOps(doc.main);
+  const reserveSide = sideOps ? m.columns.side + m.gaps.row : 0;
   const reserveLeft = leftNotes.length > 0 ? m.columns.note + m.gaps.note : 0;
-  const mainX = m.canvas.marginX + Math.max(reserveSide, reserveLeft);
+  // The side lane sits just outside the left note lane: one reserved lane per
+  // feature, so a side box never shares a column with a note.
+  const laneX = sideOps ? m.canvas.marginX + reserveLeft : undefined;
+  const mainX = m.canvas.marginX + reserveLeft + reserveSide;
   const mainRight = mainX + m.columns.main;
   const rightNoteX = mainRight + m.gaps.detail;
   const detailX =
@@ -1073,7 +1094,7 @@ export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRIC
     m.columns.main,
     contentTop,
     m,
-    false,
+    laneX,
   );
   items.push(...main.items);
   wires.push(...main.wires);
