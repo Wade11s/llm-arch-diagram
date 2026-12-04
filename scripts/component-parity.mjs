@@ -108,6 +108,16 @@ function pairTargets(measurements) {
   }));
 }
 
+function visualRect(measurement, family) {
+  if (family !== 'text' || measurement.textRanges.length === 0) return measurement.rect;
+  const rects = measurement.textRanges.map((range) => range.rect);
+  const x = Math.min(...rects.map((rect) => rect.x));
+  const y = Math.min(...rects.map((rect) => rect.y));
+  const right = Math.max(...rects.map((rect) => rect.x + rect.width));
+  const bottom = Math.max(...rects.map((rect) => rect.y + rect.height));
+  return { x, y, width: right - x, height: bottom - y };
+}
+
 function cssCrop(reference, current, margin) {
   const width = Math.ceil(Math.max(reference.width, current.width) + margin * 2);
   const height = Math.ceil(Math.max(reference.height, current.height) + margin * 2);
@@ -164,23 +174,31 @@ for (const sample of samples) {
     }
     const targetOutput = join(sample.output, id);
     mkdirSync(targetOutput, { recursive: true });
+    const referenceVisual = visualRect(reference, pair.current.family);
+    const currentVisual = visualRect(current, pair.current.family);
+    const delta = (a, b) => ({
+      x: number(a.x - b.x),
+      y: number(a.y - b.y),
+      width: number(a.width - b.width),
+      height: number(a.height - b.height),
+    });
     const row = {
       id,
       family: pair.current.family,
       reference,
       current,
-      delta: {
-        x: number(current.rect.x - reference.rect.x),
-        y: number(current.rect.y - reference.rect.y),
-        width: number(current.rect.width - reference.rect.width),
-        height: number(current.rect.height - reference.rect.height),
-      },
+      delta: delta(current.rect, reference.rect),
+      ...(pair.current.family === 'text' ? {
+        referenceVisual,
+        currentVisual,
+        visualDelta: delta(currentVisual, referenceVisual),
+      } : {}),
     };
     if (pair.current.family !== 'marker') {
-      const crop = cssCrop(reference.rect, current.rect, pair.current.margin);
-      const referenceCrop = pixelCrop(reference.rect, measurements.reference.canvas, referenceImage, crop);
-      const currentCrop = pixelCrop(current.rect, measurements.current.canvas, currentImage, crop);
-      const originalCrop = pixelCrop(reference.rect, measurements.reference.canvas, {
+      const crop = cssCrop(referenceVisual, currentVisual, pair.current.margin);
+      const referenceCrop = pixelCrop(referenceVisual, measurements.reference.canvas, referenceImage, crop);
+      const currentCrop = pixelCrop(currentVisual, measurements.current.canvas, currentImage, crop);
+      const originalCrop = pixelCrop(referenceVisual, measurements.reference.canvas, {
         width: originalImage.width,
         height: measurements.reference.canvas.height * originalScale,
       }, crop);
@@ -234,7 +252,7 @@ for (const sample of samples) {
     '| --- | --- | --- | --- | --- |',
     ...rows.map((row) => row.missing
       ? `| ${row.id} | ${row.family} | MISSING | | |`
-      : `| ${row.id} | ${row.family} | ${Object.values(row.delta).join(', ')} | ${row.pixel?.ae ?? ''} | ${row.pixel?.rmse ?? ''} |`),
+      : `| ${row.id} | ${row.family} | ${Object.values(row.visualDelta ?? row.delta).join(', ')} | ${row.pixel?.ae ?? ''} | ${row.pixel?.rmse ?? ''} |`),
     '',
   ].join('\n');
   writeFileSync(join(sample.output, 'report.md'), table);

@@ -93,7 +93,7 @@ export const COMPONENT_TARGETS = {
     target('badge-shared', 'badge', css('.badge', undefined, 0), key('shared-expert#badge'), 16),
     target('badge-routed', 'badge', css('.badge', undefined, 1), key('routed-expert#badge'), 16),
     target('router', 'node', css('.box', 'Router'), key('moe-router')),
-    target('ellipsis', 'ellipsis', css('g[fill="#000"] rect', undefined, 0), css('[data-key="moe-body#ellipsis"] i', undefined, 0), 40),
+    target('ellipsis', 'ellipsis', css('g[fill="#000"]'), key('moe-body#ellipsis'), 24),
     target('arrow-marker', 'marker', common.deepseek.marker, css('#atlas-arrow-ink')),
     target('arrow-main', 'wire', path('M730 425 L730 368'), css('.atlas-wire--flow[data-from="final-norm"][data-to="output-linear"]'), 34),
     target('arrow-residual', 'wire', path('M730 926 H906 V579 H759'), wire('residual'), 34),
