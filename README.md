@@ -1,13 +1,13 @@
-# atlas-diagram
+# llm-arch-diagram
 
 Semantic LLM architecture diagrams. Describe the model with the
-`atlas-diagram/2` scene API. The package owns placement, geometry checks, and
+`llm-arch-diagram/2` scene API. The package owns placement, geometry checks, and
 one standalone HTML file.
 
 ## Install
 
 ```sh
-bun add atlas-diagram @astryxdesign/core @astryxdesign/theme-neutral
+bun add llm-arch-diagram @astryxdesign/core @astryxdesign/theme-neutral
 ```
 
 `@astryxdesign/core` and `@astryxdesign/theme-neutral` are required peers: the
@@ -23,7 +23,7 @@ and is the source for the generated Skill's authoring example.
 Run the installed example with:
 
 ```sh
-node node_modules/atlas-diagram/examples/tiny-model.mjs .atlas/tiny
+node node_modules/llm-arch-diagram/examples/tiny-model.mjs .atlas/tiny
 ```
 
 It writes `.atlas/tiny/tiny-model.json` and `.atlas/tiny/tiny-model.html` after
@@ -138,20 +138,20 @@ letter or digit and contains letters, digits, `.`, `_`, `:`, or `-`.
 ## CLI
 
 ```sh
-atlas-diagram tiny-model.json tiny-model.html
-cat tiny-model.json | atlas-diagram - - > tiny-model.html
-atlas-diagram --help
+llm-arch-diagram tiny-model.json tiny-model.html
+cat tiny-model.json | llm-arch-diagram - - > tiny-model.html
+llm-arch-diagram --help
 ```
 
 The CLI reads one JSON document, parses it with `parseDiagram`, and renders it
 with `renderDiagram`. With no output path, or `-`, the HTML goes to stdout. A
 rejected document exits 1 and prints every diagnostic as
-`atlas-diagram: <code> at <path>: <message>`. A usage error exits 2.
+`llm-arch-diagram: <code> at <path>: <message>`. A usage error exits 2.
 `JSON.stringify(doc)` writes a valid input. A minimal one:
 
 ```json
 {
-  "spec": "atlas-diagram/2",
+  "spec": "llm-arch-diagram/2",
   "id": "tiny",
   "title": ["Tiny"],
   "palette": { "title": "#0076ba", "accent": "#0076ba", "repeat": "#929292" },
@@ -169,7 +169,7 @@ geometry problems and throws a `DiagramError` that carries every diagnostic.
 
 | Code | Meaning |
 | --- | --- |
-| `spec.unsupported` | `spec` is not `atlas-diagram/2`. |
+| `spec.unsupported` | `spec` is not `llm-arch-diagram/2`. |
 | `field.invalid` | A field has the wrong type or value. |
 | `field.missing` | A required field is absent, such as note text and bullets. |
 | `enum.invalid` | A role, tier, tone, position, or align is outside its union. |
@@ -238,7 +238,7 @@ bun run browser:contract -- --output .pstack/atlas-contract-browser/final
 `check` runs the strict typecheck, the measured font table, the tests, both
 examples, and the golden bytes. `consumer:check` packs the package, installs the
 tarball into `.tmp/consumer`, and uses only public entry points: plain Node
-imports of the root and `atlas-diagram/components/DiagramComponents`, both
+imports of the root and `llm-arch-diagram/components/DiagramComponents`, both
 examples parsed with zero diagnostics and rendered twice to identical bytes
 matching `examples/out`, the packed CLI matched byte for byte, both Astryx docs
 read, the generated Skill asserted, and the packed README checked for the scene

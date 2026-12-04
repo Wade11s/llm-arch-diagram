@@ -142,7 +142,7 @@ export function baseOperator(
   const glyph = operator === 'add' ? '+' : '×';
   const measurement = measureRichText([glyph], fontSize, weight, fontSize);
   const line = measurement.lineBoxes?.[0];
-  if (line === undefined) throw new Error('atlas-diagram: operator line measurement is missing');
+  if (line === undefined) throw new Error('llm-arch-diagram: operator line measurement is missing');
   const ink = TEXT_GLYPH_INK[glyph];
   const scale = fontSize / TEXT_UNITS_PER_EM;
   const advance = advanceOf(glyph, weight) * scale;

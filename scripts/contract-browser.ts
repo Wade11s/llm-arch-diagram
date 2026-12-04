@@ -1,5 +1,5 @@
 /**
- * Browser contract gate for atlas-diagram.
+ * Browser contract gate for llm-arch-diagram.
  * Usage: bun scripts/contract-browser.ts [--output DIR] [--dprs 1,2]
  */
 import { spawnSync } from 'node:child_process';
@@ -160,7 +160,7 @@ for (const scene of rendered.rows) {
 
 const usable = rendered.rows.filter((scene) => scene.error === undefined);
 if (fixtures.status !== 0 || usable.length !== expectedIds.length) {
-  writeFileSync(join(output, 'report.json'), `${JSON.stringify({ schema: 'atlas-diagram.browser-contract/1', dprs, diagnostics }, null, 2)}\n`);
+  writeFileSync(join(output, 'report.json'), `${JSON.stringify({ schema: 'llm-arch-diagram.browser-contract/1', dprs, diagnostics }, null, 2)}\n`);
   for (const entry of diagnostics) process.stderr.write(`${entry.path}: ${entry.message}\n`);
   process.exit(1);
 }
@@ -214,7 +214,7 @@ try {
 for (const entry of browserReport.diagnostics) diagnostics.push(entry);
 
 const deterministicStructure = {
-  schema: 'atlas-diagram.browser-contract/1',
+  schema: 'llm-arch-diagram.browser-contract/1',
   dprs,
   fixtures: usable.map((scene) => ({
     id: scene.id,
@@ -230,7 +230,7 @@ const deterministicStructure = {
 };
 const structureSha256 = createHash('sha256').update(JSON.stringify(deterministicStructure)).digest('hex');
 const reportFile = {
-  schema: 'atlas-diagram.browser-contract/1',
+  schema: 'llm-arch-diagram.browser-contract/1',
   dprs,
   structureSha256,
   fixtures: usable.map((scene) => ({

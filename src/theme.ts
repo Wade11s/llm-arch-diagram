@@ -22,7 +22,7 @@ const SYSTEM_FONT_STACK = '-apple-system, "Helvetica Neue", Arial, sans-serif';
  * {tokensFromTheme}; no custom `--atlas-*` theme token exists.
  */
 export const diagramTheme = defineTheme({
-  name: 'atlas-diagram',
+  name: 'llm-arch-diagram',
   extends: neutralTheme,
   tokens: {
     '--font-family-body': SYSTEM_FONT_STACK,
@@ -102,7 +102,7 @@ export function tokensFromTheme(theme: DiagramTheme = diagramTheme): DiagramToke
   const paint = (name: string): string => {
     const value = tokens[name] ?? '';
     if (value.includes('var(')) {
-      throw new Error(`atlas-diagram: theme token ${name} did not resolve to a literal value`);
+      throw new Error(`llm-arch-diagram: theme token ${name} did not resolve to a literal value`);
     }
     return value;
   };

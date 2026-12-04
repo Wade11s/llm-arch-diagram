@@ -12,7 +12,7 @@ import {
   residual,
   stack,
   swiglu,
-} from 'atlas-diagram';
+} from 'llm-arch-diagram';
 
 export const doc = diagram({
   id: 'tiny-model',

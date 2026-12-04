@@ -517,7 +517,7 @@ export function diagram(input: DiagramInput): DiagramDoc {
   });
 
   return {
-    spec: 'atlas-diagram/2',
+    spec: 'llm-arch-diagram/2',
     id,
     title,
     palette,

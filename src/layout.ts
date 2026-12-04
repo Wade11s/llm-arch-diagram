@@ -253,7 +253,7 @@ class Scene {
     const index = this.nodes.findIndex((node) => node.key === key);
     const own = index >= 0 ? this.nodes[index]?.rect : undefined;
     if (own === undefined) {
-      throw new Error(`atlas-diagram: no placed node for ${key}`);
+      throw new Error(`llm-arch-diagram: no placed node for ${key}`);
     }
     return (index >= 0 ? this.outside[index] : undefined) ?? own;
   }
@@ -333,7 +333,7 @@ class Scene {
     }
 
     if (first === undefined || last === undefined) {
-      throw new Error('atlas-diagram: a flow list is never empty');
+      throw new Error('llm-arch-diagram: a flow list is never empty');
     }
 
     return {

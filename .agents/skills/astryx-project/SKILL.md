@@ -36,7 +36,7 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 
 INTEGRATIONS:
-- `atlas-diagram`: Use the atlas-diagram/2 scene API to author and verify LLM architecture diagrams. The draw-llm-architecture skill has the procedure.
-- `atlas-diagram` skill `draw-llm-architecture`: Use when authoring or changing an LLM architecture diagram with atlas-diagram. Select a semantic recipe, write JSON, repair diagnostics, and verify the rendered structure. Read it with `astryx docs skills/draw-llm-architecture`.
+- `llm-arch-diagram`: Use the llm-arch-diagram/2 scene API to author and verify LLM architecture diagrams. The draw-llm-architecture skill has the procedure.
+- `llm-arch-diagram` skill `draw-llm-architecture`: Use when authoring or changing an LLM architecture diagram with llm-arch-diagram. Select a semantic recipe, write JSON, repair diagnostics, and verify the rendered structure. Read it with `astryx docs skills/draw-llm-architecture`.
 To remove this block, run `astryx init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 <!-- ASTRYX:END -->

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import { DiagramError, parseDiagram, renderDiagram } from '../src/index.ts';
 
-const USAGE = `Usage: atlas-diagram <input.json|-> [output.html|-]
+const USAGE = `Usage: llm-arch-diagram <input.json|-> [output.html|-]
 
 Reads a JSON DiagramDoc and writes one standalone HTML file.
 Use "-" for stdin or stdout. With no output argument the HTML goes to stdout.`;
@@ -32,12 +32,12 @@ function main(argv: readonly string[]): number {
     input = JSON.parse(readInput(inputPath));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`atlas-diagram: cannot read JSON: ${message}\n`);
+    process.stderr.write(`llm-arch-diagram: cannot read JSON: ${message}\n`);
     return 1;
   }
 
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
-    process.stderr.write('atlas-diagram: field.invalid at <root>: expected an object\n');
+    process.stderr.write('llm-arch-diagram: field.invalid at <root>: expected an object\n');
     return 1;
   }
 
@@ -53,13 +53,13 @@ function main(argv: readonly string[]): number {
     if (error instanceof DiagramError) {
       for (const diagnostic of error.diagnostics) {
         process.stderr.write(
-          `atlas-diagram: ${diagnostic.code} at ${diagnostic.path || '<root>'}: ${diagnostic.message}\n`,
+          `llm-arch-diagram: ${diagnostic.code} at ${diagnostic.path || '<root>'}: ${diagnostic.message}\n`,
         );
       }
       return 1;
     }
     const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`atlas-diagram: ${message}\n`);
+    process.stderr.write(`llm-arch-diagram: ${message}\n`);
     return 1;
   }
 }

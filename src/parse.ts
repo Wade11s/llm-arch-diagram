@@ -85,8 +85,8 @@ export function parseDiagram(input: unknown): DiagramDoc {
   const root = readRecord(input, '');
 
   const spec = readText(readField(root, 'spec', ''), 'spec');
-  if (spec !== 'atlas-diagram/2') {
-    fail('spec.unsupported', 'spec', 'expected spec "atlas-diagram/2"');
+  if (spec !== 'llm-arch-diagram/2') {
+    fail('spec.unsupported', 'spec', 'expected spec "llm-arch-diagram/2"');
   }
 
   const id = readText(readField(root, 'id', ''), 'id');

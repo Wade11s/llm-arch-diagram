@@ -141,7 +141,7 @@ const tracked = requireSuccess(run('git', [
   '--others',
   '--exclude-standard',
   '--',
-  'components/atlas-diagram',
+  'components/llm-arch-diagram',
   'images/llama-3-8b.webp',
   'images/deepseek-v3.webp',
   'reproduction/llama-3-8b/workbuddy__hy4flash-free.html',
@@ -176,7 +176,7 @@ const generatedSkill = join(
 );
 const status = requireSuccess(run('git', ['-C', ROOT, 'status', '--short'], undefined));
 const manifest = {
-  schema: 'atlas-diagram.contract-evidence/1',
+  schema: 'llm-arch-diagram.contract-evidence/1',
   recordedAt: new Date().toISOString(),
   commit: requireSuccess(run('git', ['-C', ROOT, 'rev-parse', 'HEAD'], undefined)).stdout.trim(),
   dirty: status.stdout.trim().length > 0,

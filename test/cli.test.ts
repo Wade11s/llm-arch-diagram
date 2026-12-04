@@ -126,7 +126,7 @@ describe('CLI', () => {
 
   test('invalid JSON exits 1 with a readable message', async () => {
     const file = join(workspace, 'broken.json');
-    writeFileSync(file, '{"spec": "atlas-diagram/1", ');
+    writeFileSync(file, '{"spec": "llm-arch-diagram/1", ');
     const result = await run([file]);
 
     expect(result.code).toBe(1);
@@ -182,7 +182,7 @@ describe('CLI', () => {
 
     expect(result.code).toBe(2);
     expect(result.stdout).toBe('');
-    expect(result.stderr).toContain('Usage: atlas-diagram');
+    expect(result.stderr).toContain('Usage: llm-arch-diagram');
     expect(result.stderr).not.toContain('cannot read JSON');
   });
 });

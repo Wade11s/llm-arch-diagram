@@ -4,7 +4,7 @@ export default {
   docs: './docs',
   agentDocs: {
     append: [
-      'Use the atlas-diagram/2 scene API to author and verify LLM architecture diagrams. The draw-llm-architecture skill has the procedure.',
+      'Use the llm-arch-diagram/2 scene API to author and verify LLM architecture diagrams. The draw-llm-architecture skill has the procedure.',
     ],
   },
 };

@@ -3,13 +3,13 @@ export default {
   type: 'component',
   name: 'DiagramComponents',
   displayName: 'Diagram Components',
-  import: 'atlas-diagram/components/DiagramComponents',
+  import: 'llm-arch-diagram/components/DiagramComponents',
   category: 'Data Visualization',
   group: 'Diagram',
   keywords: ['llm architecture diagram', 'model diagram', 'transformer diagram', 'atlas'],
   usage: {
     description:
-      'Pure constructors for the atlas-diagram/2 scene API. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package. Every label is a `RichText` array. Use `bunx astryx docs rich-text` for the `em(text)` and `br()` signatures.',
+      'Pure constructors for the llm-arch-diagram/2 scene API. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the llm-arch-diagram package. Every label is a `RichText` array. Use `bunx astryx docs rich-text` for the `em(text)` and `br()` signatures.',
     bestPractices: [
       {
         guidance: true,

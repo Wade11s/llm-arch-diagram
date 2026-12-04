@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "atlas-diagram",
+      "name": "llm-arch-diagram",
       "devDependencies": {
         "@astryxdesign/cli": "0.7.17",
         "@astryxdesign/core": "0.7.17",
@@ -12,6 +12,14 @@
         "@typescript/typescript6": "^6.0.2",
         "typescript": "^7.0.2",
       },
+      "peerDependencies": {
+        "@astryxdesign/cli": ">=0.7.17",
+        "@astryxdesign/core": "^0.7.17",
+        "@astryxdesign/theme-neutral": "^0.7.17",
+      },
+      "optionalPeers": [
+        "@astryxdesign/cli",
+      ],
     },
   },
   "packages": {

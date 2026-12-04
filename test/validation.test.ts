@@ -103,7 +103,7 @@ function minimalDoc(): DiagramDoc {
 
 function minimalRaw(): Record<string, unknown> {
   return {
-    spec: 'atlas-diagram/2',
+    spec: 'llm-arch-diagram/2',
     id: 'doc',
     title: ['Doc'],
     palette: PALETTE,
@@ -115,7 +115,7 @@ describe('authoring and parsing', () => {
   test('constructors produce branded ids and parseDiagram round-trips the document', () => {
     const doc = minimalDoc();
 
-    expect(doc.spec).toBe('atlas-diagram/2');
+    expect(doc.spec).toBe('llm-arch-diagram/2');
     expect(isNodeId(doc.id)).toBe(true);
     expect(isNodeId(doc.main[0].id)).toBe(true);
     expect(doc.details).toHaveLength(1);
@@ -518,7 +518,7 @@ describe('rich text', () => {
 describe('parser shape checks', () => {
   test('parseDiagram rejects a wrong spec', () => {
     const raw = minimalRaw();
-    raw.spec = 'atlas-diagram/1';
+    raw.spec = 'llm-arch-diagram/1';
 
     expectError(() => parseDiagram(raw), 'spec.unsupported', 'spec');
   });

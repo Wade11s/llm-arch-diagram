@@ -9,7 +9,7 @@ import {
   residual,
   stack,
   swiglu,
-} from 'atlas-diagram';
+} from 'llm-arch-diagram';
 
 export {br, detail, diagram, em, moe, note, operation, residual, stack, swiglu};
 

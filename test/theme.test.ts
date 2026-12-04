@@ -38,7 +38,7 @@ function cloneTheme(tokens: Record<string, string>): DiagramTheme {
 describe('theme token resolution', () => {
   test('the package theme is a real Astryx theme that extends neutral', () => {
     expect(isDefinedTheme(diagramTheme)).toBe(true);
-    expect(diagramTheme.name).toBe('atlas-diagram');
+    expect(diagramTheme.name).toBe('llm-arch-diagram');
     expect(diagramTheme.tokens['--color-text-primary']).toBe('#000000');
     expect(diagramTheme.tokens['--text-large-size']).toBe('34px');
   });

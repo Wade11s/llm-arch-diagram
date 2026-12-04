@@ -1,17 +1,17 @@
 ---
 name: draw-llm-architecture
-description: "Use when authoring or changing an LLM architecture diagram with atlas-diagram. Select a semantic recipe, write JSON, repair diagnostics, and verify the rendered structure."
+description: "Use when authoring or changing an LLM architecture diagram with llm-arch-diagram. Select a semantic recipe, write JSON, repair diagnostics, and verify the rendered structure."
 ---
 
 <!-- ASTRYX:START -->
 <!-- astryx-managed sha256:749733fae3d6ab8f2b44d9ff2eb6628b2c354dc9e45a59cc74570d9004b15f71 -->
 # Draw an LLM architecture diagram
 
-Choose a recipe, author an atlas-diagram/2 document, repair diagnostics, and verify the result.
+Choose a recipe, author an llm-arch-diagram/2 document, repair diagnostics, and verify the result.
 
 ## 1. Choose a recipe
 
-Use atlas-diagram for semantic LLM models, not free-form drawing. Read `bunx astryx component DiagramComponents` for scene constructors and `{@link generic:rich-text}` for emphasis and line breaks. Write `main`, `details`, and `notes` in visual order. Give the document, every node, and every detail part a stable id.
+Use llm-arch-diagram for semantic LLM models, not free-form drawing. Read `bunx astryx component DiagramComponents` for scene constructors and `{@link generic:rich-text}` for emphasis and line breaks. Write `main`, `details`, and `notes` in visual order. Give the document, every node, and every detail part a stable id.
 
 - Use `stack` for a containing or repeated panel. Set `repeat.times` when one panel represents repeated blocks.
 - Use `residual` when an add and a bypass surround operations. Put operations in visual order and attach a side input through `operation.side`.
@@ -39,7 +39,7 @@ import {
   residual,
   stack,
   swiglu,
-} from 'atlas-diagram';
+} from 'llm-arch-diagram';
 
 export const doc = diagram({
   id: 'tiny-model',
@@ -117,7 +117,7 @@ console.log(`${join(output, 'tiny-model.html')}: 0 diagnostics`);
 
 ## 3. Check and repair the recipe
 
-Write JSON with `JSON.stringify(doc)`. Run `atlas-diagram tiny-model.json tiny-model.html`. Read each `code`, `path`, and `message`, repair the document, and rerun. Never patch the generated HTML.
+Write JSON with `JSON.stringify(doc)`. Run `llm-arch-diagram tiny-model.json tiny-model.html`. Read each `code`, `path`, and `message`, repair the document, and rerun. Never patch the generated HTML.
 
 - For `anchor.unknown`, choose an existing target or declare its id. For `id.duplicate`, rename the second declaration without changing its role.
 - For `text.overflow`, shorten the text or add `br()` at a phrase boundary. For `layout.overlap`, change the semantic placement or note position.

@@ -61,7 +61,7 @@ function main(): void {
 
   writeFileSync(
     join(CONSUMER, 'package.json'),
-    `${JSON.stringify({ name: 'atlas-diagram-consumer', private: true, type: 'module' }, null, 2)}\n`,
+    `${JSON.stringify({ name: 'llm-arch-diagram-consumer', private: true, type: 'module' }, null, 2)}\n`,
   );
   run(
     'bun',
@@ -85,7 +85,7 @@ function main(): void {
   copyFileSync(join(ROOT, 'scripts', 'consumer-render.mjs'), join(CONSUMER, 'render.mjs'));
   process.stdout.write(run('node', ['render.mjs', EXAMPLES_OUT, ...slugs], CONSUMER));
 
-  const atlasBin = join(CONSUMER, 'node_modules', '.bin', 'atlas-diagram');
+  const atlasBin = join(CONSUMER, 'node_modules', '.bin', 'llm-arch-diagram');
   for (const slug of slugs) {
     run(atlasBin, [join('docs', `${slug}.json`), join('out', `${slug}.cli.html`)], CONSUMER);
     compareBytes(
@@ -97,9 +97,9 @@ function main(): void {
   }
 
   const help = run(atlasBin, ['--help'], CONSUMER);
-  expectIncludes(help, 'Usage: atlas-diagram', 'packed CLI help');
+  expectIncludes(help, 'Usage: llm-arch-diagram', 'packed CLI help');
   const unknown = spawnSync(atlasBin, ['--unknown-option'], { cwd: CONSUMER, encoding: 'utf8' });
-  if (unknown.status !== 2 || !unknown.stderr.includes('Usage: atlas-diagram')) {
+  if (unknown.status !== 2 || !unknown.stderr.includes('Usage: llm-arch-diagram')) {
     throw new Error(`packed CLI unknown option exited ${String(unknown.status)}`);
   }
   const invalidJson = spawnSync(atlasBin, ['-', '-'], {
@@ -129,16 +129,16 @@ function main(): void {
 
   const constructorAudit = run('bun', ['-e', `
     import {readFileSync} from 'node:fs';
-    const root = await import('atlas-diagram');
-    const {DiagramComponents} = await import('atlas-diagram/components/DiagramComponents');
-    const doc = (await import('./node_modules/atlas-diagram/components/DiagramComponents.doc.mjs')).default;
-    const richText = await import('./node_modules/atlas-diagram/docs/rich-text.doc.mjs');
+    const root = await import('llm-arch-diagram');
+    const {DiagramComponents} = await import('llm-arch-diagram/components/DiagramComponents');
+    const doc = (await import('./node_modules/llm-arch-diagram/components/DiagramComponents.doc.mjs')).default;
+    const richText = await import('./node_modules/llm-arch-diagram/docs/rich-text.doc.mjs');
     const actual = Object.keys(DiagramComponents).sort();
     const documented = [...doc.components, ...richText.RICH_TEXT_FUNCTIONS].map((entry) => entry.name).sort();
     if (JSON.stringify(actual) !== JSON.stringify(documented)) {
       throw new Error(JSON.stringify({actual, documented}));
     }
-    const readme = readFileSync('node_modules/atlas-diagram/README.md', 'utf8');
+    const readme = readFileSync('node_modules/llm-arch-diagram/README.md', 'utf8');
     for (const code of root.DIAGNOSTIC_CODES) {
       if (!readme.includes(code)) throw new Error('README is missing diagnostic ' + code);
     }
@@ -157,7 +157,7 @@ function main(): void {
   expectIncludes(skillDoc, '## 4. Verify the recipe', 'astryx docs');
   expectIncludes(skillDoc, 'palette', 'astryx docs');
   expectIncludes(skillDoc, 'A later detail can anchor to one of those named parts', 'astryx docs');
-  expectExcludes(skillDoc, 'atlas-diagram/1', 'astryx docs');
+  expectExcludes(skillDoc, 'llm-arch-diagram/1', 'astryx docs');
   expectExcludes(skillDoc, 'overrides', 'astryx docs');
   console.log(`astryx docs draw-llm-architecture: ${skillDoc.length} chars`);
 
@@ -167,10 +167,10 @@ function main(): void {
   expectIncludes(richTextDoc, 'br()', 'astryx rich-text docs');
   console.log(`astryx docs rich-text: ${richTextDoc.length} chars`);
 
-  const readme = readFileSync(join(CONSUMER, 'node_modules', 'atlas-diagram', 'README.md'), 'utf8');
-  expectIncludes(readme, 'atlas-diagram/2', 'packed README');
+  const readme = readFileSync(join(CONSUMER, 'node_modules', 'llm-arch-diagram', 'README.md'), 'utf8');
+  expectIncludes(readme, 'llm-arch-diagram/2', 'packed README');
   expectIncludes(readme, 'palette', 'packed README');
-  expectExcludes(readme, 'atlas-diagram/1', 'packed README');
+  expectExcludes(readme, 'llm-arch-diagram/1', 'packed README');
   expectExcludes(readme, 'overrides', 'packed README');
   expectExcludes(readme, 'accent: \'blue\'', 'packed README');
   console.log(`packed README: ${Buffer.byteLength(readme)} bytes`);
@@ -191,7 +191,7 @@ function main(): void {
   expectIncludes(skill, '## 4. Verify the recipe', 'generated skill');
   expectIncludes(skill, 'A later detail can anchor to one of those named parts', 'generated skill');
   expectIncludes(skill, 'palette', 'generated skill');
-  expectExcludes(skill, 'atlas-diagram/1', 'generated skill');
+  expectExcludes(skill, 'llm-arch-diagram/1', 'generated skill');
   expectExcludes(skill, 'place:', 'generated skill');
   console.log(`generated skill ${skillFile}: ${Buffer.byteLength(skill)} bytes`);
 
@@ -199,7 +199,7 @@ function main(): void {
   if (!existsSync(claudeSkillFile)) throw new Error(`astryx init wrote no ${claudeSkillFile}`);
   compareBytes(readFileSync(claudeSkillFile, 'utf8'), skill, 'generated .claude skill');
 
-  const exampleFile = join(CONSUMER, 'node_modules', 'atlas-diagram', 'examples', 'tiny-model.mjs');
+  const exampleFile = join(CONSUMER, 'node_modules', 'llm-arch-diagram', 'examples', 'tiny-model.mjs');
   if (!existsSync(exampleFile)) throw new Error('the packed tiny-model example is missing');
   const exampleSource = readFileSync(exampleFile, 'utf8').trim();
   expectIncludes(skill, exampleSource, 'generated skill executable example');

@@ -1,5 +1,5 @@
 {
-  "name": "atlas-diagram",
+  "name": "llm-arch-diagram",
   "version": "0.1.0",
   "type": "module",
   "description": "Agent-first semantic LLM architecture diagrams",
@@ -16,7 +16,7 @@
   },
   "types": "./dist/src/index.d.ts",
   "bin": {
-    "atlas-diagram": "./dist/cli/render.js"
+    "llm-arch-diagram": "./dist/cli/render.js"
   },
   "files": [
     "dist",

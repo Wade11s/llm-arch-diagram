@@ -11,11 +11,11 @@ export default {
   type: 'generic',
   name: 'draw-llm-architecture',
   title: 'Draw an LLM architecture diagram',
-  description: 'Choose a recipe, author an atlas-diagram/2 document, repair diagnostics, and verify the result.',
+  description: 'Choose a recipe, author an llm-arch-diagram/2 document, repair diagnostics, and verify the result.',
   keywords: ['llm diagram', 'model architecture', 'transformer', 'moe', 'swiglu', 'residual'],
   skill: {
     name: 'draw-llm-architecture',
-    description: 'Use when authoring or changing an LLM architecture diagram with atlas-diagram. Select a semantic recipe, write JSON, repair diagnostics, and verify the rendered structure.',
+    description: 'Use when authoring or changing an LLM architecture diagram with llm-arch-diagram. Select a semantic recipe, write JSON, repair diagnostics, and verify the rendered structure.',
   },
   sections: [
     {
@@ -24,7 +24,7 @@ export default {
       content: [
         {
           type: 'prose',
-          text: 'Use atlas-diagram for semantic LLM models, not free-form drawing. Read `{@command component DiagramComponents}` for scene constructors and `{@link generic:rich-text}` for emphasis and line breaks. Write `main`, `details`, and `notes` in visual order. Give the document, every node, and every detail part a stable id.',
+          text: 'Use llm-arch-diagram for semantic LLM models, not free-form drawing. Read `{@command component DiagramComponents}` for scene constructors and `{@link generic:rich-text}` for emphasis and line breaks. Write `main`, `details`, and `notes` in visual order. Give the document, every node, and every detail part a stable id.',
         },
         {
           type: 'list',
@@ -59,7 +59,7 @@ export default {
       content: [
         {
           type: 'prose',
-          text: 'Write JSON with `JSON.stringify(doc)`. Run `atlas-diagram tiny-model.json tiny-model.html`. Read each `code`, `path`, and `message`, repair the document, and rerun. Never patch the generated HTML.',
+          text: 'Write JSON with `JSON.stringify(doc)`. Run `llm-arch-diagram tiny-model.json tiny-model.html`. Read each `code`, `path`, and `message`, repair the document, and rerun. Never patch the generated HTML.',
         },
         {
           type: 'list',

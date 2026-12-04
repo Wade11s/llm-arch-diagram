@@ -1283,7 +1283,7 @@ try {
 }
 
 const browserReport = {
-  schema: 'atlas-diagram.browser-contract/1',
+  schema: 'llm-arch-diagram.browser-contract/1',
   dprs: DPRS,
   fixtures: FIXTURES.map((fixture) => ({
     id: fixture.id,

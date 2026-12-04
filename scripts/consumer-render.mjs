@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as root from 'atlas-diagram';
-import { DiagramComponents } from 'atlas-diagram/components/DiagramComponents';
+import * as root from 'llm-arch-diagram';
+import { DiagramComponents } from 'llm-arch-diagram/components/DiagramComponents';
 
 const [expectedDir, ...slugs] = process.argv.slice(2);
 if (expectedDir === undefined || slugs.length === 0) {

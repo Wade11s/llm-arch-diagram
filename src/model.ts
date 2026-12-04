@@ -148,7 +148,7 @@ export interface Palette {
 }
 
 export interface DiagramDoc {
-  readonly spec: 'atlas-diagram/2';
+  readonly spec: 'llm-arch-diagram/2';
   readonly id: NodeId;
   readonly title: RichText;
   readonly palette: Palette;
