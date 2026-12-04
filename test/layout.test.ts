@@ -16,6 +16,7 @@ import {
   residual,
   stack,
   swiglu,
+  widthOf,
 } from '../src/index.ts';
 import type {
   DiagramDoc,
@@ -24,6 +25,7 @@ import type {
   PlacedDiagram,
   PlacedNode,
   Rect,
+  RichText,
 } from '../src/index.ts';
 
 const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
@@ -99,6 +101,20 @@ describe('simple main column', () => {
     expect(find(placed, 'short').part.paint).toBe('box');
   });
 
+  test('ordinary multiline boxes reserve the same pitch they render', () => {
+    const one = layoutDiagram(doc([operation({ id: 'a', role: 'generic', label: ['Mixture'] })]));
+    const two = layoutDiagram(doc([
+      operation({ id: 'a', role: 'generic', label: ['Mixture', br(), 'of experts'] }),
+    ]));
+    const single = find(one, 'a').rect;
+    const multi = find(two, 'a');
+    if (multi.part.paint !== 'box') throw new Error('box expected');
+
+    expect(multi.rect.height - single.height).toBe(multi.part.fontSize);
+    expect(multi.part.lineHeight).toBe(multi.part.fontSize);
+    expect(checkPlaced(two)).toEqual([]);
+  });
+
   test('attention grows with its lines and takes the dark fill', () => {
     const one = layoutDiagram(
       doc([operation({ id: 'attn', role: 'attention', label: ['Attention'] })]),
@@ -117,6 +133,30 @@ describe('simple main column', () => {
     const part = find(two, 'attn').part;
     if (part.paint !== 'box') throw new Error('box expected');
     expect(part.tone).toBe('dark');
+  });
+
+  test('attention emphasis inherits the regular weight during measurement', () => {
+    const emphasized = layoutDiagram(doc([
+      operation({
+        id: 'attn',
+        role: 'attention',
+        label: ['Masked ', em('grouped-query'), br(), 'attention'],
+        side: { id: 'rope', label: ['RoPE'] },
+      }),
+    ]));
+    const plain = layoutDiagram(doc([
+      operation({
+        id: 'attn',
+        role: 'attention',
+        label: ['Masked grouped-query', br(), 'attention'],
+        side: { id: 'rope', label: ['RoPE'] },
+      }),
+    ]));
+
+    expect(find(emphasized, 'attn').rect.width).toBe(find(plain, 'attn').rect.width);
+    const side = emphasized.wires.find((wire) => wire.kind === 'side');
+    const [from, to] = side?.points ?? [];
+    expect((to?.x ?? 0) - (from?.x ?? 0)).toBe(DEFAULT_METRICS.gaps.side);
   });
 });
 
@@ -165,10 +205,14 @@ describe('containers', () => {
     expect(count.part.paint).toBe('text');
     expect(count.rect.x + count.rect.width).toBeLessThanOrEqual(panel.x + 12);
     expect(count.rect.y).toBeGreaterThan(panel.y);
+    expect(count.rect.y + count.rect.height).toBe(panel.y + panel.height + 37);
     expect(JSON.stringify(count.part.paint === 'text' ? count.part.runs : [])).toContain('61');
     expect(brace.part.paint).toBe('brace');
     expect(brace.rect.x).toBeGreaterThanOrEqual(panel.x);
-    expect(brace.rect.y + brace.rect.height).toBeLessThanOrEqual(panel.y + panel.height);
+    expect(brace.rect.y).toBe(panel.y + panel.height - 74);
+    expect(brace.rect.width).toBe(36);
+    expect(brace.rect.height).toBe(121);
+    expect(brace.rect.y + brace.rect.height).toBe(panel.y + panel.height + 47);
   });
 
   test('a side input hangs left of its operation on a horizontal connector', () => {
@@ -353,6 +397,51 @@ describe('details', () => {
     expect(find(placed, 'moe-body#ellipsis').part.paint).toBe('ellipsis');
   });
 
+  test('badges keep a fixed pill inside a content-sized attachment slot', () => {
+    const placed = layoutDiagram(sample());
+    const shared = find(placed, 'shared-expert').rect;
+    const routed = find(placed, 'routed-expert').rect;
+    const sharedBadge = find(placed, 'shared-expert#badge').rect;
+    const routedBadge = find(placed, 'routed-expert#badge').rect;
+
+    expect(sharedBadge.width).toBe(DEFAULT_METRICS.node.badgeWidth);
+    expect(routedBadge.width).toBe(DEFAULT_METRICS.node.badgeWidth);
+    expect(shared.x + shared.width - (sharedBadge.x + sharedBadge.width)).toBe(0);
+    const slot = widthOf('256', DEFAULT_METRICS.type.badge, 700) + 14;
+    expect(routedBadge.x).toBe(routed.x + routed.width - slot);
+    expect(routed.x + routed.width - (routedBadge.x + routedBadge.width)).toBe(
+      slot - DEFAULT_METRICS.node.badgeWidth,
+    );
+    expect(checkDiagram(sample())).toEqual([]);
+
+    const raw = JSON.parse(JSON.stringify(sample()));
+    raw.details[1].body.routed.badge = '12345';
+    const diagnostics = checkDiagram(parseDiagram(raw));
+    expect(diagnostics.map((diagnostic) => diagnostic.code)).toContain('text.overflow');
+    expect(diagnostics.find((diagnostic) => diagnostic.code === 'text.overflow')?.path).toBe(
+      'details[1].body.routed.badge',
+    );
+
+    const scaledMetrics = {
+      ...DEFAULT_METRICS,
+      type: { ...DEFAULT_METRICS.type, badge: 34 },
+    };
+    const scaled = layoutDiagram(sample(), scaledMetrics);
+    expect(find(scaled, 'routed-expert#badge').rect.width).toBeGreaterThan(
+      DEFAULT_METRICS.node.badgeWidth,
+    );
+    expect(checkPlaced(scaled, scaledMetrics)).toEqual([]);
+  });
+
+  test('the ellipsis box preserves the declared dot gap', () => {
+    const placed = layoutDiagram(sample());
+    const node = find(placed, 'moe-body#ellipsis');
+    if (node.part.paint !== 'ellipsis') throw new Error('ellipsis expected');
+
+    expect(node.rect.width).toBe(3 * node.part.dot + 2 * node.part.gap);
+    expect(node.rect.height).toBe(node.part.dot);
+  });
+
   test('a detail may anchor a named part inside another detail', () => {
     const value = doc([operation({ id: 'moe', role: 'moe', label: ['MoE'] })], {
       details: [
@@ -451,6 +540,19 @@ describe('notes', () => {
     expect(checkDiagram(value)).toEqual([]);
   });
 
+  test('bullet emphasis uses the regular bullet weight for wrapping', () => {
+    const measure = (bullet: RichText) => {
+      const value = doc([operation({ id: 'a', role: 'norm', label: ['A'] })], {
+        notes: [note({ id: 'list', anchor: 'a', position: 'right', bullets: [bullet] })],
+      });
+      return find(layoutDiagram(value), 'list').rect.width;
+    };
+
+    expect(measure(['but only ', em('1 (shared) + 8 experts'), ' active'])).toBe(
+      measure(['but only 1 (shared) + 8 experts active']),
+    );
+  });
+
   test('two notes with the same request do not overlap', () => {
     const value = doc([operation({ id: 'a', role: 'norm', label: ['A'] })], {
       notes: [
@@ -491,6 +593,7 @@ describe('geometry diagnostics', () => {
         runs: ['Box'],
         fontSize: 34,
         weight: 400,
+        lineHeight: 34,
         inset: 24,
         radius: 30,
       },
@@ -552,6 +655,7 @@ describe('geometry diagnostics', () => {
         runs: ['A label much wider than the box that holds it'],
         fontSize: 34,
         weight: 400,
+        lineHeight: 34,
         inset: 10,
         radius: 30,
       },

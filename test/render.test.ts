@@ -102,7 +102,7 @@ describe('standalone document', () => {
     expect(html).toContain('--atlas-doc-repeat: #ff968d');
     expect(html).toContain('.atlas-panel--repeat { background: var(--atlas-doc-repeat); }');
     expect(html).toContain('.atlas-text--title { color: var(--atlas-doc-title); }');
-    expect(html).toContain('.atlas-node em { font-style: normal; font-weight: 700; color: var(--atlas-doc-accent); }');
+    expect(html).toContain('.atlas-node em { font-style: normal; font-weight: inherit; color: var(--atlas-doc-accent); }');
   });
 
   test('a paint-only theme changes the bytes and not the rectangles', () => {
@@ -323,7 +323,7 @@ describe('paint coverage', () => {
   });
 
   test('a MoE body paints its badges and its ellipsis dots', () => {
-    const html = renderDiagram(
+    const result = renderDiagram(
       doc([operation({ id: 'experts', role: 'moe', label: ['MoE'] })], {
         details: [
           detail({
@@ -339,7 +339,8 @@ describe('paint coverage', () => {
           }),
         ],
       }),
-    ).html;
+    );
+    const html = result.html;
 
     expect(html).toContain('atlas-badge');
     expect(html).toContain('atlas-ellipsis');
@@ -347,6 +348,8 @@ describe('paint coverage', () => {
     expect(html).toContain('>1<');
     expect(html).toContain('>256<');
     expect((html.match(/class="atlas-node atlas-ellipsis"[\s\S]*?<\/div>/) ?? [''])[0].match(/<i /g)).toHaveLength(3);
+    expect(html).toContain('.atlas-ellipsis { justify-content: flex-start; }');
+    expect(html).toMatch(/atlas-ellipsis[^>]*gap: 19px/);
   });
 
   test('a multiply paints its glyph and a repeat paints a brace and a count', () => {
@@ -387,6 +390,26 @@ describe('paint coverage', () => {
     expect(html).toContain('>×<');
     expect(withStack).toContain('atlas-brace');
     expect(withStack).toContain('<em>32</em> ×');
+    const brace = /<div class="atlas-node atlas-brace"[\s\S]*?<\/div>/.exec(withStack)?.[0] ?? '';
+    const path = /<path d="([^"]+)"/.exec(brace)?.[1] ?? '';
+    expect(path.match(/C/g)).toHaveLength(3);
+    expect(path).not.toContain('Q');
+    expect(brace).toContain('width="36" height="121"');
+  });
+
+  test('dashed detail panels paint explicit SVG dash rules', () => {
+    const value = sample();
+    const neutral = rendered(value).html;
+    const accent = renderDiagram({
+      ...value,
+      details: value.details.map((entry) => ({ ...entry, tone: 'accent' as const })),
+    }).html;
+
+    expect(neutral).toContain('<rect data-key="ffn-detail"');
+    expect(neutral).toContain('stroke-dasharray="13 10"');
+    expect(accent).toContain(`stroke="${PALETTE.accent}"`);
+    expect(accent).toContain('stroke-dasharray="13 11"');
+    expect(neutral).not.toContain('<div class="atlas-node atlas-panel atlas-panel--detail');
   });
 });
 
@@ -449,10 +472,29 @@ describe('paint order and text semantics', () => {
     expect(paths.filter((path) => path.includes('marker-end')).length).toBeGreaterThan(0);
   });
 
-  test('the arrow marker is sized in user space', () => {
+  test('the arrow marker is sized in user space and follows the path', () => {
     const html = rendered().html;
 
     expect(html).toContain('markerUnits="userSpaceOnUse"');
+    expect(html).toContain('orient="auto"');
+  });
+
+  test('wires and operators use the reference line endings', () => {
+    const html = rendered().html;
+    const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+
+    expect(declaration(sheet, '.atlas-wire')).toContain('stroke-linecap: butt');
+    expect(declaration(sheet, '.atlas-wire')).toContain('stroke-linejoin: miter');
+    expect(declaration(sheet, '.atlas-operator')).toContain('line-height: 1');
+  });
+
+  test('ordinary boxes use unit line height without flattening attention line pitch', () => {
+    const html = rendered().html;
+    const ordinary = /<div[^>]*data-key="ffn"[^>]*>/.exec(html)?.[0] ?? '';
+    const dark = /<div[^>]*data-key="attn"[^>]*>/.exec(html)?.[0] ?? '';
+
+    expect(ordinary).toContain('line-height: 34px');
+    expect(dark).toContain(`line-height: ${DEFAULT_METRICS.type.line}px`);
   });
 
   test('runs live in one inline wrapper so spaces and br runs keep their meaning', () => {

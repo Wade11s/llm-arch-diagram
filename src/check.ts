@@ -30,8 +30,6 @@ function textLimit(node: PlacedNode, metrics: Metrics): { width: number; height:
         height: node.rect.height - metrics.panel.border * 2,
       };
     }
-    case 'badge':
-      return { width: node.rect.width - 12, height: node.rect.height };
     default:
       return { width: node.rect.width, height: node.rect.height };
   }
@@ -39,6 +37,8 @@ function textLimit(node: PlacedNode, metrics: Metrics): { width: number; height:
 
 function lineHeightOf(node: PlacedNode, metrics: Metrics): number {
   switch (node.part.paint) {
+    case 'box':
+      return node.part.lineHeight;
     case 'note':
       return node.part.lineHeight;
     case 'text':

@@ -269,6 +269,8 @@ export type PlacedPart =
       readonly runs: RichText;
       readonly fontSize: number;
       readonly weight: TextWeight;
+      /** Line pitch shared by layout, text checks, and rendering. */
+      readonly lineHeight: number;
       /** Horizontal padding inside the border, shared with the width check. */
       readonly inset: number;
       /** Corner radius, chosen by the role table. */
@@ -376,7 +378,7 @@ export interface Metrics {
     readonly multiply: number;
     readonly badgeWidth: number;
     readonly badgeHeight: number;
-    readonly ellipsis: { readonly width: number; readonly dot: number; readonly gap: number };
+    readonly ellipsis: { readonly dot: number; readonly gap: number };
     readonly attentionLine: number;
     readonly attentionPad: number;
     readonly detailTitle: number;

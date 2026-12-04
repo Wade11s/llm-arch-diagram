@@ -411,37 +411,5 @@
       "↓": 500
     }
   },
-  "samples": [
-    {
-      "text": "Linear output layer",
-      "size": 33,
-      "weight": 400,
-      "width": 275.05487060546875
-    },
-    {
-      "text": "Masked ",
-      "size": 33,
-      "weight": 400,
-      "width": 126.55497741699219
-    },
-    {
-      "text": "grouped-query",
-      "size": 33,
-      "weight": 700,
-      "width": 233.4749298095703
-    },
-    {
-      "text": "Token embedding layer",
-      "size": 35,
-      "weight": 400,
-      "width": 363.7198791503906
-    },
-    {
-      "text": "Vocabulary size of ",
-      "size": 40,
-      "weight": 700,
-      "width": 357.7598571777344
-    }
-  ],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
 }

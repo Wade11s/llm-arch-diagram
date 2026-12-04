@@ -444,7 +444,7 @@ export interface MeasuredText {
 
 /**
  * Measure rich text the way the renderer lays it out: a `br` run ends a line,
- * an `em` run is measured at the strong weight, and every line is rounded up
+ * an `em` run inherits the surrounding weight, and every line is rounded up
  * independently. A trailing `br` closes the current line and opens no new one.
  */
 export function measureRichText(
@@ -472,7 +472,7 @@ export function measureRichText(
       open = false;
       continue;
     }
-    units += advanceOf(run.em, 700);
+    units += advanceOf(run.em, weight);
     open = true;
   }
   if (open || lines.length === 0) endLine();

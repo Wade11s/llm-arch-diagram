@@ -250,16 +250,20 @@ describe('reference structure', () => {
     expect(value.wires.find((wire) => wire.from === 'dense-blocks-note')?.to).toBe('blocks');
   });
 
-  test('the MoE badges attach to the outside bottom-right corner of their expert', () => {
+  test('the MoE badges use fixed pills in their reference attachment slots', () => {
     const value = placed(deepseekV3);
-    for (const key of ['shared-expert', 'routed-expert']) {
-      const expert = find(value, key).rect;
-      const badge = find(value, `${key}#badge`).rect;
+    const shared = find(value, 'shared-expert').rect;
+    const routed = find(value, 'routed-expert').rect;
+    const sharedBadge = find(value, 'shared-expert#badge').rect;
+    const routedBadge = find(value, 'routed-expert#badge').rect;
 
+    for (const [expert, badge] of [[shared, sharedBadge], [routed, routedBadge]] as const) {
       expect(expert.y + expert.height - badge.y).toBeLessThanOrEqual(8);
       expect(badge.y).toBeLessThanOrEqual(expert.y + expert.height + 2);
-      expect(badge.x + badge.width).toBe(expert.x + expert.width);
+      expect(badge.width).toBe(54);
     }
+    expect(sharedBadge.x + sharedBadge.width).toBe(shared.x + shared.width);
+    expect(routedBadge.x + routedBadge.width).toBe(routed.x + routed.width - 12);
   });
 
   test('no leader in either example carries an arrowhead', () => {

@@ -13,6 +13,7 @@ import { checkPlaced, reject } from './check.ts';
 import type { DiagramTheme, DiagramTokens } from './theme.ts';
 import { diagramTheme, metricsFromTokens, tokensFromTheme } from './theme.ts';
 import { fail } from './model.ts';
+import { bracePath, COMPONENT_RULES } from './visual-rules.ts';
 
 export interface RenderOptions {
   /** An Astryx theme value. The package theme is the default. */
@@ -141,7 +142,7 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
         align-items: center;
       }
       .atlas-runs { display: block; white-space: nowrap; }
-      .atlas-node em { font-style: normal; font-weight: 700; color: var(--atlas-doc-accent); }
+      .atlas-node em { font-style: normal; font-weight: inherit; color: var(--atlas-doc-accent); }
       .atlas-box {
         justify-content: center;
         text-align: center;
@@ -162,12 +163,9 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
       }
       .atlas-panel--outer { background: var(--atlas-panel); }
       .atlas-panel--repeat { background: var(--atlas-doc-repeat); }
-      .atlas-panel--detail { background: var(--atlas-panel); }
-      .atlas-panel--none { background: transparent; }
-      .atlas-panel--accent { border-color: var(--atlas-doc-accent); }
-      .atlas-panel--dashed { border-style: dashed; }
       .atlas-operator {
         justify-content: center;
+        line-height: 1;
         border: var(--atlas-stroke) solid var(--atlas-ink);
         border-radius: 999px;
         background: var(--atlas-surface);
@@ -190,11 +188,11 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens, metrics: Metrics): s
       .atlas-text--title em { color: inherit; }
       .atlas-note { display: block; white-space: nowrap; }
       .atlas-bullet { display: block; white-space: nowrap; }
-      .atlas-ellipsis { justify-content: space-between; }
+      .atlas-ellipsis { justify-content: flex-start; }
       .atlas-ellipsis i { display: block; background: var(--atlas-ink); }
       .atlas-brace { justify-content: center; color: var(--atlas-ink); }
       .atlas-brace svg { display: block; }
-      .atlas-wire { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--atlas-stroke); }
+      .atlas-wire { fill: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-width: var(--atlas-stroke); }
       .atlas-wire--flow,
       .atlas-wire--residual,
       .atlas-wire--side { stroke: var(--atlas-ink); }
@@ -230,12 +228,12 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
     case 'box':
       return `<div class="atlas-node atlas-box ${toneClass(part.tone)}" ${attrs} style="${styleOf(node, [
         ...fontStyle(part),
-        `line-height: ${px(metrics.type.line)}`,
+        `line-height: ${px(part.lineHeight)}`,
         `padding-inline: ${px(part.inset)}`,
         `border-radius: ${px(part.radius)}`,
       ])}">${runsBlock(part.runs)}</div>`;
     case 'panel':
-      return `<div class="atlas-node atlas-panel atlas-panel--${part.fill} atlas-panel--${part.stroke}${part.dashed ? ' atlas-panel--dashed' : ''}" ${attrs} style="${styleOf(node, [
+      return `<div class="atlas-node atlas-panel atlas-panel--${part.fill}" ${attrs} style="${styleOf(node, [
         `border-width: ${px(part.width)}`,
         `border-radius: ${px(part.radius)}`,
       ])}"></div>`;
@@ -273,13 +271,12 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
     case 'brace': {
       const width = Math.max(1, node.rect.width);
       const height = Math.max(1, node.rect.height);
-      const half = Math.round(height / 2);
-      const path = `M ${width} 0 Q 0 0 0 ${half} Q 0 ${height} ${width} ${height}`;
-      return `<div class="atlas-node atlas-brace" ${attrs} style="${styleOf(node, [])}"><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" /></svg></div>`;
+      const path = bracePath(width, height);
+      return `<div class="atlas-node atlas-brace" ${attrs} style="${styleOf(node, [])}"><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true" style="overflow: visible"><path d="${path}" fill="none" stroke="currentColor" stroke-width="${COMPONENT_RULES.brace.stroke}" stroke-linecap="round" /></svg></div>`;
     }
     case 'ellipsis': {
       const dots = `<i style="width: ${px(part.dot)}; height: ${px(part.dot)}"></i>`.repeat(3);
-      return `<div class="atlas-node atlas-ellipsis" ${attrs} style="${styleOf(node, [])}">${dots}</div>`;
+      return `<div class="atlas-node atlas-ellipsis" ${attrs} style="${styleOf(node, [`gap: ${px(part.gap)}`])}">${dots}</div>`;
     }
     case 'none':
       return undefined;
@@ -291,10 +288,21 @@ function renderNode(node: PlacedNode, metrics: Metrics): string | undefined {
 }
 
 function arrowMarker(tokens: DiagramTokens): string {
-  return `<marker id="atlas-arrow-ink" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="21" markerHeight="21" markerUnits="userSpaceOnUse"><path d="M 0 0 L 20 10 L 0 20 Z" fill="${escapeText(tokens.ink)}" /></marker>`;
+  return `<marker id="atlas-arrow-ink" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="21" markerHeight="21" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 20 10 L 0 20 Z" fill="${escapeText(tokens.ink)}" /></marker>`;
 }
 
-function renderSvg(placed: PlacedDiagram, tokens: DiagramTokens): string {
+function detailPanelRects(placed: PlacedDiagram, doc: DiagramDoc, tokens: DiagramTokens): string {
+  return placed.nodes.flatMap((node) => {
+    const part = node.part;
+    if (part.paint !== 'panel' || !part.dashed) return [];
+    const accent = part.stroke === 'accent';
+    const dash = accent ? COMPONENT_RULES.detail.dash.accent : COMPONENT_RULES.detail.dash.neutral;
+    const fill = part.fill === 'none' ? 'none' : tokens.panel.neutral;
+    return [`<rect data-key="${escapeText(node.key)}" data-id="${escapeText(node.id)}" data-kind="${node.kind}" x="${node.rect.x}" y="${node.rect.y}" width="${node.rect.width}" height="${node.rect.height}" rx="${part.radius}" fill="${escapeText(fill)}" stroke="${escapeText(accent ? doc.palette.accent : tokens.ink)}" stroke-width="${part.width}" stroke-dasharray="${dash.join(' ')}" stroke-linecap="butt" stroke-linejoin="miter" />`];
+  }).join('');
+}
+
+function renderSvg(placed: PlacedDiagram, doc: DiagramDoc, tokens: DiagramTokens): string {
   const paths = placed.wires.map((wire) => {
     const commands = wire.points
       .map((entry, index) => `${index === 0 ? 'M' : 'L'} ${Math.round(entry.x)} ${Math.round(entry.y)}`)
@@ -307,7 +315,7 @@ function renderSvg(placed: PlacedDiagram, tokens: DiagramTokens): string {
     return `<path class="atlas-wire atlas-wire--${wire.kind}${wire.accent === true ? ' atlas-wire--accent' : ''}" data-from="${escapeText(wire.from)}" data-to="${escapeText(wire.to)}" d="${commands}"${arrow} />`;
   });
 
-  return `<svg class="atlas-wires" xmlns="http://www.w3.org/2000/svg" width="${placed.width}" height="${placed.height}" viewBox="0 0 ${placed.width} ${placed.height}" role="presentation" aria-hidden="true"><defs>${arrowMarker(tokens)}</defs>${paths.join('')}</svg>`;
+  return `<svg class="atlas-wires" xmlns="http://www.w3.org/2000/svg" width="${placed.width}" height="${placed.height}" viewBox="0 0 ${placed.width} ${placed.height}" role="presentation" aria-hidden="true"><defs>${arrowMarker(tokens)}</defs>${detailPanelRects(placed, doc, tokens)}${paths.join('')}</svg>`;
 }
 
 function renderDocument(
@@ -317,7 +325,7 @@ function renderDocument(
   metrics: Metrics,
 ): string {
   const panels = placed.nodes
-    .filter((node) => node.part.paint === 'panel')
+    .filter((node) => node.part.paint === 'panel' && !node.part.dashed)
     .map((node, index) => ({ node, index }))
     .sort((a, b) => a.node.path.split('.').length - b.node.path.split('.').length || a.index - b.index)
     .map(({ node }) => node);
@@ -336,7 +344,7 @@ function renderDocument(
   </head>
   <body>
     <main class="atlas" style="width: ${px(placed.width)}; height: ${px(placed.height)}" data-spec="${doc.spec}">
-      ${renderSvg(placed, tokens)}
+      ${renderSvg(placed, doc, tokens)}
       ${nodes.join('\n      ')}
     </main>
   </body>

@@ -16,20 +16,14 @@ const result = await page.evaluate(async () => {
     context.font = `${weight} 1000px -apple-system, "Helvetica Neue", Arial, sans-serif`;
     for (const code of codePoints) weights[weight][String.fromCodePoint(code)] = Math.round(context.measureText(String.fromCodePoint(code)).width);
   }
-  const samples = [];
-  for (const [text, size, weight] of [['Linear output layer', 33, 400], ['Masked ', 33, 400], ['grouped-query', 33, 700], ['Token embedding layer', 35, 400], ['Vocabulary size of ', 40, 700]]) {
-    context.font = `${weight} ${size}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
-    samples.push({ text, size, weight, width: context.measureText(text).width });
-  }
   return {
     font: '-apple-system, "Helvetica Neue", Arial, sans-serif',
     source: 'Chromium Canvas measureText with the reference DOM system font stack',
     unitsPerEm: 1000,
     fallbackAdvance: 1000,
     weights,
-    samples,
     userAgent: navigator.userAgent,
   };
 });
 await fs.writeFile(CONFIG.output, JSON.stringify(result, null, 2) + '\n');
-console.log(JSON.stringify({ taskSpaceId: task.spaceId, output: CONFIG.output, samples: result.samples }));
+console.log(JSON.stringify({ taskSpaceId: task.spaceId, output: CONFIG.output }));

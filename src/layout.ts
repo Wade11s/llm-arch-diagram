@@ -23,7 +23,8 @@ import type {
   WireKind,
 } from './model.ts';
 import { DEFAULT_METRICS } from './metrics.ts';
-import { measureRichText, widthOf } from './text-width.ts';
+import { advanceOf, measureRichText, TEXT_UNITS_PER_EM, widthOf } from './text-width.ts';
+import { COMPONENT_RULES } from './visual-rules.ts';
 
 const PLAIN: TextWeight = 400;
 const STRONG: TextWeight = 700;
@@ -365,7 +366,7 @@ class Scene {
     const height =
       node.role === 'attention'
         ? measured.count * this.m.node.attentionLine + this.m.node.attentionPad
-        : ROLES[node.role].height + Math.max(0, measured.count - 1) * this.m.type.line;
+        : ROLES[node.role].height + Math.max(0, measured.count - 1) * this.boxLineHeight(node.role);
     return rect(this.axis - (width >> 1), top, width, height);
   }
 
@@ -382,6 +383,10 @@ class Scene {
 
   private fontSize(role: OperationRole): number {
     return this.m.type.node + ROLES[role].size;
+  }
+
+  private boxLineHeight(role: OperationRole): number {
+    return role === 'attention' ? this.m.node.attentionLine : this.fontSize(role);
   }
 
   private boxWidth(label: RichText, role: OperationRole): number {
@@ -403,6 +408,7 @@ class Scene {
       runs: label,
       fontSize: this.fontSize(role),
       weight: style.weight,
+      lineHeight: this.boxLineHeight(role),
       inset: style.inset,
       radius: style.expert ? this.m.panel.radius.expert : this.m.panel.radius.node,
     };
@@ -416,6 +422,7 @@ class Scene {
       runs: label,
       fontSize: this.fontSize('side'),
       weight: PLAIN,
+      lineHeight: this.boxLineHeight('side'),
       inset: ROLES.side.inset,
       radius: this.m.panel.radius.node,
     };
@@ -556,7 +563,12 @@ class Scene {
       `${stack.id}#count`,
       `${path}.repeat`,
       'decoration',
-      rect(left(panel) - countWidth + 12, bottom(panel) - countHeight + 10, countWidth, countHeight),
+      rect(
+        left(panel) - countWidth + 12,
+        bottom(panel) - countHeight + COMPONENT_RULES.repeat.countBottomOffset,
+        countWidth,
+        countHeight,
+      ),
       {
         paint: 'text',
         runs,
@@ -572,7 +584,12 @@ class Scene {
       `${stack.id}#brace`,
       `${path}.brace`,
       'decoration',
-      rect(left(panel) + 16, bottom(panel) - 128, 26, 116),
+      rect(
+        left(panel) + 16,
+        bottom(panel) - COMPONENT_RULES.brace.bottomOffset,
+        COMPONENT_RULES.brace.width,
+        COMPONENT_RULES.brace.height,
+      ),
       { paint: 'brace' },
     );
   }
@@ -696,6 +713,7 @@ class Scene {
       runs: label,
       fontSize: this.m.type.node - 4,
       weight: PLAIN,
+      lineHeight: this.m.type.node - 4,
       inset: expert ? 18 : 20,
       radius: expert ? this.m.panel.radius.expert : this.m.panel.radius.node,
     };
@@ -816,13 +834,16 @@ class Scene {
     ] as const) {
       this.add(expert.id, expert.id, `${path}.body.${key}`, 'operation', box,
         this.partPart(expert.label, 'muted', true), container);
-      const badgeWidth = Math.max(
-        this.m.node.badgeWidth,
-        widthOf(expert.badge, this.m.type.badge, STRONG) + 14,
+      const badgeWidth = Math.round(
+        (this.m.node.badgeWidth * this.m.type.badge) / DEFAULT_METRICS.type.badge,
+      );
+      const badgeSlot = Math.max(
+        badgeWidth,
+        widthOf(expert.badge, this.m.type.badge, STRONG) + COMPONENT_RULES.badge.slotPadding,
       );
       this.add(expert.id, `${expert.id}#badge`, `${path}.body.${key}.badge`, 'decoration',
         rect(
-          right(box) - badgeWidth,
+          right(box) - badgeSlot,
           bottom(box) - this.m.gaps.badge,
           badgeWidth,
           this.m.node.badgeHeight,
@@ -847,8 +868,9 @@ class Scene {
     }
 
     const dots = this.m.node.ellipsis;
+    const ellipsisWidth = 3 * dots.dot + 2 * dots.gap;
     this.add(body.id, `${body.id}#ellipsis`, `${path}.body.ellipsis`, 'decoration',
-      rect(centerX - (dots.width >> 1), shared.y + expertHeight + 50, dots.width, dots.dot),
+      rect(centerX - (ellipsisWidth >> 1), shared.y + expertHeight + 50, ellipsisWidth, dots.dot),
       { paint: 'ellipsis', dot: dots.dot, gap: dots.gap },
       container,
     );
@@ -1101,8 +1123,8 @@ function wrap(
   weight: TextWeight,
   columnCap: number | undefined,
 ): { text: RichText; widths: number[]; count: number } {
-  const atom = (text: string, strong: boolean): number =>
-    widthOf(text, fontSize, strong ? STRONG : weight);
+  const atom = (text: string): number => advanceOf(text, weight);
+  const capUnits = columnCap === undefined ? undefined : (columnCap * TEXT_UNITS_PER_EM) / fontSize;
   const lines: RichText[] = [];
   let line: (string | { readonly em: string } | { readonly br: true })[] = [];
   let width = 0;
@@ -1114,7 +1136,7 @@ function wrap(
       line.pop();
       last = line[line.length - 1];
     }
-    widths.push(width);
+    widths.push(Math.ceil((width * fontSize) / TEXT_UNITS_PER_EM));
     lines.push(line);
     line = [];
     width = 0;
@@ -1126,14 +1148,14 @@ function wrap(
         finish();
         continue;
       }
-      const measured = atom(run.em, true);
-      if (columnCap !== undefined && width + measured > columnCap && line.length > 0) finish();
+      const measured = atom(run.em);
+      if (capUnits !== undefined && width + measured > capUnits && line.length > 0) finish();
       line.push(run);
       width += measured;
       continue;
     }
     for (const word of run.match(/\s+|\S+/g) ?? []) {
-      const measured = atom(word, false);
+      const measured = atom(word);
       if (word.trim() === '') {
         if (line.length > 0) {
           line.push(word);
@@ -1141,7 +1163,7 @@ function wrap(
         }
         continue;
       }
-      if (columnCap !== undefined && width + measured > columnCap && line.length > 0) finish();
+      if (capUnits !== undefined && width + measured > capUnits && line.length > 0) finish();
       line.push(word);
       width += measured;
     }

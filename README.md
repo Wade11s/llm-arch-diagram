@@ -98,9 +98,10 @@ listed in the component reference:
 
 `palette` holds the three colours the document owns. `title` paints the title,
 `accent` paints `em()` runs, accent detail borders, accent badges, and accent
-wires, and `repeat` fills the repeat tier panel. Ink, the outer grey, the dark
-attention fill, and white text come from the validated Astryx theme. A palette
-value is a six-digit hex colour.
+wires, and `repeat` fills the repeat tier panel. An `em()` run changes colour
+and inherits its font weight from the surrounding text. Ink, the outer grey,
+the dark attention fill, and white text come from the validated Astryx theme.
+A palette value is a six-digit hex colour.
 
 ### Roles and natural size
 
@@ -131,7 +132,8 @@ it.
 Every size follows the content. A stack wraps its children plus the tier inset.
 A detail body is as wide as its parts, and a note is as wide as its longest
 line. The canvas is 2000px wide and its height follows the content, with a
-500px minimum.
+500px minimum. When supplying custom `Metrics`, give the ellipsis `dot` and
+`gap`; the package derives the group width from those values.
 
 ### Detail bodies
 
@@ -274,6 +276,8 @@ bun run check
 bun run consumer:check
 bunx astryx integration verify
 bun run visual:parity -- --output .pstack/atlas-visual-parity/final
+bun run component:parity -- --output .pstack/atlas-component-fidelity/dpr1 --dpr 1
+bun run component:parity -- --output .pstack/atlas-component-fidelity/dpr2 --dpr 2
 ```
 
 `check` runs the strict typecheck, the measured font table, the tests, both
@@ -302,6 +306,12 @@ cannot overrule a structural error.
 
 By default it compares `llama-3-8b` and `deepseek-v3`. Pass
 `--samples <slug,...>` for another set.
+
+`component:parity` adds component crops, text Range bounds, SVG path and marker
+measurements, and four minimal semantic fixtures. It matches reference and
+current components independently, without scaling the diagram to hide local
+size differences. It fails when a target is missing. Pixel metrics remain
+auxiliary to geometry, style, and connection evidence.
 
 ## Limitations
 

@@ -15,7 +15,7 @@ export const DEFAULT_METRICS: Metrics = {
     multiply: 54,
     badgeWidth: 54,
     badgeHeight: 52,
-    ellipsis: { width: 82, dot: 11, gap: 19 },
+    ellipsis: { dot: 11, gap: 19 },
     attentionLine: 40,
     attentionPad: 50,
     detailTitle: 46,
