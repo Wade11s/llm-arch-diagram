@@ -4,6 +4,8 @@ Semantic LLM architecture diagrams. Describe the model with the
 `llm-arch-diagram/2` scene API. The package owns placement, geometry checks, and
 one standalone HTML file.
 
+Why the API has this shape is in [`docs/adr/`](docs/adr/).
+
 ## Install
 
 ```sh

@@ -1,0 +1,9 @@
+# ADRs
+
+Copied from the evidence repository `llm-arch-reproduction` (`components/40-spec/adr/`) when the package moved here. Paths they name under `components/`, `united-astryx/`, `50-layer/`, `.pstack/`, `images/`, and `reproduction/` refer to that repository.
+
+| ADR | Decision | Status |
+|---|---|---|
+| 0001 | One component layer for the 132 canvases; the measurements behind the role table, type sizes, radii, and strokes | accepted |
+| 0002 | A package with a pure core and two ports; the app passes a `Tokens` value in | superseded by 0003 |
+| 0003 | The semantic authoring API: document over builder and TSX, candidate scores, the verification contract | records the `/1` design; the `/2` implementation is the [README](../../README.md) |
