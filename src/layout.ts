@@ -834,12 +834,14 @@ class Scene {
     ] as const) {
       this.add(expert.id, expert.id, `${path}.body.${key}`, 'operation', box,
         this.partPart(expert.label, 'muted', true), container);
-      const badgeWidth = Math.round(
-        (this.m.node.badgeWidth * this.m.type.badge) / DEFAULT_METRICS.type.badge,
+      const badgeText = widthOf(expert.badge, this.m.type.badge, STRONG);
+      const badgeWidth = Math.max(
+        Math.round((this.m.node.badgeWidth * this.m.type.badge) / DEFAULT_METRICS.type.badge),
+        badgeText + 2,
       );
       const badgeSlot = Math.max(
         badgeWidth,
-        widthOf(expert.badge, this.m.type.badge, STRONG) + COMPONENT_RULES.badge.slotPadding,
+        badgeText + COMPONENT_RULES.badge.slotPadding,
       );
       this.add(expert.id, `${expert.id}#badge`, `${path}.body.${key}.badge`, 'decoration',
         rect(

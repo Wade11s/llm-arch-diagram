@@ -397,7 +397,7 @@ describe('details', () => {
     expect(find(placed, 'moe-body#ellipsis').part.paint).toBe('ellipsis');
   });
 
-  test('badges keep a fixed pill inside a content-sized attachment slot', () => {
+  test('badges preserve reference sizes and grow for longer counts', () => {
     const placed = layoutDiagram(sample());
     const shared = find(placed, 'shared-expert').rect;
     const routed = find(placed, 'routed-expert').rect;
@@ -415,12 +415,13 @@ describe('details', () => {
     expect(checkDiagram(sample())).toEqual([]);
 
     const raw = JSON.parse(JSON.stringify(sample()));
-    raw.details[1].body.routed.badge = '12345';
-    const diagnostics = checkDiagram(parseDiagram(raw));
-    expect(diagnostics.map((diagnostic) => diagnostic.code)).toContain('text.overflow');
-    expect(diagnostics.find((diagnostic) => diagnostic.code === 'text.overflow')?.path).toBe(
-      'details[1].body.routed.badge',
+    raw.details[1].body.routed.badge = '1024';
+    const longer = parseDiagram(raw);
+    const longerPlaced = layoutDiagram(longer);
+    expect(find(longerPlaced, 'routed-expert#badge').rect.width).toBeGreaterThan(
+      DEFAULT_METRICS.node.badgeWidth,
     );
+    expect(checkDiagram(longer)).toEqual([]);
 
     const scaledMetrics = {
       ...DEFAULT_METRICS,

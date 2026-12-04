@@ -250,7 +250,7 @@ describe('reference structure', () => {
     expect(value.wires.find((wire) => wire.from === 'dense-blocks-note')?.to).toBe('blocks');
   });
 
-  test('the MoE badges use fixed pills in their reference attachment slots', () => {
+  test('the MoE badges use reference-sized pills in their attachment slots', () => {
     const value = placed(deepseekV3);
     const shared = find(value, 'shared-expert').rect;
     const routed = find(value, 'routed-expert').rect;
