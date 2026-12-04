@@ -8,16 +8,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EXAMPLES } from '../examples/build.ts';
 import * as api from '../src/index.ts';
 import { checkDiagram, layoutDiagram, renderDiagram } from '../src/index.ts';
+import { corpusRoot } from './corpus.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE = resolve(HERE, '..');
-const ROOT = resolve(PACKAGE, '../..');
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string): string => {
   const index = args.indexOf(name);
   return index < 0 ? fallback : args[index + 1] ?? fallback;
 };
-const output = resolve(ROOT, option('--output', '.pstack/atlas-component-contract/current'));
+const output = resolve(PACKAGE, option('--output', '.pstack/atlas-component-contract/current'));
+const CORPUS = corpusRoot(option, PACKAGE);
 mkdirSync(output, { recursive: true });
 
 interface CommandResult {
@@ -133,24 +134,27 @@ const behavior = {
   },
 };
 
-const tracked = requireSuccess(run('git', [
-  '-C',
-  ROOT,
-  'ls-files',
-  '--cached',
-  '--others',
-  '--exclude-standard',
-  '--',
-  'components/llm-arch-diagram',
+const CORPUS_FILES = [
   'images/llama-3-8b.webp',
   'images/deepseek-v3.webp',
   'reproduction/llama-3-8b/workbuddy__hy4flash-free.html',
   'reproduction/deepseek-v3/workbuddy__hy4flash-free.html',
-], undefined));
-const files = tracked.stdout.split('\n').filter(Boolean).sort().map((relative) => ({
+];
+const listFiles = (root: string, paths: readonly string[]): string[] =>
+  requireSuccess(
+    run('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', '--', ...paths], undefined),
+  )
+    .stdout.split('\n')
+    .filter(Boolean);
+const hashOf = (repo: 'package' | 'corpus', root: string, relative: string) => ({
+  repo,
   path: relative,
-  sha256: fileHash(join(ROOT, relative)),
-}));
+  sha256: fileHash(join(root, relative)),
+});
+const files = [
+  ...listFiles(PACKAGE, []).map((relative) => hashOf('package', PACKAGE, relative)),
+  ...listFiles(CORPUS, CORPUS_FILES).map((relative) => hashOf('corpus', CORPUS, relative)),
+].sort((a, b) => a.path.localeCompare(b.path));
 
 const browserScript = `
 const existing = (await listTaskSpaces()).find((space) => space.name === 'atlas-contract-evidence');
@@ -174,13 +178,19 @@ const generatedSkill = join(
   PACKAGE,
   '.tmp/consumer/.agents/skills/draw-llm-architecture/SKILL.md',
 );
-const status = requireSuccess(run('git', ['-C', ROOT, 'status', '--short'], undefined));
+const gitState = (root: string) => {
+  const status = requireSuccess(run('git', ['-C', root, 'status', '--short'], undefined)).stdout;
+  return {
+    commit: requireSuccess(run('git', ['-C', root, 'rev-parse', 'HEAD'], undefined)).stdout.trim(),
+    dirty: status.trim().length > 0,
+    status: status.split('\n').filter(Boolean),
+  };
+};
 const manifest = {
-  schema: 'llm-arch-diagram.contract-evidence/1',
+  schema: 'llm-arch-diagram.contract-evidence/2',
   recordedAt: new Date().toISOString(),
-  commit: requireSuccess(run('git', ['-C', ROOT, 'rev-parse', 'HEAD'], undefined)).stdout.trim(),
-  dirty: status.stdout.trim().length > 0,
-  status: status.stdout.split('\n').filter(Boolean),
+  ...gitState(PACKAGE),
+  corpus: { root: CORPUS, ...gitState(CORPUS) },
   environment: {
     platform: process.platform,
     arch: process.arch,

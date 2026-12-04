@@ -18,10 +18,10 @@ import {
 import type { DiagramDoc } from '../src/index.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, '../../..');
+const PACKAGE = resolve(HERE, '..');
 const args = process.argv.slice(2);
 const outputIndex = args.indexOf('--output');
-const output = resolve(ROOT, outputIndex < 0 ? '.pstack/atlas-component-fidelity/fixtures' : args[outputIndex + 1]);
+const output = resolve(PACKAGE, outputIndex < 0 ? '.pstack/atlas-component-fidelity/fixtures' : args[outputIndex + 1]);
 const palette = { title: '#0076ba', accent: '#ee220c', repeat: '#929292' };
 const base = { palette, notes: [] } as const;
 

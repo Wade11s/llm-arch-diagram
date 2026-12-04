@@ -1,2 +1,7 @@
+node_modules/
 dist/
 .tmp/
+.pstack/
+.agents/
+.claude/
+.DS_Store

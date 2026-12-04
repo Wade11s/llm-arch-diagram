@@ -4,19 +4,20 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { COMPONENT_TARGETS } from './component-targets.mjs';
+import { corpusRoot } from './corpus.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE = resolve(HERE, '..');
-const ROOT = resolve(PACKAGE, '../..');
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const index = args.indexOf(name);
   return index < 0 ? fallback : args[index + 1];
 };
-const output = resolve(ROOT, option('--output', '.pstack/atlas-component-fidelity/components'));
+const output = resolve(PACKAGE, option('--output', '.pstack/atlas-component-fidelity/components'));
 const selected = option('--samples', 'llama-3-8b,deepseek-v3').split(',').filter(Boolean);
-const currentDir = resolve(ROOT, option('--current-dir', join(PACKAGE, 'examples', 'out')));
+const currentDir = resolve(PACKAGE, option('--current-dir', join(PACKAGE, 'examples', 'out')));
 const currentPrefix = option('--current-prefix', '');
+const CORPUS = corpusRoot(option, PACKAGE);
 const dpr = Number(option('--dpr', '1'));
 if (![1, 2].includes(dpr)) throw new Error('--dpr must be 1 or 2');
 const viewport = { width: 2600, height: 2400, dpr };
@@ -24,7 +25,7 @@ const viewport = { width: 2600, height: 2400, dpr };
 function run(command, commandArgs, options = {}) {
   const { quiet = false, ...spawnOptions } = options;
   const result = spawnSync(command, commandArgs, {
-    cwd: ROOT,
+    cwd: PACKAGE,
     encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
     ...spawnOptions,
@@ -55,9 +56,9 @@ const samples = selected.map((slug) => {
   if (!targets) throw new Error(`no component targets for ${slug}`);
   return {
     slug,
-    reference: join(ROOT, 'reproduction', slug, 'workbuddy__hy4flash-free.html'),
+    reference: join(CORPUS, 'reproduction', slug, 'workbuddy__hy4flash-free.html'),
     current: join(currentDir, `${currentPrefix}${slug}.html`),
-    original: join(ROOT, 'images', `${slug}.webp`),
+    original: join(CORPUS, 'images', `${slug}.webp`),
     output: join(output, slug),
     targets,
   };

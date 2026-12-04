@@ -250,6 +250,13 @@ writes `scripts/system-font-advances.json`. `bun run text-width` regenerates
 `src/text-width.ts` from that file, and `bun run text-width:check` fails when
 the two differ.
 
+`visual:parity`, `component:parity`, and `evidence:contract` read the evidence
+corpus: `reproduction/<slug>/workbuddy__hy4flash-free.html` and
+`images/<slug>.webp` in the repository this package was extracted from. That
+repository is not a dependency. `--corpus <dir>` or `LLM_ARCH_CORPUS` names it;
+the default is the sibling checkout `../llm-arch-reproduction`. Outputs go under
+this package's `.pstack/`.
+
 `visual:parity` opens `reproduction/<slug>/workbuddy__hy4flash-free.html` and
 `examples/out/<slug>.html` in ego-browser at 2600x2400 and device pixel ratio 1.
 It crops each screenshot to its native canvas. The original image

@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Agent-first semantic LLM architecture diagrams",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Wade11s/llm-arch-diagram.git"
+  },
+  "bugs": "https://github.com/Wade11s/llm-arch-diagram/issues",
+  "homepage": "https://github.com/Wade11s/llm-arch-diagram#readme",
+  "packageManager": "bun@1.4.5",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",

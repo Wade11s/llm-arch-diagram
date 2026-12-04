@@ -3,23 +3,25 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { corpusRoot } from './corpus.ts';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE = resolve(HERE, '..');
-const ROOT = resolve(PACKAGE, '../..');
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const index = args.indexOf(name);
   return index < 0 ? fallback : args[index + 1];
 };
-const output = resolve(ROOT, option('--output', '.pstack/atlas-visual-parity/baseline'));
+const output = resolve(PACKAGE, option('--output', '.pstack/atlas-visual-parity/baseline'));
 const selected = option('--samples', 'llama-3-8b,deepseek-v3').split(',').filter(Boolean);
-const currentDir = resolve(ROOT, option('--current-dir', join(PACKAGE, 'examples', 'out')));
+const currentDir = resolve(PACKAGE, option('--current-dir', join(PACKAGE, 'examples', 'out')));
 const currentPrefix = option('--current-prefix', '');
+const CORPUS = corpusRoot(option, PACKAGE);
 const viewport = { width: 2600, height: 2400, dpr: 1 };
 
 function run(command, commandArgs, options = {}) {
   const result = spawnSync(command, commandArgs, {
-    cwd: ROOT,
+    cwd: PACKAGE,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
     ...options,
@@ -40,9 +42,9 @@ function image(commandArgs, allowDifference = false) {
 
 const samples = selected.map((slug) => ({
   slug,
-  reference: join(ROOT, 'reproduction', slug, 'workbuddy__hy4flash-free.html'),
+  reference: join(CORPUS, 'reproduction', slug, 'workbuddy__hy4flash-free.html'),
   current: join(currentDir, `${currentPrefix}${slug}.html`),
-  original: join(ROOT, 'images', `${slug}.webp`),
+  original: join(CORPUS, 'images', `${slug}.webp`),
   output: join(output, slug),
 }));
 for (const sample of samples) {

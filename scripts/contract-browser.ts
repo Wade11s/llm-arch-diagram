@@ -10,14 +10,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE = resolve(HERE, '..');
-const ROOT = resolve(PACKAGE, '../..');
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string): string => {
   const index = args.indexOf(name);
   return index < 0 ? fallback : args[index + 1] ?? fallback;
 };
 
-const output = resolve(ROOT, option('--output', '.pstack/atlas-component-contract/browser'));
+const output = resolve(PACKAGE, option('--output', '.pstack/atlas-component-contract/browser'));
 const dprs = option('--dprs', '1,2').split(',').map(Number);
 if (dprs.length !== 2 || !dprs.includes(1) || !dprs.includes(2)) {
   throw new Error('--dprs must be "1,2"');
