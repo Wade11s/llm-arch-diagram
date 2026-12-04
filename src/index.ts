@@ -93,12 +93,7 @@ export { checkDiagram, checkPlaced } from './check.ts';
 export { renderDiagram } from './render.ts';
 export type { RenderOptions } from './render.ts';
 
-export {
-  diagramTheme,
-  metricsFromTokens,
-  mixWithWhite,
-  tokensFromTheme,
-} from './theme.ts';
-export type { DiagramTheme, DiagramTokens } from './theme.ts';
+export { DEFAULT_TOKENS, metricsFromTokens, mixWithWhite } from './theme.ts';
+export type { DiagramTokens } from './theme.ts';
 
 export { TEXT_FALLBACK_ADVANCE, TEXT_UNITS_PER_EM, advanceOf, widthOf } from './text-width.ts';

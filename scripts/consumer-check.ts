@@ -44,11 +44,9 @@ function compareBytes(actual: string, expected: string, what: string): void {
 function main(): void {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as PackageJson;
   const tarballName = `${pkg.name.replace(/^@[^/]+\//, '')}-${pkg.version}.tgz`;
-  const core = pkg.devDependencies['@astryxdesign/core'];
-  const theme = pkg.devDependencies['@astryxdesign/theme-neutral'];
   const cli = pkg.devDependencies['@astryxdesign/cli'];
-  if (core === undefined || theme === undefined || cli === undefined) {
-    throw new Error('package.json must pin the Astryx devDependencies this check installs');
+  if (cli === undefined) {
+    throw new Error('package.json must pin the @astryxdesign/cli version this check installs');
   }
 
   rmSync(CONSUMER, { recursive: true, force: true });
@@ -63,17 +61,12 @@ function main(): void {
     join(CONSUMER, 'package.json'),
     `${JSON.stringify({ name: 'llm-arch-diagram-consumer', private: true, type: 'module' }, null, 2)}\n`,
   );
-  run(
-    'bun',
-    [
-      'add',
-      `./${tarballName}`,
-      `@astryxdesign/cli@${cli}`,
-      `@astryxdesign/core@${core}`,
-      `@astryxdesign/theme-neutral@${theme}`,
-    ],
-    CONSUMER,
-  );
+  run('bun', ['add', `./${tarballName}`, `@astryxdesign/cli@${cli}`], CONSUMER);
+
+  const installedCore = join(CONSUMER, 'node_modules', '@astryxdesign', 'core');
+  if (existsSync(installedCore)) {
+    throw new Error('the consumer installed @astryxdesign/core; the package must render without it');
+  }
 
   const docsDir = join(CONSUMER, 'docs');
   mkdirSync(docsDir, { recursive: true });

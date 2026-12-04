@@ -62,7 +62,7 @@ const scenesSource = `
   const examples = await import(${JSON.stringify(pathToFileURL(join(PACKAGE, 'examples', 'build.ts')).href)});
   const api = await import(${JSON.stringify(pathToFileURL(join(PACKAGE, 'src', 'index.ts')).href)});
   const manifest = JSON.parse(await fs.readFile(${JSON.stringify(join(fixturesDir, 'manifest.json'))}, 'utf8'));
-  const tokens = api.tokensFromTheme(api.diagramTheme);
+  const tokens = api.DEFAULT_TOKENS;
   const rows = [];
   const record = (id, doc, htmlFile, html) => {
     try {
