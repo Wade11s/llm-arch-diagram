@@ -10,16 +10,14 @@ import type {
 } from './model.ts';
 import { layoutDiagram } from './layout.ts';
 import { checkPlaced, reject } from './check.ts';
-import type { DiagramTheme, DiagramTokens } from './theme.ts';
-import { diagramTheme, metricsFromTokens, tokensFromTheme } from './theme.ts';
+import type { DiagramTokens } from './theme.ts';
+import { DEFAULT_TOKENS, metricsFromTokens } from './theme.ts';
 import { fail } from './model.ts';
 
 import { ARROW_MARKER } from './connections.ts';
 
 export interface RenderOptions {
-  /** An Astryx theme value. The package theme is the default. */
-  readonly theme?: DiagramTheme;
-  /** Already-resolved tokens. They win over {theme}. */
+  /** Paint and type values. The package table is the default. */
   readonly tokens?: DiagramTokens;
   /** Geometry. When omitted it follows the type tokens. */
   readonly metrics?: Metrics;
@@ -48,10 +46,10 @@ const CSS_COMMENT = /\/\*|\*\//;
  */
 function assertCssValue(path: string, value: string): string {
   if (value.trim().length === 0) {
-    fail('field.invalid', path, 'a theme token must not be empty');
+    fail('field.invalid', path, 'a token must not be empty');
   }
   if (CSS_UNSAFE.test(value) || CSS_FUNCTION.test(value) || CSS_COMMENT.test(value)) {
-    fail('field.invalid', path, 'a theme token must be a plain CSS value');
+    fail('field.invalid', path, 'a token must be a plain CSS value');
   }
   return value;
 }
@@ -381,7 +379,7 @@ function renderDocument(
  * one HTML file with no external stylesheet, script, or font file.
  */
 export function renderDiagram(doc: DiagramDoc, options: RenderOptions = {}): RenderedDiagram {
-  const tokens = checkedTokens(options.tokens ?? tokensFromTheme(options.theme ?? diagramTheme));
+  const tokens = checkedTokens(options.tokens ?? DEFAULT_TOKENS);
   const metrics = options.metrics ?? metricsFromTokens(tokens);
   const placed = layoutDiagram(doc, metrics);
   const diagnostics: readonly Diagnostic[] = checkPlaced(placed, metrics);

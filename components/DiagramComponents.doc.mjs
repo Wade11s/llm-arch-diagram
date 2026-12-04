@@ -46,7 +46,7 @@ export default {
           name: 'palette',
           type: '{title: string, accent: string, repeat: string}',
           description:
-            'The three document colours, where `title` paints the title, `accent` paints emphasis runs and accent details, and `repeat` fills the repeat tier panel. Ink, the outer grey, and white come from the Astryx theme.',
+            'The three document colours, where `title` paints the title, `accent` paints emphasis runs and accent details, and `repeat` fills the repeat tier panel. Ink, the outer grey, and white come from the package token table.',
           required: true,
         },
         {
@@ -135,7 +135,7 @@ export default {
           name: 'tier',
           type: "'outer' | 'repeat'",
           description:
-            'The panel tier, `outer` for the theme grey and `repeat` for the document repeat colour.',
+            'The panel tier, `outer` for the grey panel and `repeat` for the document repeat colour.',
           required: true,
         },
         {

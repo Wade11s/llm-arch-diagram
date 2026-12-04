@@ -57,7 +57,7 @@ export interface Residual {
 }
 
 /**
- * A nesting tier. The outer tier is the checked theme grey; the repeat tier is
+ * A nesting tier. The outer tier is the grey panel; the repeat tier is
  * the document repeat colour, because it is the one panel an author tints.
  */
 export type StackTier = 'outer' | 'repeat';
@@ -140,7 +140,7 @@ export interface Note {
   readonly bullets?: NonEmpty<RichText>;
 }
 
-/** The three document colours. Everything else comes from the theme. */
+/** The three document colours. Everything else comes from the token table. */
 export interface Palette {
   readonly title: string;
   readonly accent: string;

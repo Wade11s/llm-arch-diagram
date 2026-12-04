@@ -53,9 +53,7 @@
     "check": "bun run typecheck && bun run text-width:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
   },
   "peerDependencies": {
-    "@astryxdesign/cli": ">=0.7.17",
-    "@astryxdesign/core": "^0.7.17",
-    "@astryxdesign/theme-neutral": "^0.7.17"
+    "@astryxdesign/cli": ">=0.7.17"
   },
   "peerDependenciesMeta": {
     "@astryxdesign/cli": {
@@ -65,7 +63,6 @@
   "devDependencies": {
     "@astryxdesign/cli": "0.7.17",
     "@astryxdesign/core": "0.7.17",
-    "@astryxdesign/theme-neutral": "0.7.17",
     "@types/bun": "^1.4.5",
     "@typescript/typescript6": "^6.0.2",
     "typescript": "^7.0.2"

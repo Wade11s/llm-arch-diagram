@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { defineTheme } from '@astryxdesign/core/theme';
 
 import {
   DEFAULT_METRICS,
+  DEFAULT_TOKENS,
   DiagramError,
   br,
   checkDiagram,
   detail,
   diagram,
-  diagramTheme,
   em,
   layoutDiagram,
   moe,
@@ -18,9 +17,8 @@ import {
   renderDiagram,
   stack,
   swiglu,
-  tokensFromTheme,
 } from '../src/index.ts';
-import type { DiagramDoc, DiagramTheme, FlowNode, NonEmpty, RenderedDiagram } from '../src/index.ts';
+import type { DiagramDoc, FlowNode, NonEmpty, RenderedDiagram } from '../src/index.ts';
 
 const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
 
@@ -105,14 +103,11 @@ describe('standalone document', () => {
     expect(html).toContain('.atlas-node em { font-style: normal; font-weight: inherit; color: var(--atlas-doc-accent); }');
   });
 
-  test('a paint-only theme changes the bytes and not the rectangles', () => {
+  test('a paint-only token table changes the bytes and not the rectangles', () => {
     const plain = rendered();
-    const inkTheme: DiagramTheme = defineTheme({
-      name: 'ink',
-      extends: diagramTheme,
-      tokens: { '--color-text-primary': '#112233', '--color-background-muted': '#ABCDEF' },
+    const painted = renderDiagram(sample(), {
+      tokens: { ...DEFAULT_TOKENS, ink: '#112233', panel: { ...DEFAULT_TOKENS.panel, neutral: '#ABCDEF' } },
     });
-    const painted = renderDiagram(sample(), { theme: inkTheme });
 
     expect(JSON.stringify(painted.placed)).toBe(JSON.stringify(plain.placed));
     expect(painted.html).not.toBe(plain.html);
@@ -121,15 +116,12 @@ describe('standalone document', () => {
     expect(plain.html).not.toContain('#112233');
   });
 
-  test('a type theme changes geometry on purpose', () => {
+  test('a type token table changes geometry on purpose', () => {
     const short = doc([operation({ id: 'a', role: 'norm', label: ['A'] })]);
     const plain = renderDiagram(short);
-    const bigTheme: DiagramTheme = defineTheme({
-      name: 'big',
-      extends: diagramTheme,
-      tokens: { '--text-large-size': '40px' },
+    const big = renderDiagram(short, {
+      tokens: { ...DEFAULT_TOKENS, type: { ...DEFAULT_TOKENS.type, node: 40 } },
     });
-    const big = renderDiagram(short, { theme: bigTheme });
 
     expect(JSON.stringify(big.placed)).not.toBe(JSON.stringify(plain.placed));
     expect(big.html).toContain('font-size: 40px');
@@ -144,9 +136,9 @@ describe('standalone document', () => {
     expect(roundTripped.html).toBe(first.html);
   });
 
-  test('layout bytes are stable when the theme is passed explicitly', () => {
-    const first = renderDiagram(sample(), { tokens: tokensFromTheme() });
-    const second = renderDiagram(sample(), { tokens: tokensFromTheme() });
+  test('layout bytes are stable when the token table is passed explicitly', () => {
+    const first = renderDiagram(sample(), { tokens: DEFAULT_TOKENS });
+    const second = renderDiagram(sample(), { tokens: DEFAULT_TOKENS });
     expect(second.html).toBe(first.html);
   });
 });
@@ -263,15 +255,11 @@ describe('reviewed guarantees', () => {
     expect(title).toContain(`height: ${DEFAULT_METRICS.type.titleLine * 2}px`);
   });
 
-  test('a theme token that would break our stylesheet throws before producing HTML', () => {
-    const hostile = defineTheme({
-      name: 'hostile',
-      extends: diagramTheme,
-      tokens: { '--color-text-primary': '#000; } .atlas { display: none } /*' },
-    });
+  test('a token that would break our stylesheet throws before producing HTML', () => {
+    const hostile = { ...DEFAULT_TOKENS, ink: '#000; } .atlas { display: none } /*' };
 
     try {
-      renderDiagram(sample(), { theme: hostile });
+      renderDiagram(sample(), { tokens: hostile });
       throw new Error('expected a DiagramError');
     } catch (error) {
       if (!(error instanceof DiagramError)) throw error;
@@ -281,21 +269,21 @@ describe('reviewed guarantees', () => {
   });
 
   test('a token value supplied directly is guarded the same way', () => {
-    const tokens = { ...tokensFromTheme(), ink: 'red\n}' };
+    const tokens = { ...DEFAULT_TOKENS, ink: 'red\n}' };
 
     expect(() => renderDiagram(sample(), { tokens })).toThrow(DiagramError);
-    expect(() => renderDiagram(sample(), { tokens: { ...tokensFromTheme(), font: 'url(evil)' } })).toThrow(
+    expect(() => renderDiagram(sample(), { tokens: { ...DEFAULT_TOKENS, font: 'url(evil)' } })).toThrow(
       DiagramError,
     );
     expect(() =>
-      renderDiagram(sample(), { tokens: { ...tokensFromTheme(), ink: 'expression(alert(1))' } }),
+      renderDiagram(sample(), { tokens: { ...DEFAULT_TOKENS, ink: 'expression(alert(1))' } }),
     ).toThrow(DiagramError);
-    expect(() => renderDiagram(sample(), { tokens: { ...tokensFromTheme(), ink: '  ' } })).toThrow(
+    expect(() => renderDiagram(sample(), { tokens: { ...DEFAULT_TOKENS, ink: '  ' } })).toThrow(
       DiagramError,
     );
     expect(() =>
       renderDiagram(sample(), {
-        tokens: { ...tokensFromTheme(), panel: { neutral: '</style>', contrast: '#ffffff' } },
+        tokens: { ...DEFAULT_TOKENS, panel: { neutral: '</style>', contrast: '#ffffff' } },
       }),
     ).toThrow(DiagramError);
   });

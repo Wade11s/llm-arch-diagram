@@ -1,24 +1,19 @@
 import { describe, expect, test } from 'bun:test';
 
-import { defineTheme, isDefinedTheme } from '@astryxdesign/core/theme';
-import { resolveThemeTokens } from '@astryxdesign/core/theme/tokens';
-import { neutralTheme } from '@astryxdesign/theme-neutral';
-
 import {
   DEFAULT_METRICS,
+  DEFAULT_TOKENS,
   advanceOf,
   diagram,
-  diagramTheme,
   layoutDiagram,
   metricsFromTokens,
   mixWithWhite,
   operation,
   parseDiagram,
   renderDiagram,
-  tokensFromTheme,
   widthOf,
 } from '../src/index.ts';
-import type { DiagramDoc, DiagramTheme, DiagramTokens } from '../src/index.ts';
+import type { DiagramDoc, DiagramTokens } from '../src/index.ts';
 
 const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
 
@@ -31,91 +26,23 @@ function doc(): DiagramDoc {
   });
 }
 
-function cloneTheme(tokens: Record<string, string>): DiagramTheme {
-  return defineTheme({ name: 'clone', extends: neutralTheme, tokens });
-}
-
-describe('theme token resolution', () => {
-  test('the package theme is a real Astryx theme that extends neutral', () => {
-    expect(isDefinedTheme(diagramTheme)).toBe(true);
-    expect(diagramTheme.name).toBe('llm-arch-diagram');
-    expect(diagramTheme.tokens['--color-text-primary']).toBe('#000000');
-    expect(diagramTheme.tokens['--text-large-size']).toBe('34px');
-  });
-
-  test('tokens are the Astryx resolver values for one explicit mode', () => {
-    const resolved = resolveThemeTokens(diagramTheme, { mode: 'light' });
-    const tokens = tokensFromTheme();
-
-    expect(tokens.mode).toBe('light');
-    expect(tokens.ink).toBe(resolved['--color-text-primary']);
-    expect(tokens.surface).toBe(resolved['--color-background-surface']);
-    expect(tokens.muted).toBe(resolved['--color-data-gray-1']);
-    expect(tokens.onFill).toBe(resolved['--color-on-accent']);
-    expect(tokens.font).toBe(resolved['--font-family-body']);
-    expect(tokens.panel.neutral).toBe(resolved['--color-background-muted']);
-    expect(tokens.panel.contrast).toBe(resolved['--color-data-gray-2']);
-    expect(tokens.stroke).toBe(5);
-    expect(tokens.radius).toEqual({ node: 30, panel: 40, badge: 18 });
-    expect(tokens.type).toEqual({ title: 105, node: 34, badge: 31, note: 38, small: 29 });
-
-    for (const value of [
-      tokens.ink,
-      tokens.surface,
-      tokens.muted,
-      tokens.onFill,
-      tokens.panel.neutral,
-      tokens.panel.contrast,
-    ]) {
-      expect(value.startsWith('#')).toBe(true);
-      expect(value.length).toBe(7);
-    }
-    expect(tokens.font).toContain('Helvetica Neue');
-  });
-
-  test('the neutral theme resolves to neutral values with no local fallback', () => {
-    const tokens = tokensFromTheme(neutralTheme);
-
-    expect(tokens.ink).toBe('#000000');
-    expect(tokens.surface).toBe('#ffffff');
-    expect(tokens.muted).toBe('#F1F4F7');
-    expect(tokens.stroke).toBe(1);
-    expect(tokens.radius).toEqual({ node: 12, panel: 28, badge: 10 });
-    expect(tokens.type).toEqual({ title: 42, node: 17, badge: 12, note: 14, small: 14 });
-  });
-
-  test('a partial theme keeps the neutral values it does not override', () => {
-    const tokens = tokensFromTheme(cloneTheme({ '--color-text-primary': '#222222' }));
-
-    expect(tokens.ink).toBe('#222222');
-    expect(tokens.surface).toBe('#ffffff');
-    expect(tokens.type.node).toBe(17);
-  });
-
-  test('a token that references another token resolves through the Astryx resolver', () => {
-    const tokens = tokensFromTheme(
-      cloneTheme({ '--color-info': 'var(--color-data-categorical-teal)' }),
-    );
-
-    expect(tokens.ink).toBe('#000000');
-    expect(tokens.mode).toBe('light');
-  });
-
-  test('a token cycle stays unresolved and the boundary rejects it', () => {
-    const cycle = defineTheme({
-      name: 'cycle',
-      extends: neutralTheme,
-      tokens: { '--color-text-primary': 'var(--color-text-primary)' },
+describe('default tokens', () => {
+  test('the package table holds the reference paint, type, and lengths', () => {
+    expect(DEFAULT_TOKENS).toEqual({
+      font: '-apple-system, "Helvetica Neue", Arial, sans-serif',
+      ink: '#000000',
+      surface: '#ffffff',
+      muted: '#F1F4F7',
+      onFill: '#FFFFFF',
+      panel: { neutral: '#D5D5D5', contrast: '#5E5E5E' },
+      stroke: 5,
+      radius: { node: 30, panel: 40, badge: 18 },
+      type: { title: 105, node: 34, badge: 31, note: 38, small: 29 },
     });
-
-    expect(resolveThemeTokens(cycle, { mode: 'light' })['--color-text-primary']).toBe(
-      'var(--color-text-primary)',
-    );
-    expect(() => tokensFromTheme(cycle)).toThrow(/--color-text-primary/);
   });
 
   test('the default type tokens reproduce the default metrics exactly', () => {
-    expect(metricsFromTokens(tokensFromTheme(diagramTheme))).toEqual(DEFAULT_METRICS);
+    expect(metricsFromTokens(DEFAULT_TOKENS)).toEqual(DEFAULT_METRICS);
   });
 
   test('mixing toward white is a concrete, deterministic hex value', () => {
@@ -125,17 +52,15 @@ describe('theme token resolution', () => {
   });
 });
 
-describe('theme and geometry', () => {
+describe('tokens and geometry', () => {
   test('every paint token paints without moving a rectangle', () => {
     const plain = layoutDiagram(doc());
-    const tokens = tokensFromTheme(
-      cloneTheme({
-        ...diagramTheme.tokens,
-        '--color-text-primary': '#101820',
-        '--color-background-muted': '#FAFAFA',
-        '--radius-container': '4px',
-      }),
-    );
+    const tokens: DiagramTokens = {
+      ...DEFAULT_TOKENS,
+      ink: '#101820',
+      muted: '#FAFAFA',
+      radius: { ...DEFAULT_TOKENS.radius, node: 4 },
+    };
 
     expect(metricsFromTokens(tokens)).toEqual(DEFAULT_METRICS);
     expect(JSON.stringify(layoutDiagram(doc(), metricsFromTokens(tokens)))).toBe(
@@ -144,15 +69,18 @@ describe('theme and geometry', () => {
   });
 
   test('the stroke token is a geometry token that reaches the panel border', () => {
-    const tokens = tokensFromTheme(cloneTheme({ ...diagramTheme.tokens, '--border-width': '7px' }));
+    const tokens: DiagramTokens = { ...DEFAULT_TOKENS, stroke: 7 };
     const metrics = metricsFromTokens(tokens);
 
     expect(DEFAULT_METRICS.panel.border).toBe(5);
     expect(metrics.panel.border).toBe(7);
   });
 
-  test('a theme with different type tokens changes geometry once', () => {
-    const tokens = tokensFromTheme(cloneTheme({ '--text-large-size': '28px' }));
+  test('a token table with a smaller node type changes geometry once', () => {
+    const tokens: DiagramTokens = {
+      ...DEFAULT_TOKENS,
+      type: { ...DEFAULT_TOKENS.type, node: 28 },
+    };
     const metrics = metricsFromTokens(tokens);
 
     expect(metrics.type.node).toBe(28);
@@ -172,8 +100,8 @@ describe('theme and geometry', () => {
     expect(value.placed.nodes.some((node) => node.part.paint === 'box')).toBe(true);
   });
 
-  test('a caller can supply an already-resolved token set', () => {
-    const tokens: DiagramTokens = { ...tokensFromTheme(), ink: '#112233' };
+  test('a caller can supply its own token table', () => {
+    const tokens: DiagramTokens = { ...DEFAULT_TOKENS, ink: '#112233' };
     expect(renderDiagram(doc(), { tokens }).html).toContain('#112233');
   });
 });

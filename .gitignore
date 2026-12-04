@@ -2,6 +2,7 @@ node_modules/
 dist/
 .tmp/
 .pstack/
+.pi/pstack-models.json
 
 # written by `bunx astryx init --to skills` from docs/*.doc.mjs; the doc is the source
 .agents/skills/draw-llm-architecture/

@@ -9,12 +9,11 @@ Why the API has this shape is in [`docs/adr/`](docs/adr/).
 ## Install
 
 ```sh
-bun add llm-arch-diagram @astryxdesign/core @astryxdesign/theme-neutral
+bun add llm-arch-diagram
 ```
 
-`@astryxdesign/core` and `@astryxdesign/theme-neutral` are required peers: the
-default diagram theme resolves their tokens. `@astryxdesign/cli` 0.7.17 or
-newer is optional and only serves the Astryx commands below.
+The package has no runtime dependency. `@astryxdesign/cli` 0.7.17 or newer is
+an optional peer and only serves the Astryx commands below.
 
 ## Author a document
 
@@ -44,7 +43,7 @@ listed in the component reference:
 `accent` paints `em()` runs, accent detail borders, accent badges, and accent
 wires, and `repeat` fills the repeat tier panel. An `em()` run changes colour
 and inherits its font weight from the surrounding text. Ink, the outer grey,
-the dark attention fill, and white text come from the validated Astryx theme.
+the dark attention fill, and white text come from the package token table.
 A palette value is a six-digit hex colour.
 
 ### Roles and natural size
@@ -67,7 +66,7 @@ stretches to the width of its parent.
 | `generic` | Any other operation. |
 | `side` | The box attached by `operation.side`. |
 
-A `stack` wraps its children. `tier: 'outer'` draws the theme grey panel, and
+A `stack` wraps its children. `tier: 'outer'` draws the grey panel, and
 `tier: 'repeat'` draws the document repeat colour. `repeat: { times }` draws one
 body with a brace and a count at its lower left. A `residual` derives its add
 and bypass from the adjacent structure, so you write only the operations inside
@@ -239,7 +238,8 @@ bun run browser:contract -- --output .pstack/atlas-contract-browser/final
 
 `check` runs the strict typecheck, the measured font table, the tests, both
 examples, and the golden bytes. `consumer:check` packs the package, installs the
-tarball into `.tmp/consumer`, and uses only public entry points: plain Node
+tarball into `.tmp/consumer` beside the Astryx CLI and no other Astryx package,
+and uses only public entry points: plain Node
 imports of the root and `llm-arch-diagram/components/DiagramComponents`, both
 examples parsed with zero diagnostics and rendered twice to identical bytes
 matching `examples/out`, the packed CLI matched byte for byte, both Astryx docs
@@ -290,6 +290,7 @@ auxiliary to geometry, style, and connection evidence.
   the table uses the fallback advance, so widths can drift. The table is
   measured on macOS with Chromium. On another platform, run `bun run
   font:measure` and `bun run text-width` to measure the resolved system font.
-- The theme is Astryx tokens resolved at render time. Styling is limited to the
-  palette, the role table, and `detail.tone`.
+- Paint and type come from one fixed table, `DEFAULT_TOKENS`, which a caller can
+  replace through `renderDiagram(doc, { tokens })`. Styling is limited to that
+  table, the palette, the role table, and `detail.tone`.
 - `0.1.0`: the API is pre-1.0 and may change between minor versions.
