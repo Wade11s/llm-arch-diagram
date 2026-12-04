@@ -1,0 +1,238 @@
+{
+  "spec": "atlas-diagram/2",
+  "id": "routed-encoder",
+  "title": [
+    "Routed Encoder"
+  ],
+  "palette": {
+    "title": "#ee220c",
+    "accent": "#ee220c",
+    "repeat": "#ff968d"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "output",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "times": 6
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "moe-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "norm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "attention-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "attention",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head latent attention"
+                  ],
+                  "side": {
+                    "id": "partial-rope",
+                    "label": [
+                      "Partial RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "norm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "embedding",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "expert-detail",
+      "anchor": "shared-expert",
+      "title": [
+        "Shared expert"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "expert-body",
+        "input": {
+          "id": "expert-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "expert-activation",
+          "label": [
+            "SiLU activation"
+          ]
+        },
+        "gate": {
+          "id": "expert-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "expert-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "moe-detail",
+      "anchor": "moe",
+      "title": [
+        "MoE layer"
+      ],
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "moe-body",
+        "router": {
+          "id": "moe-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "shared-expert",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "routed-expert",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "16"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "heads",
+      "anchor": "attention",
+      "position": "above-right",
+      "align": "end",
+      "text": [
+        {
+          "em": "8"
+        },
+        " heads"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "savings",
+      "anchor": "moe-detail",
+      "position": "below",
+      "align": "end",
+      "text": [
+        {
+          "em": "Resource savings:"
+        }
+      ],
+      "bullets": [
+        [
+          "Model size is ",
+          {
+            "em": "70B"
+          }
+        ],
+        [
+          "Only ",
+          {
+            "em": "8B"
+          },
+          " active"
+        ]
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "context",
+      "anchor": "blocks",
+      "position": "left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "32k"
+        },
+        " tokens"
+      ]
+    }
+  ]
+}

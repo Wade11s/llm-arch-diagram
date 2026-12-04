@@ -9,7 +9,7 @@ export default {
   keywords: ['llm architecture diagram', 'model diagram', 'transformer diagram', 'atlas'],
   usage: {
     description:
-      'Pure constructors for the atlas-diagram/2 scene API. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package. Every label is a `RichText` array: `em(text)` paints one run in the document accent and `br()` starts a new line inside that label.',
+      'Pure constructors for the atlas-diagram/2 scene API. Build a DiagramDoc from these values, then parse, check, lay out, and render it with the atlas-diagram package. Every label is a `RichText` array. Use `bunx astryx docs rich-text` for the `em(text)` and `br()` signatures.',
     bestPractices: [
       {
         guidance: true,
@@ -19,7 +19,7 @@ export default {
       {
         guidance: true,
         description:
-          'Give every node and every detail part a stable id. All ids share one namespace, and any placed id can anchor a detail or a note.',
+          'Give the document, every node, and every detail part a stable id. Main nodes, stack panels, side boxes, detail panels, and detail parts can be anchors. Note ids and detail body ids are not anchors.',
       },
       {
         guidance: false,
@@ -90,7 +90,7 @@ export default {
       name: 'operation',
       displayName: 'operation',
       description:
-        'One operation box in the model column or a detail body. The role picks the natural width band, row height, fill, and type size from the role table.',
+        'One operation box in the model column. The role picks the natural width band, row height, fill, and type size from the role table. Detail bodies use the part inputs of swiglu and moe instead of accepting operation nodes.',
       props: [
         { name: 'id', type: 'string', description: 'Stable node id.', required: true },
         {
@@ -162,7 +162,7 @@ export default {
           name: 'anchor',
           type: 'string',
           description:
-            'Id of the most specific node the detail explains. Use a main operation, side box, another detail panel, or a named part inside a detail, never its own id or a surrounding stack.',
+            'Id of the most specific node the detail explains. Use a main operation, stack, side box, another detail panel, or a named part inside a detail. Do not use its own id, a note id, or a detail body id.',
           required: true,
         },
         { name: 'title', type: 'RichText', description: 'Optional panel title.' },

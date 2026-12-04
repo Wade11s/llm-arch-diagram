@@ -30,6 +30,12 @@ import {
 
 const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;
 
+function requireRecord(value: unknown, path = ''): void {
+  if (!isRecord(value)) {
+    fail('field.invalid', path, 'expected an object');
+  }
+}
+
 export const OPERATION_ROLES = [
   'io',
   'embedding',
@@ -155,6 +161,9 @@ export function readRichText(value: unknown, path: string): RichText {
 }
 
 function requireNonEmpty<T>(value: readonly T[], path: string): NonEmpty<T> {
+  if (!Array.isArray(value)) {
+    fail('field.invalid', path, 'expected an array');
+  }
   if (value.length === 0) {
     fail('children.empty', path, 'expected at least one item');
   }
@@ -189,11 +198,11 @@ export interface OperationInput {
 }
 
 export function operation(input: OperationInput): Operation {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   const role = readEnum(input.role, OPERATION_ROLES, 'role');
   const label = readRichText(input.label, 'label');
-  const attached =
-    input.side === undefined ? undefined : underPath('side', () => readSide(input.side as SideInput, 'side'));
+  const attached = input.side === undefined ? undefined : readSide(input.side, 'side');
 
   return {
     kind: 'operation',
@@ -210,10 +219,14 @@ export interface ResidualInput {
 }
 
 export function residual(input: ResidualInput): Residual {
+  requireRecord(input);
   return {
     kind: 'residual',
     id: readNodeId(input.id, 'id'),
-    children: requireNonEmpty(input.children, 'children'),
+    children: requireNonEmpty(
+      input.children.map((child, index) => underPath(`children[${index}]`, () => operation(child))),
+      'children',
+    ),
   };
 }
 
@@ -225,9 +238,13 @@ export interface StackInput {
 }
 
 export function stack(input: StackInput): Stack {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   const tier = readEnum(input.tier, STACK_TIERS, 'tier');
-  const children = requireNonEmpty(input.children, 'children');
+  const children = requireNonEmpty(
+    input.children.map((child, index) => readFlowNode(child, `children[${index}]`)),
+    'children',
+  );
 
   let repeat: { readonly times: number } | undefined;
   if (input.repeat !== undefined) {
@@ -248,6 +265,24 @@ export function stack(input: StackInput): Stack {
     ...(repeat !== undefined ? { repeat } : {}),
     children,
   };
+}
+
+function readFlowNode(value: unknown, path: string): FlowNode {
+  if (!isRecord(value)) {
+    fail('field.invalid', path, 'expected a flow node object');
+  }
+  return underPath(path, () => {
+    switch (value.kind) {
+      case 'operation':
+        return operation(value as unknown as OperationInput);
+      case 'residual':
+        return residual(value as unknown as ResidualInput);
+      case 'stack':
+        return stack(value as unknown as StackInput);
+      default:
+        return fail('kind.invalid', 'kind', 'expected "operation", "residual", or "stack"');
+    }
+  });
 }
 
 export interface PartInput {
@@ -274,6 +309,7 @@ export interface SwiGLUInput {
 }
 
 export function swiglu(input: SwiGLUInput): SwiGLU {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   return {
     kind: 'swiglu',
@@ -310,6 +346,7 @@ export interface MoEInput {
 }
 
 export function moe(input: MoEInput): MoE {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   return {
     kind: 'moe',
@@ -329,6 +366,7 @@ export interface DetailInput {
 }
 
 export function detail(input: DetailInput): Detail {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   const anchor = readNodeId(input.anchor, 'anchor');
   const tone = readEnum(input.tone, DETAIL_TONES, 'tone');
@@ -378,6 +416,7 @@ export interface NoteInput {
 }
 
 export function note(input: NoteInput): Note {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   const anchor = readNodeId(input.anchor, 'anchor');
   const position = readEnum(input.position, NOTE_POSITIONS, 'position');
@@ -429,16 +468,37 @@ export interface DiagramInput {
 }
 
 export function diagram(input: DiagramInput): DiagramDoc {
+  requireRecord(input);
   const id = readNodeId(input.id, 'id');
   const title = readRichText(input.title, 'title');
   const palette = readPalette(input.palette, 'palette');
   const entrance = input.entrance === undefined ? undefined : readRichText(input.entrance, 'entrance');
-  const main = requireNonEmpty(input.main, 'main');
-  const details = readList(input.details, 'details');
-  const notes = readList(input.notes, 'notes');
+  const main = requireNonEmpty(
+    input.main.map((node, index) => readFlowNode(node, `main[${index}]`)),
+    'main',
+  );
+  const details = readList(input.details, 'details').map((entry, index) =>
+    underPath(`details[${index}]`, () => {
+      requireRecord(entry);
+      if (entry.kind !== 'detail') {
+        fail('kind.invalid', 'kind', 'expected "detail"');
+      }
+      return detail(entry as DetailInput);
+    }),
+  );
+  const notes = readList(input.notes, 'notes').map((entry, index) =>
+    underPath(`notes[${index}]`, () => {
+      requireRecord(entry);
+      if (entry.kind !== 'note') {
+        fail('kind.invalid', 'kind', 'expected "note"');
+      }
+      return note(entry as NoteInput);
+    }),
+  );
 
   const declared = new Map<string, string>();
   const anchors = new Map<string, string>();
+  claimId(declared, id, 'id');
   main.forEach((node, index) => collectFlowIds(node, `main[${index}]`, declared, anchors));
   details.forEach((entry, index) => collectDetailIds(entry, `details[${index}]`, declared, anchors));
   notes.forEach((entry, index) => {

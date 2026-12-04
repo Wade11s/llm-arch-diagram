@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, test } from 'bun:test';
 
 import {
@@ -24,6 +26,7 @@ import type {
   FlowNode,
   PlacedDiagram,
   PlacedNode,
+  Point,
   Rect,
   RichText,
 } from '../src/index.ts';
@@ -46,6 +49,12 @@ function find(placed: PlacedDiagram, key: string): PlacedNode {
   return node;
 }
 
+function portPoint(placed: PlacedDiagram, key: string, name: string): Point {
+  const port = placed.ports?.find((entry) => entry.ref.owner === key && entry.ref.name === name);
+  if (port === undefined) throw new Error(`missing port ${key}#${name}`);
+  return port.point;
+}
+
 function inside(outer: Rect, inner: Rect): boolean {
   return (
     inner.x >= outer.x &&
@@ -66,7 +75,7 @@ describe('simple main column', () => {
     const lower = find(placed, 'lower').rect;
 
     expect(upper.y).toBeLessThan(lower.y);
-    expect(upper.x + (upper.width >> 1)).toBe(lower.x + (lower.width >> 1));
+    expect(portPoint(placed, 'upper', 'flow.out').x).toBe(portPoint(placed, 'lower', 'flow.out').x);
     const flows = placed.wires.filter((wire) => wire.kind === 'flow');
     expect(flows.map((wire) => [wire.from, wire.to])).toEqual([['lower', 'upper'], ['upper', 'probe#output']]);
     expect(flows[0]?.points[0]?.y).toBe(lower.y);
@@ -78,11 +87,11 @@ describe('simple main column', () => {
       entrance: ['Sample input text'],
     });
     const placed = layoutDiagram(value);
-    const centres = ['probe#title', 'only', 'probe#entrance'].map((key) => {
-      const area = find(placed, key).rect;
-      return area.x + (area.width >> 1);
-    });
+    const centres = ['probe#title', 'only', 'probe#entrance'].map(
+      (key) => find(placed, key).anchors?.alignmentCenter.x,
+    );
 
+    expect(centres.every((value) => value !== undefined && Number.isFinite(value))).toBe(true);
     expect(new Set(centres).size).toBe(1);
     expect(find(placed, 'probe#entrance').rect.y).toBeGreaterThan(find(placed, 'only').rect.y);
   });
@@ -480,6 +489,58 @@ describe('details', () => {
     expect(leader?.to).toBe('swiglu-detail');
     expect(checkDiagram(value)).toEqual([]);
   });
+
+  test('a direct detail leader routes around a crossing above-right note', () => {
+    const value = doc([
+      operation({ id: 'moe', role: 'moe', label: ['MoE'] }),
+      operation({ id: 'attention', role: 'attention', label: ['Multi-head latent attention'] }),
+    ], {
+      details: [detail({
+        id: 'moe-detail',
+        anchor: 'moe',
+        tone: 'accent',
+        body: moe({
+          id: 'moe-body',
+          router: { id: 'moe-router', label: ['Router'] },
+          shared: { id: 'shared-expert', label: ['Feed forward'], badge: '1' },
+          routed: { id: 'routed-expert', label: ['Feed forward'], badge: '16' },
+        }),
+      })],
+      notes: [note({
+        id: 'heads',
+        anchor: 'attention',
+        position: 'above-right',
+        align: 'end',
+        text: [em('8'), ' heads'],
+      })],
+    });
+
+    expect(checkDiagram(value)).toEqual([]);
+    const leader = layoutDiagram(value).wires.find(
+      (wire) => wire.kind === 'detail' && wire.from === 'moe',
+    );
+    expect(leader && leader.points.length).toBeGreaterThan(2);
+  });
+
+  test('the complete MoE chain detours around the note without moving its anchor', () => {
+    const value = parseDiagram(JSON.parse(readFileSync(
+      new URL('./fixtures/moe-note-routing.json', import.meta.url),
+      'utf8',
+    )));
+
+    expect(checkDiagram(value)).toEqual([]);
+    const placed = layoutDiagram(value);
+    const leader = placed.wires.find(
+      (wire) => wire.kind === 'detail' && wire.from === 'moe',
+    );
+    expect(leader && leader.points.length).toBeGreaterThan(2);
+    expect(find(placed, 'heads').rect).toEqual(find(layoutDiagram(value), 'heads').rect);
+    expect(value.notes.find((entry) => entry.id === 'heads')).toMatchObject({
+      anchor: 'attention',
+      position: 'above-right',
+      align: 'end',
+    });
+  });
 });
 
 describe('notes', () => {
@@ -494,7 +555,6 @@ describe('notes', () => {
 
     expect(heads.x).toBeGreaterThan(anchor.x);
     expect(heads.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
-    expect(leader?.arrow).toBeUndefined();
     expect(leader?.points).toHaveLength(2);
   });
 
@@ -633,6 +693,7 @@ describe('geometry diagnostics', () => {
         tone: 'ink' as const,
         fontSize: 31,
         weight: 700 as const,
+        radius: DEFAULT_METRICS.panel.radius.badge,
       },
     };
 

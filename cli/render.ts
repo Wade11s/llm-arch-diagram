@@ -20,8 +20,9 @@ function main(argv: readonly string[]): number {
     return 0;
   }
 
-  const [inputPath, outputPath, ...rest] = argv;
-  if (rest.length > 0) {
+  const [inputPath, outputPath] = argv;
+  const unknownOption = argv.some((argument) => argument.startsWith('-') && argument !== '-');
+  if (inputPath === undefined || unknownOption || argv.length > 2) {
     process.stderr.write(`${USAGE}\n`);
     return 2;
   }

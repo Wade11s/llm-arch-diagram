@@ -16,78 +16,20 @@ newer is optional and only serves the Astryx commands below.
 
 ## Author a document
 
-```ts
-import { writeFileSync } from 'node:fs';
-import { br, checkDiagram, detail, diagram, em, note, operation, renderDiagram, residual, stack, swiglu } from 'atlas-diagram';
+Use the semantic constructors to describe the model in visual order. The complete
+executable example is `examples/tiny-model.mjs`. It is included in the package
+and is the source for the generated Skill's authoring example.
 
-const doc = diagram({
-  id: 'tiny-model',
-  title: ['Tiny model'],
-  palette: { title: '#0076ba', accent: '#0076ba', repeat: '#929292' },
-  main: [
-    stack({
-      id: 'decoder',
-      tier: 'outer',
-      children: [
-        operation({ id: 'output', role: 'output', label: ['Linear output layer'] }),
-        stack({
-          id: 'blocks',
-          tier: 'repeat',
-          repeat: { times: 4 },
-          children: [
-            residual({
-              id: 'ffn-residual',
-              children: [
-                operation({ id: 'ffn', role: 'ffn', label: ['Feed forward'] }),
-                operation({ id: 'norm-2', role: 'norm', label: ['RMSNorm 2'] }),
-              ],
-            }),
-            residual({
-              id: 'attention-residual',
-              children: [
-                operation({
-                  id: 'attention',
-                  role: 'attention',
-                  label: ['Masked ', em('grouped-query'), br(), 'attention'],
-                  side: { id: 'rope', label: ['RoPE'] },
-                }),
-                operation({ id: 'norm-1', role: 'norm', label: ['RMSNorm 1'] }),
-              ],
-            }),
-          ],
-        }),
-        operation({ id: 'embedding', role: 'embedding', label: ['Token embedding layer'] }),
-      ],
-    }),
-    operation({ id: 'text', role: 'io', label: ['Tokenized text'] }),
-  ],
-  details: [
-    detail({
-      id: 'ffn-detail',
-      anchor: 'ffn',
-      title: ['Feed forward'],
-      tone: 'neutral',
-      body: swiglu({
-        id: 'swiglu',
-        input: { id: 'swiglu-input', label: ['Linear layer'] },
-        activation: { id: 'swiglu-activation', label: ['SiLU activation'] },
-        gate: { id: 'swiglu-gate', label: ['Linear layer'] },
-        output: { id: 'swiglu-output', label: ['Linear layer'] },
-      }),
-    }),
-  ],
-  notes: [
-    note({ id: 'heads', anchor: 'attention', position: 'above-right', align: 'end', text: [em('32'), ' heads'] }),
-    note({ id: 'context', anchor: 'blocks', position: 'left', text: ['Native context', br(), em('8,192'), ' tokens'] }),
-    note({ id: 'hidden', anchor: 'ffn-detail', position: 'below', align: 'end', text: ['Hidden layer', br(), 'dimension of ', em('14,336')] }),
-  ],
-  entrance: ['Sample input text'],
-});
+Run the installed example with:
 
-const diagnostics = checkDiagram(doc);
-if (diagnostics.length > 0) throw new Error(JSON.stringify(diagnostics, null, 2));
-writeFileSync('tiny-model.html', renderDiagram(doc).html);
+```sh
+node node_modules/atlas-diagram/examples/tiny-model.mjs .atlas/tiny
 ```
+
+It writes `.atlas/tiny/tiny-model.json` and `.atlas/tiny/tiny-model.html` after
+`checkDiagram` returns no diagnostics. The constructor reference is available
+with `bunx astryx component DiagramComponents`. Use `bunx astryx docs rich-text`
+for the `em(text)` and `br()` signatures.
 
 `diagram()` returns a `DiagramDoc`. `main` is the model column in visual order.
 Every detail and note names its anchor by id. Every constructor and argument is
@@ -239,11 +181,22 @@ geometry problems and throws a `DiagramError` that carries every diagnostic.
 | `rich-text.invalid` | A run is not text, `{ em }`, or `{ br: true }`. |
 | `anchor.unknown` | An anchor names no placed node. |
 | `anchor.invalid` | A detail anchors itself. |
-| `layout.overlap` | Two unrelated rectangles overlap. |
-| `layout.outside-canvas` | A rectangle leaves the canvas. |
+| `geometry.invalid` | A coordinate, size, transform, or derived anchor is non-finite, illegal, or inconsistent. |
+| `port.unknown` | A connection names no declared owner and port. |
+| `port.duplicate` | One owner declares the same port name twice. |
+| `port.invalid` | A port kind, direction, forwarding, or input/output role is illegal. |
+| `connection.unresolved` | A connection has no resolved wire or lacks `PortRef` metadata. |
+| `connection.endpoint` | A path endpoint, route point, or finite coordinate differs from its resolved port. |
+| `connection.direction` | A route enters or leaves against the declared port direction. |
+| `connection.marker` | A marker is forbidden, detached, or inconsistent with the path tangent. |
+| `connection.crossing` | A route crosses a solid component or another route without a declared sharing exception. |
+| `layout.overlap` | Two unrelated paint bounds overlap. |
+| `layout.outside-canvas` | A node, route point, or connection paint bounds leaves the canvas. |
 | `text.overflow` | A label needs more width or height than its box allows. |
+| `text.measurement-stale` | A placed text measurement no longer matches its runs, style, or line height. |
 
-Each diagnostic has a code and a document path. `layout.overlap` names the
+Each diagnostic has a code and a document path. The exported `DIAGNOSTIC_CODES`
+array lists the exact runtime codes. `layout.overlap` names the
 rectangle and the one it crosses. `layout.outside-canvas` names the rectangle
 and the canvas. `text.overflow` reports the measured width or height against the
 limit. To repair an overflow, add `br()` at a phrase boundary or shorten the
@@ -278,6 +231,8 @@ bunx astryx integration verify
 bun run visual:parity -- --output .pstack/atlas-visual-parity/final
 bun run component:parity -- --output .pstack/atlas-component-fidelity/dpr1 --dpr 1
 bun run component:parity -- --output .pstack/atlas-component-fidelity/dpr2 --dpr 2
+bun run evidence:contract -- --output .pstack/atlas-contract-evidence/final
+bun run browser:contract -- --output .pstack/atlas-contract-browser/final
 ```
 
 `check` runs the strict typecheck, the measured font table, the tests, both
@@ -287,7 +242,8 @@ imports of the root and `atlas-diagram/components/DiagramComponents`, both
 examples parsed with zero diagnostics and rendered twice to identical bytes
 matching `examples/out`, the packed CLI matched byte for byte, both Astryx docs
 read, the generated Skill asserted, and the packed README checked for the scene
-API. It publishes nothing and replaces only that directory.
+API. It publishes nothing. It replaces `.tmp/consumer` and writes `dist` through the
+package's normal `prepack` build.
 
 `bun run font:measure` remeasures the system font advances with ego-browser and
 writes `scripts/system-font-advances.json`. `bun run text-width` regenerates
@@ -316,7 +272,9 @@ auxiliary to geometry, style, and connection evidence.
 ## Limitations
 
 - One main column with a right detail band. Notes sit around their anchors. No
-  free placement or connector curves.
+  free placement or connector curves. Base component factories are internal.
+  Existing low-level layout types remain available for compatibility, but are
+  not part of the Skill's authoring workflow.
 - A fixed 2000px canvas, no responsive reflow, no interactivity, and no export
   beyond the standalone HTML.
 - Text widths come from a measured system font advance table. A glyph outside

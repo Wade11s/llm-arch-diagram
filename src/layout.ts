@@ -1,127 +1,83 @@
 import type {
-  BoxTone,
+  Connection,
   Detail,
-  DetailBody,
   DiagramDoc,
   FlowNode,
+  MeasuredText,
   Metrics,
   MoE,
   Note,
   Operation,
-  OperationRole,
-  PlacedDiagram,
   PlacedNode,
+  ResolvedDiagram,
   PlacedNodeKind,
-  PlacedPart,
   Point,
+  PortAnchor,
+  PortDecl,
+  PortDirection,
+  PortIO,
+  PortRef,
   Rect,
+  ResolvedPort,
   RichText,
   Stack,
   SwiGLU,
   TextWeight,
-  Wire,
   WireKind,
 } from './model.ts';
 import { DEFAULT_METRICS } from './metrics.ts';
-import { advanceOf, measureRichText, TEXT_UNITS_PER_EM, widthOf } from './text-width.ts';
+import { measureRichText } from './text-width.ts';
 import { COMPONENT_RULES } from './visual-rules.ts';
+import { portKey, portRef, resolveConnections, resolvePorts } from './ports.ts';
+import { paintBoundsOf } from './paint.ts';
+import { anchorsOf } from './anchors.ts';
+import {
+  baseBadge,
+  baseEllipsis,
+  baseNone,
+  baseNote,
+  baseOperator,
+  basePanel,
+  baseText,
+} from './base.ts';
+import type { BaseComponent } from './base.ts';
+import { operationPlacement, WIDTH_SLACK } from './composites/operation.ts';
+import { detailBodySize, detailBox, detailDetours, measureDetailBody } from './composites/detail.ts';
+import type { BodyMeasurement } from './composites/detail.ts';
+import { swigluPlacement } from './composites/swiglu.ts';
+import { moePlacement } from './composites/moe.ts';
+import {
+  avoidNote,
+  horizontalNoteRoute,
+  measureNote,
+  noteRect,
+  verticalNoteRoute,
+} from './composites/note.ts';
+import { repeatPlacements, stackPanel } from './composites/stack.ts';
+import { residualTap } from './composites/residual.ts';
+import type { ResidualRecord } from './composites/residual.ts';
+import { centeredOrigin, snappedCenterOf } from './relations.ts';
+import {
+  axisOf,
+  bottom,
+  left,
+  point,
+  rect,
+  right,
+  routeIsClear,
+  routesCross,
+  union,
+} from './geometry.ts';
 
 const PLAIN: TextWeight = 400;
 const STRONG: TextWeight = 700;
 
-const WIDTH_SLACK = 8;
-
-const DETAIL_BODY_PAD = 42;
-
-const ROW_GAP = 84;
-const SWIGLU_PAD = 38;
-const SWIGLU_GATE_GAP = 24;
-const MOE_PAD = 18;
-const MOE_EXPERT_GAP = 112;
-const MOE_EXPERT_MIN_WIDTH = 252;
-
-interface OperationVisualRule {
-  readonly size: number;
-  readonly weight: TextWeight;
-  readonly height: number;
-  readonly minWidth: number;
-  readonly inset: number;
-  readonly tone: BoxTone;
-  readonly expert: boolean;
-}
-
-const ROLES: Readonly<Record<OperationRole, OperationVisualRule>> = {
-  io: { size: -2, weight: PLAIN, height: 63, minWidth: 255, inset: 24, tone: 'plain', expert: false },
-  embedding: { size: 1, weight: PLAIN, height: 68, minWidth: 385, inset: 0, tone: 'plain', expert: false },
-  norm: { size: 0, weight: PLAIN, height: 65, minWidth: 254, inset: 0, tone: 'plain', expert: false },
-  attention: { size: 0, weight: PLAIN, height: 130, minWidth: 350, inset: 0, tone: 'dark', expert: false },
-  ffn: { size: 0, weight: PLAIN, height: 63, minWidth: 254, inset: 20, tone: 'muted', expert: false },
-  moe: { size: -2, weight: PLAIN, height: 61, minWidth: 254, inset: 20, tone: 'muted', expert: false },
-  router: { size: -4, weight: PLAIN, height: 66, minWidth: 148, inset: 18, tone: 'accent', expert: true },
-  expert: { size: -5, weight: PLAIN, height: 60, minWidth: 252, inset: 18, tone: 'muted', expert: true },
-  output: { size: 0, weight: PLAIN, height: 63, minWidth: 255, inset: 0, tone: 'plain', expert: false },
-  generic: { size: -2, weight: PLAIN, height: 65, minWidth: 255, inset: 24, tone: 'plain', expert: false },
-  side: { size: 0, weight: PLAIN, height: 65, minWidth: 225, inset: 0, tone: 'plain', expert: false },
-};
-
-function rect(x: number, y: number, width: number, height: number): Rect {
-  return { x, y, width, height };
-}
-
-function left(area: Rect): number {
-  return area.x;
-}
-
-function right(area: Rect): number {
-  return area.x + area.width;
-}
-
-function bottom(area: Rect): number {
-  return area.y + area.height;
-}
-
-function axisOf(area: Rect): number {
-  return area.x + (area.width >> 1);
-}
-
-function point(x: number, y: number): Point {
-  return { x: Math.round(x), y: Math.round(y) };
-}
-
-function crosses(first: Rect, second: Rect): boolean {
-  return (
-    Math.max(first.x, second.x) < Math.min(right(first), right(second)) &&
-    Math.max(first.y, second.y) < Math.min(bottom(first), bottom(second))
-  );
-}
-
-function union(first: Rect, second: Rect): Rect {
-  const x = Math.min(first.x, second.x);
-  const y = Math.min(first.y, second.y);
-  return rect(
-    x,
-    y,
-    Math.max(right(first), right(second)) - x,
-    Math.max(bottom(first), bottom(second)) - y,
-  );
-}
-
 interface FlowItem {
   readonly id: string;
-  readonly head: Point;
-  readonly tail: Point;
+  readonly head: PortRef;
+  readonly tail: PortRef;
   readonly rect: Rect;
   readonly open?: ResidualRecord;
-}
-
-interface ResidualRecord {
-  readonly id: string;
-  readonly key: string;
-  readonly sum: Rect;
-  readonly tail: Point;
-  laneX?: number;
-  visibleFloor?: number;
-  connectorY?: number;
 }
 
 /**
@@ -132,7 +88,7 @@ interface ResidualRecord {
  * band. Every size is content derived: a box measures its text, a panel measures
  * its children, and a note measures its own lines.
  */
-export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRICS): PlacedDiagram {
+export function layoutDiagram(doc: DiagramDoc, metrics: Metrics = DEFAULT_METRICS): ResolvedDiagram {
   return new Scene(doc, metrics).build();
 }
 
@@ -140,7 +96,9 @@ class Scene {
   private readonly doc: DiagramDoc;
   private readonly m: Metrics;
   private readonly nodes: PlacedNode[] = [];
-  private readonly wires: Wire[] = [];
+  private readonly connections: Connection[] = [];
+  private readonly portDeclarations: PortDecl[] = [];
+  private readonly portPaths = new Map<string, string>();
   private readonly byKey = new Map<string, PlacedNode>();
   private readonly outside: (Rect | undefined)[] = [];
   private readonly residuals: ResidualRecord[] = [];
@@ -155,26 +113,41 @@ class Scene {
     this.axis = metrics.canvas.axis;
   }
 
-  build(): PlacedDiagram {
+  build(): ResolvedDiagram {
+    this.add(this.doc.id, this.doc.id, '', 'decoration', rect(0, 0, 0, 0), baseNone());
     const title = this.placeTitle();
     const top = Math.max(this.m.canvas.top, bottom(title) + this.m.gaps.band);
     const main = this.placeList(this.doc.main, top, 'main', undefined);
-    const first = this.doc.main[0];
-    this.wire(first.id, `${this.doc.id}#output`, 'flow', [
-      main.head,
-      point(this.axis, top - 70),
-    ]);
+    const documentOutput = this.declarePort(
+      this.doc.id,
+      'output',
+      'main',
+      { kind: 'point', at: { x: this.axis, y: top - 70 } },
+      'none',
+      'in',
+    );
+    this.connect(main.head, documentOutput, 'flow');
     this.placeEntrance(main);
     this.placeDetails(top);
     this.placeNotes();
     this.finishResiduals();
 
+    const resolvedPorts = resolvePorts(this.portDeclarations, this.nodes);
+    this.detourDetailLeaders(resolvedPorts.ports);
+    const resolvedConnections = resolveConnections(
+      this.connections,
+      resolvedPorts.ports,
+      this.m.panel.border,
+    );
     const content = this.nodes.reduce((max, node) => Math.max(max, bottom(node.rect)), 0);
     return {
       width: this.m.canvas.width,
       height: Math.max(content + this.m.canvas.bottom, this.m.canvas.top * 2),
       nodes: this.nodes,
-      wires: this.wires,
+      wires: resolvedConnections.wires,
+      ports: resolvedPorts.ports,
+      connections: this.connections,
+      diagnostics: [...resolvedPorts.diagnostics, ...resolvedConnections.diagnostics],
     };
   }
 
@@ -184,22 +157,33 @@ class Scene {
     path: string,
     kind: PlacedNodeKind,
     area: Rect,
-    part: PlacedPart,
+    component: BaseComponent,
     container?: Rect,
   ): PlacedNode {
+    const part = component.part;
+    const paint = paintBoundsOf(part, area);
+    const transform = { x: container?.x ?? 0, y: container?.y ?? 0 };
+    const localRect = container === undefined
+      ? area
+      : rect(area.x - container.x, area.y - container.y, area.width, area.height);
     const node: PlacedNode = {
       key,
       id: id as PlacedNode['id'],
       path,
       kind,
       rect: area,
+      intrinsic: component.intrinsic,
+      localRect,
+      transform,
+      paintRect: paint,
+      anchors: anchorsOf(part, area, paint),
       part,
     };
     this.nodes.push(node);
     this.byKey.set(key, node);
     this.outside.push(container);
     if (part.paint !== 'none' && part.paint !== 'note') {
-      this.solids.push(area);
+      this.solids.push(paint);
     }
     if (part.paint === 'note') {
       this.noteRects.push(area);
@@ -207,21 +191,57 @@ class Scene {
     return node;
   }
 
-  private wire(
-    from: string,
-    to: string,
+  private declarePort(
+    owner: string,
+    name: string,
+    path: string,
+    anchor: PortAnchor,
+    direction: PortDirection,
+    io: PortIO,
+    kinds: readonly WireKind[] = ['flow'],
+    precision?: 'floor' | 'round',
+    marker?: 'never',
+  ): PortRef {
+    const ref = portRef(owner, name);
+    this.portDeclarations.push({
+      ref,
+      path,
+      anchor,
+      direction,
+      io,
+      kinds,
+      ...(precision === undefined ? {} : { precision }),
+      ...(marker === undefined ? {} : { marker }),
+    });
+    this.portPaths.set(portKey(ref), path);
+    return ref;
+  }
+
+  private flowPorts(owner: string, path: string): { readonly out: PortRef; readonly in: PortRef } {
+    return {
+      out: this.declarePort(owner, 'flow.out', path, { kind: 'edge', edge: 'top' }, 'up', 'out', ['flow'], 'floor'),
+      in: this.declarePort(owner, 'flow.in', path, { kind: 'edge', edge: 'bottom' }, 'down', 'in', ['flow'], 'floor'),
+    };
+  }
+
+  private connect(
+    from: PortRef,
+    to: PortRef,
     kind: WireKind,
-    points: readonly Point[],
+    via: readonly Point[] = [],
     accent = false,
     arrow = true,
+    shared = false,
   ): void {
-    this.wires.push({
+    this.connections.push({
       from,
       to,
       kind,
-      points: points.map((entry) => point(entry.x, entry.y)),
+      path: this.portPaths.get(portKey(from)) ?? `connections[${this.connections.length}]`,
+      via,
       ...(accent ? { accent: true } : {}),
       ...(arrow ? {} : { arrow: false as const }),
+      ...(shared ? { shared: true } : {}),
     });
   }
 
@@ -238,12 +258,32 @@ class Scene {
     return (index >= 0 ? this.outside[index] : undefined) ?? own;
   }
 
+  private textPart(
+    runs: RichText,
+    tone: 'ink' | 'muted' | 'accent' | 'title',
+    align: 'start' | 'center' | 'end',
+    fontSize: number,
+    weight: TextWeight,
+    lineHeight: number,
+    measurement = measureRichText(runs, fontSize, weight, lineHeight),
+  ): BaseComponent {
+    return baseText({ runs, tone, align, fontSize, weight, lineHeight, measurement });
+  }
+
+  private operatorPart(
+    operator: 'add' | 'multiply',
+    size: number,
+    fontSize: number,
+  ): BaseComponent {
+    return baseOperator(operator, size, fontSize);
+  }
+
   private placeTitle(): Rect {
-    const measured = measureRichText(this.doc.title, this.m.type.title, STRONG);
+    const measured = measureRichText(this.doc.title, this.m.type.title, STRONG, this.m.type.titleLine);
     const width = Math.max(...measured.lines) + WIDTH_SLACK * 4;
     const height = measured.count * this.m.type.titleLine;
     const area = rect(
-      this.axis - (width >> 1),
+      centeredOrigin(this.axis, width),
       Math.max(0, this.m.canvas.top - this.m.gaps.band - height),
       width,
       height,
@@ -254,15 +294,15 @@ class Scene {
       'title',
       'decoration',
       area,
-      {
-        paint: 'text',
-        runs: this.doc.title,
-        tone: 'title',
-        align: 'center',
-        fontSize: this.m.type.title,
-        weight: STRONG,
-        lineHeight: this.m.type.titleLine,
-      },
+      this.textPart(
+        this.doc.title,
+        'title',
+        'center',
+        this.m.type.title,
+        STRONG,
+        this.m.type.titleLine,
+        measured,
+      ),
     );
     return area;
   }
@@ -284,7 +324,7 @@ class Scene {
       }
       const item = this.placeFlow(child, cursor, `${path}[${index}]`, container);
       if (previous !== undefined) {
-        this.wire(child.id, previous.node.id, 'flow', [item.head, previous.item.tail]);
+        this.connect(item.head, previous.item.tail, 'flow');
         this.closeResidual(previous.item.open, item.head);
       }
       first ??= item;
@@ -329,102 +369,57 @@ class Scene {
     path: string,
     container: Rect | undefined,
   ): FlowItem {
-    const area = this.operationRect(node, top);
-    this.add(node.id, node.id, path, 'operation', area, this.boxPart(node.label, node.role), container);
+    const placement = operationPlacement(node, top, this.axis, this.m);
+    const area = placement.area;
+    this.add(
+      node.id,
+      node.id,
+      path,
+      'operation',
+      area,
+      placement.component,
+      container,
+    );
+    const flow = this.flowPorts(node.id, path);
 
-    if (node.side !== undefined) {
-      const sideArea = this.sideRect(node.side.label, area);
+    if (placement.side !== undefined && node.side !== undefined) {
+      const sideArea = placement.side.area;
       this.add(
         node.side.id,
         node.side.id,
         `${path}.side`,
         'operation',
         sideArea,
-        this.sidePart(node.side.label),
+        placement.side.component,
         container,
       );
       this.sides.add(node.side.id);
-      const lane = area.y + (area.height >> 1);
-      this.wire(node.side.id, node.id, 'side', [
-        point(right(sideArea), lane),
-        point(left(area), lane),
-      ]);
+      const sideOut = this.declarePort(
+        node.side.id,
+        'side.out',
+        `${path}.side`,
+        { kind: 'edge', edge: 'right' },
+        'right',
+        'out',
+        ['side'],
+      );
+      const sideIn = this.declarePort(
+        node.id,
+        'side.in',
+        path,
+        { kind: 'edge', edge: 'left' },
+        'left',
+        'in',
+        ['side'],
+      );
+      this.connect(sideOut, sideIn, 'side');
     }
 
-    const x = axisOf(area);
     return {
       id: node.id,
-      head: point(x, area.y),
-      tail: point(x, bottom(area)),
+      head: flow.out,
+      tail: flow.in,
       rect: area,
-    };
-  }
-
-  private operationRect(node: Operation, top: number): Rect {
-    const width = this.boxWidth(node.label, node.role);
-    const measured = measureRichText(node.label, this.fontSize(node.role), ROLES[node.role].weight);
-    const height =
-      node.role === 'attention'
-        ? measured.count * this.m.node.attentionLine + this.m.node.attentionPad
-        : ROLES[node.role].height + Math.max(0, measured.count - 1) * this.boxLineHeight(node.role);
-    return rect(this.axis - (width >> 1), top, width, height);
-  }
-
-  private sideRect(label: RichText, anchor: Rect): Rect {
-    const width = this.boxWidth(label, 'side');
-    const height = ROLES.side.height;
-    return rect(
-      left(anchor) - this.m.gaps.side - width,
-      anchor.y + ((anchor.height - height) >> 1),
-      width,
-      height,
-    );
-  }
-
-  private fontSize(role: OperationRole): number {
-    return this.m.type.node + ROLES[role].size;
-  }
-
-  private boxLineHeight(role: OperationRole): number {
-    return role === 'attention' ? this.m.node.attentionLine : this.fontSize(role);
-  }
-
-  private boxWidth(label: RichText, role: OperationRole): number {
-    const style = ROLES[role];
-    const measured = measureRichText(label, this.fontSize(role), style.weight);
-    const widest = Math.max(...measured.lines);
-    return Math.max(
-      style.minWidth,
-      widest + 2 * (style.inset + this.m.panel.border) + WIDTH_SLACK,
-    );
-  }
-
-  private boxPart(label: RichText, role: OperationRole): PlacedPart {
-    const style = ROLES[role];
-    return {
-      paint: 'box',
-      tone: style.tone,
-      align: 'center',
-      runs: label,
-      fontSize: this.fontSize(role),
-      weight: style.weight,
-      lineHeight: this.boxLineHeight(role),
-      inset: style.inset,
-      radius: style.expert ? this.m.panel.radius.expert : this.m.panel.radius.node,
-    };
-  }
-
-  private sidePart(label: RichText): PlacedPart {
-    return {
-      paint: 'box',
-      tone: ROLES.side.tone,
-      align: 'center',
-      runs: label,
-      fontSize: this.fontSize('side'),
-      weight: PLAIN,
-      lineHeight: this.boxLineHeight('side'),
-      inset: ROLES.side.inset,
-      radius: this.m.panel.radius.node,
     };
   }
 
@@ -435,44 +430,78 @@ class Scene {
     container: Rect | undefined,
   ): FlowItem {
     const size = this.m.node.operator;
-    const sum = rect(this.axis - (size >> 1), top, size, size);
+    const sum = rect(centeredOrigin(this.axis, size), top, size, size);
     const sumKey = `${node.id}#plus`;
-    this.add(node.id, sumKey, `${path}.plus`, 'residual', sum, {
-      paint: 'operator',
-      operator: 'add',
-      fontSize: this.m.type.node + 10,
-    }, container);
+    this.add(
+      node.id,
+      sumKey,
+      `${path}.plus`,
+      'residual',
+      sum,
+      this.operatorPart('add', this.m.node.operator, this.m.type.node + 10),
+      container,
+    );
+
+    const sumFlow = this.flowPorts(sumKey, `${path}.plus`);
+    this.declarePort(
+      sumKey,
+      'residual.in',
+      `${path}.plus`,
+      { kind: 'edge', edge: 'right' },
+      'right',
+      'in',
+      ['residual'],
+      'floor',
+    );
 
     let cursor = bottom(sum) + this.m.gaps.flow;
-    let previousKey = sumKey;
-    let previousArea = sum;
+    let previous = sumFlow.in;
     let last: Rect = sum;
+    let lastTail = sumFlow.in;
 
     for (const [index, child] of node.children.entries()) {
       const item = this.placeOperation(child, cursor, `${path}.children[${index}]`, container);
-      this.wire(child.id, previousKey, 'flow', [
-        item.head,
-        point(axisOf(previousArea), bottom(previousArea)),
-      ]);
-      previousKey = child.id;
-      previousArea = item.rect;
+      this.connect(item.head, previous, 'flow');
+      previous = item.tail;
       last = item.rect;
+      lastTail = item.tail;
       cursor = bottom(item.rect) + this.m.gaps.flow;
     }
 
+    const area = union(sum, last);
+    this.add(node.id, node.id, path, 'residual', area, baseNone(), container);
+    const groupOut = this.declarePort(
+      node.id,
+      'flow.out',
+      path,
+      { kind: 'forward', to: sumFlow.out },
+      'none',
+      'none',
+    );
+    const groupIn = this.declarePort(
+      node.id,
+      'flow.in',
+      path,
+      { kind: 'forward', to: lastTail },
+      'none',
+      'none',
+    );
     const record: ResidualRecord = {
       id: node.id,
       key: sumKey,
+      path,
       sum,
-      tail: point(axisOf(last), bottom(last)),
+      rect: area,
+      tail: groupIn,
+      panels: [],
     };
     this.residuals.push(record);
 
     return {
       id: node.id,
-      head: point(axisOf(sum), sum.y),
-      tail: record.tail,
-      rect: union(sum, last),
+      head: groupOut,
+      tail: groupIn,
+      rect: area,
       open: record,
     };
   }
@@ -493,23 +522,16 @@ class Scene {
     );
     const childrenEnd = this.nodes.length;
 
-    let half = 0;
-    for (const node of this.nodes.slice(childrenStart, childrenEnd)) {
-      if (this.sides.has(node.key) || node.kind === 'decoration') continue;
-      half = Math.max(
-        half,
-        Math.abs(left(node.rect) - this.axis),
-        Math.abs(right(node.rect) - this.axis),
-      );
-    }
-    const inset = stack.tier === 'outer' ? this.m.stack.insetOuter : this.m.stack.insetInner;
-    const panelHalf = Math.max(half + inset, inset + 120);
-    const panel = rect(
-      this.axis - panelHalf,
+    const panelResult = stackPanel(
+      stack,
+      this.nodes.slice(childrenStart, childrenEnd),
+      bottom(children.rect),
       top,
-      panelHalf * 2,
-      bottom(children.rect) + this.m.stack.padBottom - top,
+      this.axis,
+      this.sides,
+      this.m,
     );
+    const panel = panelResult.panel;
 
     this.add(
       stack.id,
@@ -517,14 +539,7 @@ class Scene {
       path,
       'stack',
       panel,
-      {
-        paint: 'panel',
-        fill: stack.tier === 'outer' ? 'outer' : 'repeat',
-        stroke: 'ink',
-        dashed: false,
-        radius: stack.tier === 'outer' ? this.m.panel.radius.outer : this.m.panel.radius.repeat,
-        width: this.m.panel.border,
-      },
+      panelResult.component,
       container,
     );
 
@@ -532,66 +547,37 @@ class Scene {
       this.outside[index] = panel;
     }
     for (const record of this.residuals.slice(residualsStart)) {
-      record.laneX ??= right(panel) - this.m.lane.residual;
+      record.panels.push({ rect: panel, ...(record === children.open ? { floor: true } : {}) });
     }
 
-    if (stack.repeat !== undefined) {
-      this.placeRepeat(stack, panel, path);
+    for (const repeat of repeatPlacements(stack, panel, path, this.m)) {
+      this.add(repeat.id, repeat.key, repeat.path, repeat.kind, repeat.area, repeat.component);
     }
 
-    if (children.open !== undefined) {
-      children.open.visibleFloor = bottom(panel);
-    }
+    const flowOut = this.declarePort(
+      stack.id,
+      'flow.out',
+      path,
+      { kind: 'forward', to: children.head },
+      'none',
+      'none',
+    );
+    const flowIn = this.declarePort(
+      stack.id,
+      'flow.in',
+      path,
+      { kind: 'forward', to: children.tail },
+      'none',
+      'none',
+    );
 
     return {
       id: stack.id,
-      head: children.head,
-      tail: children.tail,
+      head: flowOut,
+      tail: flowIn,
       rect: panel,
       ...(children.open !== undefined ? { open: children.open } : {}),
     };
-  }
-
-  private placeRepeat(stack: Stack, panel: Rect, path: string): void {
-    const times = stack.repeat?.times ?? 0;
-    const runs: RichText = [{ em: String(times) }, ' ×'];
-    const measured = measureRichText(runs, this.m.type.count, STRONG);
-    const countWidth = Math.max(...measured.lines) + 12;
-    const countHeight = Math.round(this.m.type.count * 1.2);
-    this.add(
-      stack.id,
-      `${stack.id}#count`,
-      `${path}.repeat`,
-      'decoration',
-      rect(
-        left(panel) - countWidth + 12,
-        bottom(panel) - countHeight + COMPONENT_RULES.repeat.countBottomOffset,
-        countWidth,
-        countHeight,
-      ),
-      {
-        paint: 'text',
-        runs,
-        tone: 'ink',
-        align: 'start',
-        fontSize: this.m.type.count,
-        weight: STRONG,
-        lineHeight: countHeight,
-      },
-    );
-    this.add(
-      stack.id,
-      `${stack.id}#brace`,
-      `${path}.brace`,
-      'decoration',
-      rect(
-        left(panel) + 16,
-        bottom(panel) - COMPONENT_RULES.brace.bottomOffset,
-        COMPONENT_RULES.brace.width,
-        COMPONENT_RULES.brace.height,
-      ),
-      { paint: 'brace' },
-    );
   }
 
   private placeDetails(top: number): void {
@@ -599,10 +585,11 @@ class Scene {
 
     for (const [index, detail] of this.doc.details.entries()) {
       const path = `details[${index}]`;
-      const size = this.bodySize(detail.body);
+      const measurement = measureDetailBody(detail.body, this.m);
+      const size = detailBodySize(detail.body, measurement, this.m);
       const anchor = this.rectOf(detail.anchor);
       const originTop = this.doc.details.length === 1 && anchor !== undefined
-        ? Math.max(cursor, Math.round(anchor.y + (anchor.height >> 1) - (size.height >> 1) - this.m.gaps.note))
+        ? Math.max(cursor, Math.round(centeredOrigin(snappedCenterOf(anchor).y, size.height) - this.m.gaps.note))
         : cursor;
       const origin = rect(
         this.m.canvas.width - this.m.canvas.right - size.width,
@@ -614,25 +601,33 @@ class Scene {
 
       if (detail.body.kind === 'swiglu') {
         this.placeDetailTitle(detail, origin, path);
-        this.placeSwiGLU(detail.body, origin, path, container);
+        this.placeSwiGLU(detail.body, origin, path, container, measurement);
       } else {
-        this.placeMoE(detail, detail.body, origin, path, container);
+        this.placeMoE(detail, detail.body, origin, path, container, measurement);
       }
 
-      this.add(detail.id, detail.id, path, 'detail', origin, {
-        paint: 'panel',
-        fill: detail.tone === 'accent' ? 'none' : 'detail',
-        stroke: detail.tone === 'accent' ? 'accent' : 'ink',
-        dashed: true,
-        radius: this.m.panel.radius.detail,
-        width: this.m.panel.border,
-      });
+      this.add(
+        detail.id,
+        detail.id,
+        path,
+        'detail',
+        origin,
+        basePanel({
+          fill: detail.tone === 'accent' ? 'none' : 'detail',
+          stroke: detail.tone === 'accent' ? 'accent' : 'ink',
+          dashed: true,
+          dash: detail.tone === 'accent' ? COMPONENT_RULES.detail.dash.accent : COMPONENT_RULES.detail.dash.neutral,
+          radius: this.m.panel.radius.detail,
+          width: this.m.panel.border,
+          intrinsic: { width: origin.width, height: origin.height },
+        }),
+      );
 
       const below = this.doc.notes.filter(
         (note) => note.anchor === detail.id && note.position.startsWith('below'),
       );
       const reserved = below.reduce(
-        (sum, note) => sum + this.measureNote(note).height + this.m.gaps.note,
+        (sum, note) => sum + measureNote(note, this.m).height + this.m.gaps.note,
         0,
       );
       cursor = bottom(origin) + this.m.gaps.detail + reserved;
@@ -642,14 +637,29 @@ class Scene {
       const target = this.rectOf(detail.id);
       const source = this.rectOf(detail.anchor);
       if (target === undefined || source === undefined) continue;
-      const points =
-        target.y + (target.height >> 1) < source.y
-          ? [point(source.x, source.y), point(target.x + 50, bottom(target))]
-          : [
-              point(right(source), source.y + (source.height >> 1)),
-              point(target.x, target.y + (target.height >> 1)),
-            ];
-      this.wire(detail.anchor, detail.id, 'detail', points, detail.tone === 'accent');
+      const above = bottom(target) < source.y;
+      const from = this.declarePort(
+        detail.anchor,
+        above ? 'detail.out.top' : 'detail.out.right',
+        this.byKey.get(detail.anchor)?.path ?? detail.anchor,
+        { kind: 'edge', edge: above ? 'top' : 'right', ...(above ? { offset: 0 } : {}) },
+        above ? 'none' : 'right',
+        'out',
+        ['detail'],
+        'floor',
+      );
+      const to = this.declarePort(
+        detail.id,
+        above ? 'detail.in.bottom' : 'detail.in.left',
+        this.byKey.get(detail.id)?.path ?? detail.id,
+        { kind: 'edge', edge: above ? 'bottom' : 'left', ...(above ? { offset: 50 } : {}) },
+        above ? 'none' : 'left',
+        'in',
+        ['detail'],
+        'floor',
+        'never',
+      );
+      this.connect(from, to, 'detail', [], detail.tone === 'accent', false);
     }
   }
 
@@ -662,61 +672,8 @@ class Scene {
       `${path}.title`,
       'decoration',
       rect(origin.x, origin.y - height - 6, origin.width, height),
-      {
-        paint: 'text',
-        runs: detail.title ?? [],
-        tone: 'ink',
-        align: 'start',
-        fontSize: this.m.type.node + 4,
-        weight: STRONG,
-        lineHeight: height,
-      },
+      this.textPart(detail.title, 'ink', 'start', this.m.type.node + 4, STRONG, height),
     );
-  }
-
-  private bodySize(body: DetailBody): { width: number; height: number } {
-    if (body.kind === 'swiglu') {
-      const part = this.partHeight();
-      const leftWidth = Math.max(
-        this.partWidth(body.input.label),
-        this.partWidth(body.activation.label),
-        this.partWidth(body.output.label),
-      );
-      const gateWidth = this.partWidth(body.gate.label);
-      return {
-        width: SWIGLU_PAD * 2 + leftWidth + SWIGLU_GATE_GAP + gateWidth,
-        height: DETAIL_BODY_PAD * 2 + 3 * part + 2 * ROW_GAP,
-      };
-    }
-    const expert = Math.max(
-      MOE_EXPERT_MIN_WIDTH,
-      this.partWidth(body.shared.label),
-      this.partWidth(body.routed.label),
-    );
-    return { width: MOE_PAD * 2 + expert * 2 + MOE_EXPERT_GAP, height: MOE_ROUTER_Y_FROM_PANEL_TOP + ROLES.router.height + 128 };
-  }
-
-  private partHeight(): number {
-    return 66;
-  }
-
-  private partWidth(label: RichText, minimum = 200): number {
-    const measured = measureRichText(label, this.m.type.node - 4, PLAIN);
-    return Math.max(minimum, Math.max(...measured.lines) + 2 * (20 + this.m.panel.border) + WIDTH_SLACK);
-  }
-
-  private partPart(label: RichText, tone: BoxTone, expert = false): PlacedPart {
-    return {
-      paint: 'box',
-      tone,
-      align: 'center',
-      runs: label,
-      fontSize: this.m.type.node - 4,
-      weight: PLAIN,
-      lineHeight: this.m.type.node - 4,
-      inset: expert ? 18 : 20,
-      radius: expert ? this.m.panel.radius.expert : this.m.panel.radius.node,
-    };
   }
 
   private placeSwiGLU(
@@ -724,73 +681,78 @@ class Scene {
     origin: Rect,
     path: string,
     container: Rect,
+    measurement: BodyMeasurement,
   ): void {
-    const rowH = this.partHeight();
-    const leftWidth = Math.max(
-      this.partWidth(body.input.label),
-      this.partWidth(body.activation.label),
-      this.partWidth(body.output.label),
+    const { output, activation, input, gate, multiply } = swigluPlacement(
+      body,
+      origin,
+      measurement,
+      this.m,
     );
-    const gateWidth = this.partWidth(body.gate.label);
-    const leftX = origin.x + SWIGLU_PAD;
-    const gateX = leftX + leftWidth + SWIGLU_GATE_GAP;
-
-    const topRow = origin.y + DETAIL_BODY_PAD;
-    const middleRow = topRow + rowH + ROW_GAP;
-    const bottomRow = middleRow + rowH + ROW_GAP;
-
-    const output = rect(leftX, topRow, leftWidth, rowH);
-    const activation = rect(leftX, middleRow, leftWidth, rowH);
-    const input = rect(leftX, bottomRow, leftWidth, rowH);
-    const gate = rect(gateX, middleRow, gateWidth, rowH);
 
     this.add(body.output.id, body.output.id, `${path}.body.output`, 'operation', output,
-      this.partPart(body.output.label, 'plain'), container);
+      detailBox(body.output.label, 'plain', false, measurement.parts.output, this.m), container);
     this.add(body.activation.id, body.activation.id, `${path}.body.activation`, 'operation',
-      activation, this.partPart(body.activation.label, 'plain'), container);
+      activation, detailBox(body.activation.label, 'plain', false, measurement.parts.activation, this.m), container);
     this.add(body.input.id, body.input.id, `${path}.body.input`, 'operation', input,
-      this.partPart(body.input.label, 'plain'), container);
+      detailBox(body.input.label, 'plain', false, measurement.parts.input, this.m), container);
     this.add(body.gate.id, body.gate.id, `${path}.body.gate`, 'operation', gate,
-      this.partPart(body.gate.label, 'plain'), container);
+      detailBox(body.gate.label, 'plain', false, measurement.parts.gate, this.m), container);
 
-    const size = this.m.node.multiply;
-    const multiply = rect(
-      leftX + leftWidth - (size >> 1),
-      topRow + rowH + ((ROW_GAP - size) >> 1),
-      size,
-      size,
-    );
-    this.add(body.id, `${body.id}#multiply`, `${path}.body.multiply`, 'decoration', multiply, {
-      paint: 'operator',
-      operator: 'multiply',
-      fontSize: this.m.type.node,
-    }, container);
-
-    this.wire(body.input.id, body.activation.id, 'flow', [
-      point(axisOf(input), input.y),
-      point(axisOf(activation), bottom(activation)),
-    ]);
-    this.wire(body.activation.id, body.output.id, 'flow', [
-      point(axisOf(activation), activation.y),
-      point(axisOf(output), bottom(output)),
-    ]);
-    const join = multiply.y + (multiply.height >> 1);
-    this.wire(
-      body.gate.id,
+    this.add(
+      body.id,
       `${body.id}#multiply`,
+      `${path}.body.multiply`,
+      'decoration',
+      multiply,
+      this.operatorPart('multiply', this.m.node.multiply, this.m.type.node),
+      container,
+    );
+
+    const outputFlow = this.flowPorts(body.output.id, `${path}.body.output`);
+    const activationFlow = this.flowPorts(body.activation.id, `${path}.body.activation`);
+    const inputFlow = this.flowPorts(body.input.id, `${path}.body.input`);
+    const gateFlow = this.flowPorts(body.gate.id, `${path}.body.gate`);
+    const multiplyIn = this.declarePort(
+      `${body.id}#multiply`,
+      'join.in',
+      `${path}.body.multiply`,
+      { kind: 'edge', edge: 'right' },
+      'right',
+      'in',
+    );
+    const multiplyOut = this.declarePort(
+      `${body.id}#multiply`,
+      'join.out',
+      `${path}.body.multiply`,
+      { kind: 'edge', edge: 'left' },
+      'left',
+      'out',
+    );
+
+    this.connect(inputFlow.out, activationFlow.in, 'flow');
+    this.connect(activationFlow.out, outputFlow.in, 'flow');
+    const join = snappedCenterOf(multiply).y;
+    this.connect(
+      gateFlow.out,
+      multiplyIn,
       'flow',
-      [point(axisOf(gate), gate.y), point(axisOf(gate), join), point(right(multiply), join)],
+      [point(axisOf(gate), join)],
       false,
       false,
     );
-    this.wire(
-      `${body.id}#multiply`,
+    const activationJoin = this.declarePort(
       body.activation.id,
-      'flow',
-      [point(left(multiply), join), point(axisOf(activation), join)],
-      false,
-      false,
+      'join.in',
+      `${path}.body.activation`,
+      {
+        kind: 'point',
+        at: { x: axisOf(activation) - activation.x, y: join - activation.y },
+      },
+      'none',
+      'in',
     );
+    this.connect(multiplyOut, activationJoin, 'flow', [], false, false, true);
   }
 
   private placeMoE(
@@ -799,42 +761,39 @@ class Scene {
     origin: Rect,
     path: string,
     container: Rect,
+    measurement: BodyMeasurement,
   ): void {
-    const expertWidth = Math.max(
-      MOE_EXPERT_MIN_WIDTH,
-      this.partWidth(body.shared.label),
-      this.partWidth(body.routed.label),
-    );
-    const expertHeight = ROLES.expert.height;
-    const sumSize = this.m.node.operator;
-    const centerX = origin.x + (origin.width >> 1);
-
-    const sum = rect(centerX - (sumSize >> 1), origin.y + 100, sumSize, sumSize);
-    const shared = rect(origin.x + MOE_PAD, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
-    const routed = rect(right(shared) + MOE_EXPERT_GAP, origin.y + MOE_EXPERT_Y_FROM_PANEL_TOP, expertWidth, expertHeight);
-    const routerWidth = this.partWidth(body.router.label, 148);
-    const router = rect(
-      centerX - (routerWidth >> 1),
-      origin.y + MOE_ROUTER_Y_FROM_PANEL_TOP,
-      routerWidth,
-      ROLES.router.height,
+    const { sum, shared, routed, router, ellipsis } = moePlacement(
+      body,
+      origin,
+      measurement,
+      this.m,
     );
 
-    this.add(body.id, `${body.id}#sum`, `${path}.body.sum`, 'decoration', sum, {
-      paint: 'operator',
-      operator: 'add',
-      fontSize: this.m.type.node + 10,
-    }, container);
+    this.add(body.id, body.id, `${path}.body`, 'decoration', origin, baseNone(), container);
+    const sumFlow = this.flowPorts(`${body.id}#sum`, `${path}.body.sum`);
+    this.add(
+      body.id,
+      `${body.id}#sum`,
+      `${path}.body.sum`,
+      'decoration',
+      sum,
+      this.operatorPart('add', this.m.node.operator, this.m.type.node + 10),
+      container,
+    );
     this.add(body.router.id, body.router.id, `${path}.body.router`, 'operation', router,
-      this.partPart(body.router.label, 'accent', true), container);
+      detailBox(body.router.label, 'accent', true, measurement.parts.router, this.m), container);
+    const routerFlow = this.flowPorts(body.router.id, `${path}.body.router`);
 
     for (const [key, expert, box] of [
       ['shared', body.shared, shared],
       ['routed', body.routed, routed],
     ] as const) {
       this.add(expert.id, expert.id, `${path}.body.${key}`, 'operation', box,
-        this.partPart(expert.label, 'muted', true), container);
-      const badgeText = widthOf(expert.badge, this.m.type.badge, STRONG);
+        detailBox(expert.label, 'muted', true, measurement.parts[key], this.m), container);
+      const expertFlow = this.flowPorts(expert.id, `${path}.body.${key}`);
+      const badgeMeasurement = measurement.badges[key];
+      const badgeText = badgeMeasurement.lines[0] ?? 0;
       const badgeWidth = Math.max(
         Math.round((this.m.node.badgeWidth * this.m.type.badge) / DEFAULT_METRICS.type.badge),
         badgeText + 2,
@@ -850,85 +809,54 @@ class Scene {
           badgeWidth,
           this.m.node.badgeHeight,
         ),
-        {
-          paint: 'badge',
+        baseBadge({
           text: expert.badge,
           tone: key === 'shared' ? 'ink' : 'accent',
           fontSize: this.m.type.badge,
           weight: STRONG,
-        },
+          measurement: badgeMeasurement,
+          radius: this.m.panel.radius.badge,
+        }),
         container,
       );
-      this.wire(body.router.id, expert.id, 'flow', [
-        point(axisOf(router), router.y),
-        point(axisOf(box), bottom(box)),
-      ]);
-      this.wire(expert.id, `${body.id}#sum`, 'flow', [
-        point(axisOf(box), box.y),
-        point(axisOf(sum), bottom(sum)),
-      ]);
+      this.connect(routerFlow.out, expertFlow.in, 'flow');
+      this.connect(expertFlow.out, sumFlow.in, 'flow');
     }
 
     const dots = this.m.node.ellipsis;
-    const ellipsisWidth = 3 * dots.dot + 2 * dots.gap;
     this.add(body.id, `${body.id}#ellipsis`, `${path}.body.ellipsis`, 'decoration',
-      rect(centerX - (ellipsisWidth >> 1), shared.y + expertHeight + 50, ellipsisWidth, dots.dot),
-      { paint: 'ellipsis', dot: dots.dot, gap: dots.gap },
+      ellipsis,
+      baseEllipsis(dots.dot, dots.gap),
       container,
     );
-    this.wire(`${body.id}#sum`, `${body.id}#output`, 'flow', [
-      point(axisOf(sum), sum.y),
-      point(axisOf(sum), sum.y - 70),
-    ]);
-    this.wire(`${body.id}#input`, body.router.id, 'flow', [
-      point(axisOf(router), bottom(router) + 70),
-      point(axisOf(router), bottom(router)),
-    ]);
+    const bodyOutput = this.declarePort(
+      body.id,
+      'output',
+      `${path}.body.output`,
+      { kind: 'point', at: { x: axisOf(sum) - origin.x, y: sum.y - 70 - origin.y } },
+      'none',
+      'in',
+    );
+    const bodyInput = this.declarePort(
+      body.id,
+      'input',
+      `${path}.body.input`,
+      { kind: 'point', at: { x: axisOf(router) - origin.x, y: bottom(router) + 70 - origin.y } },
+      'none',
+      'out',
+    );
+    this.connect(sumFlow.out, bodyOutput, 'flow');
+    this.connect(bodyInput, routerFlow.in, 'flow');
 
     if (detail.title !== undefined) {
       const width = Math.min(origin.width - 40, 480);
       const height = this.m.node.detailTitle;
       this.add(detail.id, `${detail.id}#title`, `${path}.title`, 'decoration',
         rect(right(origin) - 20 - width, origin.y + 40, width, height),
-        {
-          paint: 'text',
-          runs: detail.title,
-          tone: 'ink',
-          align: 'end',
-          fontSize: this.m.type.node + 4,
-          weight: STRONG,
-          lineHeight: height,
-        },
+        this.textPart(detail.title, 'ink', 'end', this.m.type.node + 4, STRONG, height),
         container,
       );
     }
-  }
-
-    private measureNote(note: Note): NoteBox {
-    const columnCap = note.bullets === undefined ? undefined : NOTE_COLUMN;
-    const text =
-      note.text === undefined
-        ? undefined
-        : wrap(note.text, this.m.type.note, STRONG, columnCap);
-    const bullets = (note.bullets ?? []).map((bullet) =>
-      wrap(['• ', ...bullet], this.m.type.bullet, PLAIN, columnCap),
-    );
-    const widths = [
-      ...(text === undefined ? [] : text.widths),
-      ...bullets.flatMap((bullet) => bullet.widths),
-    ];
-    const width = Math.max(...widths, 40) + 12;
-    const textHeight = text === undefined ? 0 : text.count * this.m.type.line;
-    const bulletHeight = bullets.reduce(
-      (sum, bullet) => sum + bullet.count * this.m.type.line + 4,
-      0,
-    );
-    return {
-      width,
-      height: textHeight + bulletHeight + 4,
-      ...(text !== undefined ? { runs: text.text } : {}),
-      bullets: bullets.map((bullet) => bullet.text),
-    };
   }
 
   private placeNotes(): void {
@@ -940,11 +868,11 @@ class Scene {
       .sort((a, b) => detailListRank(a.note) - detailListRank(b.note) || a.index - b.index);
 
     for (const { note, index } of order) {
-      const size = this.measureNote(note);
+      const size = measureNote(note, this.m);
       const anchor = this.rectOf(note.anchor);
       if (anchor === undefined) continue;
       const outside = this.outsideOf(note.anchor);
-        const want = this.noteRect(note, size, anchor, outside);
+        const want = noteRect(note, size, anchor, outside, this.m);
 
       const within = (area: Rect): Rect => {
         const limit = this.m.canvas.width - this.m.canvas.right - area.width;
@@ -956,226 +884,217 @@ class Scene {
         );
       };
 
-      const placed = this.avoid(within(want), within, note.position.startsWith('above'));
-      this.add(note.id, note.id, `notes[${index}]`, 'note', placed, {
-        paint: 'note',
-        ...(size.runs !== undefined ? { runs: size.runs } : {}),
-        bullets: size.bullets,
-        fontSize: this.m.type.note,
-        weight: STRONG,
-        lineHeight: this.m.type.line,
-      });
-      this.noteLeader(note.anchor, note.id, anchor, placed);
-    }
-  }
-
-  private noteRect(
-    note: Note,
-    size: { width: number; height: number },
-    anchor: Rect,
-    outside: Rect,
-  ): Rect {
-    const gap = this.m.gaps.note;
-    const above = Math.round(anchor.y - this.m.gaps.band - size.height);
-    const rightX = Math.round(right(outside) + gap);
-    const leftX = Math.round(outside.x - gap - size.width);
-    const belowY = Math.round(Math.max(bottom(anchor), bottom(outside)) + gap);
-    const anchorRight = Math.round(right(anchor) + gap);
-    const anchorLeft = Math.round(anchor.x - gap - size.width);
-
-    switch (note.position) {
-      case 'right':
-        return rect(rightX, Math.round(bottom(anchor) + gap), size.width, size.height);
-      case 'left':
-        return rect(leftX, Math.round(bottom(anchor) + gap), size.width, size.height);
-      case 'above-left':
-        return rect(anchorLeft, above, size.width, size.height);
-      case 'above':
-        return rect(this.aligned(note, anchor, size.width), above, size.width, size.height);
-      case 'above-right':
-        return rect(note.align === 'end' ? rightX : anchorRight, above, size.width, size.height);
-      case 'below-left':
-        return rect(anchorLeft, belowY, size.width, size.height);
-      case 'below':
-        return rect(this.aligned(note, anchor, size.width), belowY, size.width, size.height);
-      case 'below-right':
-        return rect(note.align === 'end' ? Math.round(right(anchor) - size.width) : anchorRight, belowY, size.width, size.height);
-      default: {
-        const _exhaustive: never = note.position;
-        return _exhaustive;
-      }
-    }
-  }
-
-  private aligned(note: Note, anchor: Rect, width: number): number {
-    switch (note.align) {
-      case 'end':
-        return Math.round(right(anchor) - width);
-      case 'start':
-        return Math.round(anchor.x);
-      default:
-        return Math.round(anchor.x + (anchor.width >> 1) - (width >> 1));
-    }
-  }
-
-    private avoid(candidate: Rect, within: (area: Rect) => Rect, upward: boolean): Rect {
-    let area = candidate;
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const blockers = [...this.noteRects, ...this.solids].filter((other) =>
-        crosses(area, other),
+      const placed = avoidNote(
+        within(want),
+        within,
+        note.position.startsWith('above'),
+        this.noteRects,
+        this.solids,
+        this.m,
       );
-      if (blockers.length === 0) return area;
-      area = within({
-        ...area,
-        y: upward
-          ? Math.round(Math.min(...blockers.map((other) => other.y)) - this.m.gaps.note - area.height)
-          : Math.round(Math.max(...blockers.map(bottom)) + this.m.gaps.note),
-      });
+      this.add(
+        note.id,
+        note.id,
+        `notes[${index}]`,
+        'note',
+        placed,
+        baseNote({
+          ...(size.runs !== undefined ? { runs: size.runs } : {}),
+          bullets: size.bullets,
+          fontSize: this.m.type.note,
+          weight: STRONG,
+          lineHeight: this.m.type.line,
+          measurement: size.measurement,
+        }),
+      );
+      this.noteLeader(note.anchor, note.id, anchor, placed, note.position);
     }
-    return area;
   }
 
-  private noteLeader(anchorKey: string, noteKey: string, anchor: Rect, note: Rect): void {
-    const noteCx = note.x + (note.width >> 1);
-    const noteCy = note.y + (note.height >> 1);
-    const anchorCx = anchor.x + (anchor.width >> 1);
-    const anchorCy = anchor.y + (anchor.height >> 1);
+  /**
+   * A detail leader is a straight line into the right band. When a note
+   * leader placed afterwards would cross it, the detail takes the first fixed
+   * detour that clears every solid and every other route. Routes that declare
+   * a sharing exception, such as a residual bypass, do not count as blockers,
+   * which matches the crossing check. A detour that cannot clear the rest is
+   * not taken, so the crossing stays visible as a diagnostic instead of being
+   * hidden behind a worse route.
+   */
+  private detourDetailLeaders(ports: readonly ResolvedPort[]): void {
+    const points = new Map(ports.map((port) => [portKey(port.ref), port.point]));
+    const routeOf = (connection: Connection): Point[] => {
+      const from = points.get(portKey(connection.from));
+      const to = points.get(portKey(connection.to));
+      return from === undefined || to === undefined ? [] : [from, ...connection.via, to];
+    };
+    const solids = this.nodes
+      .filter((node) => node.part.paint !== 'none' && node.part.paint !== 'panel')
+      .map((node) => node.paintRect ?? node.rect);
+    const routes = this.connections.map(routeOf);
+
+    this.connections.forEach((detail, index) => {
+      if (detail.kind !== 'detail' || detail.via.length > 0) return;
+      const direct = routes[index];
+      if (direct === undefined || direct.length !== 2) return;
+      const noteIndex = this.connections.findIndex(
+        (other, otherIndex) => other.kind === 'note' && routesCross(direct, routes[otherIndex] ?? []),
+      );
+      if (noteIndex < 0) return;
+      const avoid = this.byKey.get(this.connections[noteIndex]?.from.owner ?? '')?.rect;
+      const [from, to] = direct;
+      if (avoid === undefined || from === undefined || to === undefined) return;
+      const others = routes.filter(
+        (_, otherIndex) => otherIndex !== index && this.connections[otherIndex]?.shared !== true,
+      );
+      const via = detailDetours(from, to, avoid, this.m.gaps.note)
+        .map((candidate) => candidate.map((stop) => point(stop.x, stop.y)))
+        .find((candidate) => routeIsClear([from, ...candidate, to], solids, others));
+      if (via !== undefined) this.connections[index] = { ...detail, via };
+    });
+  }
+
+  private noteLeader(
+    anchorKey: string,
+    noteKey: string,
+    anchor: Rect,
+    note: Rect,
+    position: Note['position'],
+  ): void {
+    const noteCx = snappedCenterOf(note).x;
+    const noteCy = snappedCenterOf(note).y;
+    const anchorCx = snappedCenterOf(anchor).x;
+    const anchorCy = snappedCenterOf(anchor).y;
     const clamp = (value: number, low: number, high: number): number =>
       Math.max(low, Math.min(value, high));
+    const notePath = this.byKey.get(noteKey)?.path ?? noteKey;
+    const anchorPath = this.byKey.get(anchorKey)?.path ?? anchorKey;
+    const horizontalAnchorY = clamp(noteCy, anchor.y, bottom(anchor));
 
-    if (Math.abs(noteCx - anchorCx) >= Math.abs(noteCy - anchorCy)) {
-      const east = noteCx >= anchorCx;
-      this.wire(noteKey, anchorKey, 'note', [
-        point(east ? note.x : right(note), clamp(anchorCy, note.y + 8, bottom(note) - 8)),
-        point(east ? right(anchor) : left(anchor), anchorCy),
-      ]);
-      return;
-    }
+    const horizontal =
+      position === 'left' ||
+      position === 'right' ||
+      Math.abs(noteCx - anchorCx) >= Math.abs(noteCy - anchorCy);
+    const east = noteCx >= anchorCx;
     const south = noteCy >= anchorCy;
-    this.wire(noteKey, anchorKey, 'note', [
-      point(clamp(anchorCx, note.x + 8, right(note) - 8), south ? note.y : bottom(note)),
-      point(anchorCx, south ? bottom(anchor) : anchor.y),
-    ]);
+    let sourcePoint = horizontal
+      ? {
+          x: east ? note.x : right(note),
+          y: clamp(horizontalAnchorY, note.y + 8, bottom(note) - 8),
+        }
+      : {
+          x: clamp(anchorCx, note.x + 8, right(note) - 8),
+          y: south ? note.y : bottom(note),
+        };
+    let targetPoint = horizontal
+      ? { x: east ? right(anchor) : left(anchor), y: horizontalAnchorY }
+      : { x: anchorCx, y: south ? bottom(anchor) : anchor.y };
+    let via: readonly Point[] = [];
+    if (horizontal) {
+      const route = horizontalNoteRoute(note, anchor, east, noteBlockers(this.nodes), this.m.gaps.note);
+      sourcePoint = route.source;
+      targetPoint = route.target;
+      via = route.via;
+    } else {
+      const route = verticalNoteRoute(note, anchor, south, noteBlockers(this.nodes), this.m.gaps.note);
+      sourcePoint = route.source;
+      targetPoint = route.target;
+      via = route.via;
+    }
+    const source = this.declarePort(
+      noteKey,
+      'note.out',
+      notePath,
+      { kind: 'point', at: { x: sourcePoint.x - note.x, y: sourcePoint.y - note.y } },
+      horizontal ? (east ? 'left' : 'right') : (south ? 'up' : 'down'),
+      'out',
+      ['note'],
+    );
+    const target = this.declarePort(
+      anchorKey,
+      `note.${noteKey}.in`,
+      anchorPath,
+      { kind: 'point', at: { x: targetPoint.x - anchor.x, y: targetPoint.y - anchor.y } },
+      horizontal ? (east ? 'right' : 'left') : (south ? 'down' : 'up'),
+      'in',
+      ['note'],
+      'round',
+      'never',
+    );
+    this.connect(source, target, 'note', via, false, false);
   }
 
   private placeEntrance(main: FlowItem): void {
     const entrance = this.doc.entrance;
     if (entrance === undefined) return;
-    const measured = measureRichText(entrance, this.m.type.node + 4, PLAIN);
+    const measured = measureRichText(entrance, this.m.type.node + 4, PLAIN, this.m.type.line);
     const width = Math.max(...measured.lines) + 24;
     const area = rect(
-      this.axis - (width >> 1),
+      centeredOrigin(this.axis, width),
       bottom(main.rect) + this.m.gaps.entrance,
       width,
       measured.count * this.m.type.line + 4,
     );
-    this.add(this.doc.id, `${this.doc.id}#entrance`, 'entrance', 'decoration', area, {
-      paint: 'text',
-      runs: entrance,
-      tone: 'ink',
-      align: 'center',
-      fontSize: this.m.type.node + 4,
-      weight: PLAIN,
-      lineHeight: this.m.type.line,
-    });
-    this.closeResidual(main.open, { x: this.axis, y: area.y });
-    this.wire(`${this.doc.id}#entrance`, main.id, 'flow', [
-      point(this.axis, area.y),
-      point(this.axis, main.tail.y),
-    ]);
+    this.add(
+      this.doc.id,
+      `${this.doc.id}#entrance`,
+      'entrance',
+      'decoration',
+      area,
+      this.textPart(entrance, 'ink', 'center', this.m.type.node + 4, PLAIN, this.m.type.line, measured),
+    );
+    const entranceOut = this.declarePort(
+      `${this.doc.id}#entrance`,
+      'flow.out',
+      'entrance',
+      { kind: 'edge', edge: 'top' },
+      'up',
+      'out',
+      ['flow'],
+      'floor',
+    );
+    this.closeResidual(main.open, entranceOut);
+    this.connect(entranceOut, main.tail, 'flow');
   }
 
-  private closeResidual(record: ResidualRecord | undefined, next: Point): void {
+  private closeResidual(record: ResidualRecord | undefined, next: PortRef): void {
     if (record === undefined) return;
-    const from = record.tail.y;
-    const to = record.visibleFloor === undefined ? next.y : Math.min(next.y, record.visibleFloor);
-    record.connectorY = Math.round((from + Math.max(from, to)) / 2);
+    record.next = next;
   }
 
   private finishResiduals(): void {
+    const resolved = new Map(
+      resolvePorts(this.portDeclarations, this.nodes).ports.map((port) => [portKey(port.ref), port]),
+    );
     for (const record of this.residuals) {
-      const laneX = record.laneX ?? this.axis + this.m.stack.insetInner - this.m.lane.residual;
-      const tapY = record.connectorY ?? record.tail.y;
-      const sumCy = record.sum.y + (record.sum.height >> 1);
-      this.wire(record.id, record.key, 'residual', [
-        point(axisOf(record.sum), tapY),
-        point(laneX, tapY),
-        point(laneX, sumCy),
-        point(right(record.sum), sumCy),
-      ]);
+      const result = residualTap(record, resolved, this.axis, this.m);
+      const declaration = result.declaration;
+      this.declarePort(
+        declaration.ref.owner,
+        declaration.ref.name,
+        declaration.path,
+        declaration.anchor,
+        declaration.direction,
+        declaration.io,
+        declaration.kinds,
+      );
+      const connection = result.connection;
+      this.connect(
+        connection.from,
+        connection.to,
+        connection.kind,
+        connection.via,
+        false,
+        true,
+        connection.shared === true,
+      );
     }
   }
 }
 
-const MOE_EXPERT_Y_FROM_PANEL_TOP = 270;
-const MOE_ROUTER_Y_FROM_PANEL_TOP = 504;
-
-interface NoteBox {
-  readonly width: number;
-  readonly height: number;
-  readonly runs?: RichText;
-  readonly bullets: readonly RichText[];
-}
-
-const NOTE_COLUMN = 560;
-
-function wrap(
-  runs: RichText,
-  fontSize: number,
-  weight: TextWeight,
-  columnCap: number | undefined,
-): { text: RichText; widths: number[]; count: number } {
-  const atom = (text: string): number => advanceOf(text, weight);
-  const capUnits = columnCap === undefined ? undefined : (columnCap * TEXT_UNITS_PER_EM) / fontSize;
-  const lines: RichText[] = [];
-  let line: (string | { readonly em: string } | { readonly br: true })[] = [];
-  let width = 0;
-  const widths: number[] = [];
-
-  const finish = (): void => {
-    let last = line[line.length - 1];
-    while (typeof last === 'string' && last.trim() === '' && line.length > 1) {
-      line.pop();
-      last = line[line.length - 1];
-    }
-    widths.push(Math.ceil((width * fontSize) / TEXT_UNITS_PER_EM));
-    lines.push(line);
-    line = [];
-    width = 0;
-  };
-
-  for (const run of runs) {
-    if (typeof run !== 'string') {
-      if ('br' in run) {
-        finish();
-        continue;
-      }
-      const measured = atom(run.em);
-      if (capUnits !== undefined && width + measured > capUnits && line.length > 0) finish();
-      line.push(run);
-      width += measured;
-      continue;
-    }
-    for (const word of run.match(/\s+|\S+/g) ?? []) {
-      const measured = atom(word);
-      if (word.trim() === '') {
-        if (line.length > 0) {
-          line.push(word);
-          width += measured;
-        }
-        continue;
-      }
-      if (capUnits !== undefined && width + measured > capUnits && line.length > 0) finish();
-      line.push(word);
-      width += measured;
-    }
-  }
-  if (line.length > 0 || lines.length === 0) finish();
-
-  const text: RichText = lines.flatMap((content, index) =>
-    index === 0 ? content : [{ br: true } as const, ...content],
-  );
-  return { text, widths, count: lines.length };
+function noteBlockers(nodes: readonly PlacedNode[]): Rect[] {
+  return nodes
+    .filter((node) => node.part.paint !== 'none' && node.part.paint !== 'panel')
+    .map((node) => node.paintRect ?? node.rect);
 }
 
 function gapBetween(upper: FlowNode, lower: FlowNode, m: Metrics): number {

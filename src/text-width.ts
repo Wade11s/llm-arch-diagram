@@ -1,10 +1,23 @@
-import type { RichText, TextWeight } from './model.ts';
+import type { MeasuredText, RichText, TextWeight } from './model.ts';
+export type { MeasuredText } from './model.ts';
 
 /** Font units the advances are expressed in. */
 export const TEXT_UNITS_PER_EM = 1000;
 
 /** Advance assumed for a code point the table does not list. */
 export const TEXT_FALLBACK_ADVANCE = 1000;
+
+/** Font-bounding-box metrics in font units, per weight. */
+export const TEXT_FONT_METRICS = {
+  400: { ascent: 952, descent: 213 },
+  700: { ascent: 975, descent: 217 },
+} as const;
+
+/** Actual ink bounds for operator glyphs in font units. */
+export const TEXT_GLYPH_INK = {
+  "+": { ascent: 505.9999694824219, descent: 0, left: -48, right: 552 },
+  "×": { ascent: 482, descent: -24, left: -71, right: 530 },
+} as const;
 
 /** Advance widths in font units, per weight. */
 export const TEXT_ADVANCES: Readonly<
@@ -436,12 +449,6 @@ export function widthOf(text: string, fontSize: number, weight: TextWeight = 400
   return Math.ceil((advanceOf(text, weight) * fontSize) / TEXT_UNITS_PER_EM);
 }
 
-/** Measured rich text: one width per line, in pixels, and the line count. */
-export interface MeasuredText {
-  readonly lines: readonly number[];
-  readonly count: number;
-}
-
 /**
  * Measure rich text the way the renderer lays it out: a `br` run ends a line,
  * an `em` run inherits the surrounding weight, and every line is rounded up
@@ -451,6 +458,7 @@ export function measureRichText(
   runs: RichText,
   fontSize: number,
   weight: TextWeight = 400,
+  lineHeight?: number,
 ): MeasuredText {
   const lines: number[] = [];
   let units = 0;
@@ -477,5 +485,24 @@ export function measureRichText(
   }
   if (open || lines.length === 0) endLine();
 
-  return { lines, count: lines.length };
+  const lineBoxes = lineHeight === undefined ? undefined : lines.map((width, index) => {
+    const font = TEXT_FONT_METRICS[weight];
+    const ascent = (font.ascent * fontSize) / TEXT_UNITS_PER_EM;
+    const descent = (font.descent * fontSize) / TEXT_UNITS_PER_EM;
+    const top = index * lineHeight;
+    return {
+      width,
+      top,
+      height: lineHeight,
+      baseline: top + (lineHeight - ascent - descent) / 2 + ascent,
+    };
+  });
+  return {
+    fontSize,
+    weight,
+    lines,
+    count: lines.length,
+    ...(lineHeight === undefined ? {} : { lineHeight }),
+    ...(lineBoxes === undefined ? {} : { lineBoxes }),
+  };
 }

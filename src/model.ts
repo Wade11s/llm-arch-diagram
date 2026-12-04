@@ -177,11 +177,49 @@ export type DiagnosticCode =
   | 'enum.invalid'
   | 'kind.invalid'
   | 'spec.unsupported'
+  | 'geometry.invalid'
+  | 'port.unknown'
+  | 'port.duplicate'
+  | 'port.invalid'
+  | 'connection.unresolved'
+  | 'connection.endpoint'
+  | 'connection.direction'
+  | 'connection.marker'
+  | 'connection.crossing'
   | 'layout.overlap'
   | 'layout.outside-canvas'
-  | 'text.overflow';
+  | 'text.overflow'
+  | 'text.measurement-stale';
 
 /** A rejected document. The first diagnostic is exposed as { code} and { path}. */
+export const DIAGNOSTIC_CODES = [
+  'id.invalid',
+  'id.duplicate',
+  'children.empty',
+  'repeat.invalid',
+  'rich-text.invalid',
+  'anchor.unknown',
+  'anchor.invalid',
+  'field.missing',
+  'field.invalid',
+  'enum.invalid',
+  'kind.invalid',
+  'spec.unsupported',
+  'geometry.invalid',
+  'port.unknown',
+  'port.duplicate',
+  'port.invalid',
+  'connection.unresolved',
+  'connection.endpoint',
+  'connection.direction',
+  'connection.marker',
+  'connection.crossing',
+  'layout.overlap',
+  'layout.outside-canvas',
+  'text.overflow',
+  'text.measurement-stale',
+] as const satisfies readonly DiagnosticCode[];
+
 export class DiagramError extends Error {
   readonly diagnostics: NonEmpty<Diagnostic>;
 
@@ -238,6 +276,16 @@ export interface Point {
   readonly y: number;
 }
 
+export interface Size {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface Transform {
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface Rect extends Point {
   readonly width: number;
   readonly height: number;
@@ -254,6 +302,41 @@ export type PlacedNodeKind =
 /** Text weight used by the advance table. */
 export type TextWeight = 400 | 700;
 
+export interface MeasuredLine {
+  readonly width: number;
+  readonly top: number;
+  readonly height: number;
+  readonly baseline: number;
+}
+
+export interface MeasuredText {
+  readonly fontSize: number;
+  readonly weight: TextWeight;
+  readonly lines: readonly number[];
+  readonly count: number;
+  readonly lineHeight?: number;
+  readonly lineBoxes?: readonly MeasuredLine[];
+}
+
+export interface MeasuredNote {
+  readonly text?: MeasuredText;
+  readonly bullets: readonly MeasuredText[];
+}
+
+export interface Anchors {
+  readonly geometricCenter: Point;
+  readonly alignmentCenter: Point;
+  readonly paintCenter: Point;
+  readonly visualCenter?: Point;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly centerX: number;
+  readonly centerY: number;
+  readonly baseline?: number;
+}
+
 /** How a box is filled. The role table, not the author, picks one. */
 export type BoxTone = 'plain' | 'muted' | 'dark' | 'accent';
 
@@ -261,6 +344,10 @@ export type BoxTone = 'plain' | 'muted' | 'dark' | 'accent';
  * What a placed rectangle paints. The layout never names a tag, a class, or a
  * path; the renderer switches on {part} and owns the markup for each variant.
  */
+export type PanelDash =
+  | { readonly dashed: false; readonly dash?: never }
+  | { readonly dashed: true; readonly dash: readonly number[] };
+
 export type PlacedPart =
   | {
       readonly paint: 'box';
@@ -271,19 +358,19 @@ export type PlacedPart =
       readonly weight: TextWeight;
       /** Line pitch shared by layout, text checks, and rendering. */
       readonly lineHeight: number;
+      readonly measurement?: MeasuredText;
       /** Horizontal padding inside the border, shared with the width check. */
       readonly inset: number;
       /** Corner radius, chosen by the role table. */
       readonly radius: number;
     }
-  | {
+  | ({
       readonly paint: 'panel';
       readonly fill: 'outer' | 'repeat' | 'detail' | 'none';
       readonly stroke: 'ink' | 'accent';
-      readonly dashed: boolean;
       readonly radius: number;
       readonly width: number;
-    }
+    } & PanelDash)
   | {
       readonly paint: 'note';
       readonly runs?: RichText;
@@ -291,6 +378,7 @@ export type PlacedPart =
       readonly fontSize: number;
       readonly weight: TextWeight;
       readonly lineHeight: number;
+      readonly measurement?: MeasuredNote;
     }
   | {
       readonly paint: 'badge';
@@ -298,13 +386,19 @@ export type PlacedPart =
       readonly tone: 'ink' | 'accent';
       readonly fontSize: number;
       readonly weight: TextWeight;
+      readonly measurement?: MeasuredText;
+      readonly radius: number;
     }
   | {
       readonly paint: 'operator';
       readonly operator: 'add' | 'multiply';
       readonly fontSize: number;
+      readonly weight: TextWeight;
+      readonly measurement?: MeasuredText;
+      readonly visualCenter?: Point;
+      readonly visualOffset?: Point;
     }
-  | { readonly paint: 'brace' }
+  | { readonly paint: 'brace'; readonly stroke: number }
   | { readonly paint: 'ellipsis'; readonly dot: number; readonly gap: number }
   | {
       readonly paint: 'text';
@@ -315,6 +409,7 @@ export type PlacedPart =
       readonly weight: TextWeight;
       /** Line box in pixels when it differs from the metrics text line. */
       readonly lineHeight?: number;
+      readonly measurement?: MeasuredText;
     }
   | { readonly paint: 'none' };
 
@@ -333,17 +428,67 @@ export interface PlacedNode {
   readonly path: string;
   readonly kind: PlacedNodeKind;
   readonly rect: Rect;
+  readonly intrinsic?: Size;
+  readonly localRect?: Rect;
+  readonly transform?: Transform;
+  readonly paintRect?: Rect;
+  readonly anchors?: Anchors;
   readonly part: PlacedPart;
 }
 
 /** A connector between two placed keys; {points} is the final polyline. */
 export type WireKind = 'flow' | 'residual' | 'side' | 'detail' | 'note';
 
+export type PortName = string & { readonly __brand: 'PortName' };
+export type PortDirection = 'up' | 'right' | 'down' | 'left' | 'none';
+export type PortIO = 'in' | 'out' | 'both' | 'none';
+
+export interface PortRef {
+  readonly owner: string;
+  readonly name: PortName;
+}
+
+export type PortAnchor =
+  | { readonly kind: 'center' }
+  | { readonly kind: 'edge'; readonly edge: 'top' | 'right' | 'bottom' | 'left'; readonly offset?: number }
+  | { readonly kind: 'point'; readonly at: Point }
+  | { readonly kind: 'forward'; readonly to: PortRef };
+
+export interface PortDecl {
+  readonly ref: PortRef;
+  readonly path: string;
+  readonly anchor: PortAnchor;
+  readonly precision?: 'floor' | 'round';
+  readonly direction: PortDirection;
+  readonly io: PortIO;
+  readonly kinds: readonly WireKind[];
+  readonly marker?: 'never';
+}
+
+export interface ResolvedPort extends PortDecl {
+  readonly local: Point;
+  readonly point: Point;
+}
+
+export interface Connection {
+  readonly from: PortRef;
+  readonly to: PortRef;
+  readonly kind: WireKind;
+  readonly path: string;
+  readonly via: readonly Point[];
+  readonly accent?: boolean;
+  readonly arrow?: false;
+  readonly shared?: boolean;
+}
+
 export interface Wire {
   readonly from: string;
   readonly to: string;
   readonly kind: WireKind;
   readonly points: readonly Point[];
+  readonly rect?: Rect;
+  readonly paintRect?: Rect;
+  readonly markerTip?: Point;
   /** Painted in the document accent instead of the ink colour. */
   readonly accent?: boolean;
   /** Set to false for a connector that is a join, not a signal. */
@@ -355,6 +500,15 @@ export interface PlacedDiagram {
   readonly height: number;
   readonly nodes: readonly PlacedNode[];
   readonly wires: readonly Wire[];
+  readonly ports?: readonly ResolvedPort[];
+  readonly connections?: readonly Connection[];
+  readonly diagnostics?: readonly Diagnostic[];
+}
+
+export interface ResolvedDiagram extends PlacedDiagram {
+  readonly ports: readonly ResolvedPort[];
+  readonly connections: readonly Connection[];
+  readonly diagnostics: readonly Diagnostic[];
 }
 
 /**
@@ -431,6 +585,6 @@ export interface Metrics {
 
 export interface RenderedDiagram {
   readonly html: string;
-  readonly placed: PlacedDiagram;
+  readonly placed: ResolvedDiagram;
   readonly diagnostics: readonly Diagnostic[];
 }

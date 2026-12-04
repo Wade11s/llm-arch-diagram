@@ -3,6 +3,30 @@
   "source": "Chromium Canvas measureText with the reference DOM system font stack",
   "unitsPerEm": 1000,
   "fallbackAdvance": 1000,
+  "metrics": {
+    "400": {
+      "ascent": 952,
+      "descent": 213
+    },
+    "700": {
+      "ascent": 975,
+      "descent": 217
+    }
+  },
+  "glyphs": {
+    "+": {
+      "ascent": 505.9999694824219,
+      "descent": 0,
+      "left": -48,
+      "right": 552
+    },
+    "×": {
+      "ascent": 482,
+      "descent": -24,
+      "left": -71,
+      "right": 530
+    }
+  },
   "weights": {
     "400": {
       "0": 556,

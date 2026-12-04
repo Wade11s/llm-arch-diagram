@@ -176,4 +176,13 @@ describe('CLI', () => {
     expect(result.stderr).toContain('cannot read JSON');
     expect(result.stderr).not.toContain('    at ');
   });
+
+  test('an unknown option is a usage error rather than an input filename', async () => {
+    const result = await run(['--unknown-option']);
+
+    expect(result.code).toBe(2);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('Usage: atlas-diagram');
+    expect(result.stderr).not.toContain('cannot read JSON');
+  });
 });

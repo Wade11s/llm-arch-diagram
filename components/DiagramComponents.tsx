@@ -9,7 +9,7 @@ import {
   residual,
   stack,
   swiglu,
-} from '../src/index.ts';
+} from 'atlas-diagram';
 
 export {br, detail, diagram, em, moe, note, operation, residual, stack, swiglu};
 
