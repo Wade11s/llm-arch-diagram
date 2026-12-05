@@ -17,7 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout runs git init, which makes a SHA-1 repository. This
+      # repository is SHA-256, so its fetch fails before the first step. Git
+      # fetches fine once the repository is initialized with the same format.
+      - name: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth=1 --no-tags \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout --quiet --detach FETCH_HEAD
 
       - uses: oven-sh/setup-bun@v2
         with:
