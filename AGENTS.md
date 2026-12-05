@@ -19,6 +19,15 @@ A change is done when `bun run check && bun run consumer:check` both exit 0 on t
 
 `golden:check` compares `examples/out` with `examples/golden`. Golden files move only through `bun run golden:update`, and the resulting diff is explained line by line: the rename changed exactly one `data-spec` line per file. A golden diff without an explanation is a renderer change nobody intended.
 
+## Pull requests
+
+The body is `.github/pull_request_template.md`. A PR that changes `components/`
+or moves pixels anywhere else ships a before/after image pair: same sample,
+same command, same viewport, committed as
+`docs/evidence/<topic>/<slug>-before-after.png` and named in the PR. A visual
+change without the pair is not reviewable, whatever the diff says. Keep each
+image under 100 KB; `docs/` ships in the package.
+
 ## The corpus is outside this repository
 
 `images/` and `reproduction/` are third-party reference diagrams owned by `../llm-arch-reproduction`. They are present here as symlinks or local copies, and `check` fails if git ever tracks them. The evidence scripts (`visual:parity`, `component:parity`, `evidence:contract`) take `--corpus <dir>` or `LLM_ARCH_CORPUS`.
