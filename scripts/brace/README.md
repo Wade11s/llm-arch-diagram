@@ -6,11 +6,12 @@ the corpus and write only under the output directory you name. `images/` and
 `reproduction/` stay untracked.
 
 The scripts need Python 3.12 with numpy, scipy, scikit-image, OpenCV, fontTools,
-and potracer. `pyproject.toml` in this directory declares them. Run each script
-through uv, which creates the environment on first use:
+and potracer. The root `pyproject.toml` and `uv.lock` declare them, and
+`scripts/uv.sh` runs a script in the shared environment, which it creates on
+first use:
 
 ```sh
-uv run --project scripts/brace scripts/brace/measure.py \
+./scripts/uv.sh scripts/brace/measure.py \
   --corpus ../llm-arch-reproduction --out .pstack/repeat-brace-parity/measure
 ```
 

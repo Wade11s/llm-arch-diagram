@@ -3,7 +3,7 @@
 
 Usage::
 
-    uv run --project scripts/brace scripts/brace/candidates.py \
+    ./scripts/uv.sh scripts/brace/candidates.py \
         --measure .pstack/repeat-brace-parity/measure --corpus ../llm-arch-reproduction \
         --out .pstack/repeat-brace-parity/candidates
 

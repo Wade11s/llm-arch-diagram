@@ -257,7 +257,12 @@ package's normal `prepack` build.
 
 `bun run brace:build` writes `src/brace-outline.ts` from
 `scripts/brace-outline.json`, and `bun run brace:check` fails when the two
-differ. `scripts/brace/` holds the measurement that produces the fixture.
+differ. `scripts/brace/` holds the measurement that produces the fixture,
+and `./scripts/uv.sh` runs its scripts in the uv environment declared by the
+root `pyproject.toml` and `uv.lock`. The environment sits at
+`~/.cache/llm-arch-diagram/venv`, shared by every checkout, so a branch or
+worktree does not build its own. `bun run python:check` asserts the lock is
+current and every dependency imports.
 
 `bun run font:measure` remeasures the system font advances with ego-browser and
 writes `scripts/system-font-advances.json`. `bun run text-width` regenerates

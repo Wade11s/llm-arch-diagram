@@ -2,6 +2,8 @@ node_modules/
 dist/
 .tmp/
 .pstack/
+.venv/
+.pytest_cache/
 .pi/pstack-models.json
 
 # a local install of the shipped skill is tool state; skills/draw-llm-architecture/ is the source

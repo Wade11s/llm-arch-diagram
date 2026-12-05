@@ -5,15 +5,53 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout runs git init, which makes a SHA-1 repository. This
+      # repository is SHA-256, so its fetch fails before the first step. Git
+      # fetches fine once the repository is initialized with the same format.
+      - name: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git init --quiet --object-format=sha256 .
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch --quiet --depth=1 --no-tags \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_REF"
+          git checkout --quiet --detach FETCH_HEAD
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.13"
+          enable-cache: true
+
+      # uv installs the interpreter .python-version names, and scripts/uv.sh
+      # keeps the environment outside the checkout. Cache both by the pin and
+      # the lock, not by the workspace path.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/llm-arch-diagram/venv
+            ~/.local/share/uv/python
+          key: py-${{ runner.os }}-${{ hashFiles('.python-version', 'uv.lock') }}
+
       - run: bun install --frozen-lockfile
+
       - run: bun run check
+
       - run: bun run consumer:check

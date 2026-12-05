@@ -3,7 +3,7 @@
 
 Usage::
 
-    uv run --project scripts/brace scripts/brace/measure.py \
+    ./scripts/uv.sh scripts/brace/measure.py \
         --corpus ../llm-arch-reproduction --out .pstack/repeat-brace-parity/measure
 
 Per image the script lists every brace-shaped ink component, extracts its
