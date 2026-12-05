@@ -5,15 +5,39 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   gates:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.13"
+          python-version-file: .python-version
+          enable-cache: true
+
+      # scripts/uv.sh keeps the environment outside the checkout, so the cache
+      # key is the lock and the interpreter pin, not the workspace path.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/llm-arch-diagram/venv
+          key: py-venv-${{ runner.os }}-${{ hashFiles('.python-version', 'uv.lock') }}
+
       - run: bun install --frozen-lockfile
+
       - run: bun run check
+
       - run: bun run consumer:check
