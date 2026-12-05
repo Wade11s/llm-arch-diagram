@@ -28,7 +28,10 @@ const add = (doc: string, check: string, status: Status, detail: string): void =
 
 const tracked = Bun.spawnSync({ cmd: ['git', 'ls-files', '*.md'], cwd: ROOT }).stdout.toString()
   .trim().split('\n').filter(Boolean);
-const docs = tracked.filter((path) => !path.startsWith('.agents/'));
+const untracked = Bun.spawnSync({ cmd: ['git', 'ls-files', '--others', '--exclude-standard', '*.md'], cwd: ROOT }).stdout.toString()
+  .trim().split('\n').filter(Boolean);
+const docs = [...new Set([...tracked, ...untracked])].filter((path) => !path.startsWith('.agents/'));
+if (docs.length === 0) add('docs', 'document set', 'fail', 'git ls-files returned no Markdown documents');
 const historical = (path: string): boolean => path.startsWith('docs/adr/');
 const source = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
 
@@ -75,13 +78,37 @@ function checkCommands(): void {
   }
 }
 
+function headingSlugs(text: string): string[] {
+  return text.split('\n')
+    .filter((line) => /^#{1,6} /.test(line))
+    .map((line) => line.replace(/^#{1,6}\s+/, '').toLowerCase()
+      .replace(/[`*_~[\]]/g, '')
+      .replace(/[^\w\s-]/g, '')
+      .replace(/\s+/g, '-'));
+}
+
+function anchorExists(text: string, fragment: string): boolean {
+  return headingSlugs(text).includes(decodeURIComponent(fragment).toLowerCase());
+}
+
 function checkLinks(): void {
   for (const doc of docs) {
-    for (const match of source(doc).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
-      const target = (match[1] ?? '').split('#')[0] ?? '';
-      if (target === '' || /^(https?:|mailto:)/.test(target)) continue;
-      if (!existsSync(resolve(ROOT, dirname(doc), target))) {
+    const text = source(doc);
+    for (const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+      const link = match[1] ?? '';
+      if (/^(https?:|mailto:)/.test(link)) continue;
+      const [target, fragment = ''] = link.split('#');
+      if ((target ?? '') === '') {
+        if (fragment !== '' && !anchorExists(text, fragment)) add(doc, 'link', 'fail', `#${fragment} names no heading in ${doc}`);
+        continue;
+      }
+      const path = resolve(ROOT, dirname(doc), target ?? '');
+      if (!existsSync(path)) {
         add(doc, 'link', 'fail', `${target} does not resolve from ${dirname(doc)}`);
+        continue;
+      }
+      if (fragment !== '' && statSync(path).isFile() && !anchorExists(readFileSync(path, 'utf8'), fragment)) {
+        add(doc, 'link', 'fail', `#${fragment} names no heading in ${target}`);
       }
     }
   }
@@ -96,13 +123,13 @@ function checkPaths(): void {
       if (value === '' || /\s/.test(value) || /[<>*|[\]]/.test(value)) continue;
       if (/^(https?:|mailto:|~)/.test(value)) continue;
       if (/^\/?[a-z-]+\/\d+$/.test(value) || /^\/\d+$/.test(value)) continue;
-      if (!value.includes('/') && !knownExtension.test(value)) continue;
+      if (!value.includes('/') && (!knownExtension.test(value) || doc === 'README.md')) continue;
       if (/^(bun|bunx|node|npm|npx|git|cat|llm-arch-diagram)\b/.test(value)) continue;
       const bases = [ROOT, join(ROOT, dirname(doc)), join(ROOT, 'skills', 'draw-llm-architecture')];
       if (bases.some((base) => existsSync(join(base, value)))) continue;
-      if (/^(\.\.\/|images\/|reproduction\/|\.tmp\/|examples\/out\/|\.atlas\/|\.pstack\/|dist\/)/.test(value)) continue;
+      if (value === '../llm-arch-reproduction') continue;
+      if (/^(images\/|reproduction\/|\.tmp\/|examples\/out\/|\.atlas\/|\.pstack\/|dist\/)/.test(value)) continue;
       if (/^(node_modules|united-astryx|components\/50-layer|core|ir|30-ir|20-build)\//.test(value)) continue;
-      if (!value.includes('/')) continue;
       add(doc, 'path', 'fail', `${value} does not exist from ${dirname(doc)}`);
     }
   }
@@ -134,10 +161,14 @@ function checkReadmeConstants(): void {
   if (JSON.stringify([...diagnostics].sort()) !== JSON.stringify([...DIAGNOSTIC_CODES].sort())) {
     add('README.md', 'diagnostics', 'fail', `table has ${diagnostics.length}, source has ${DIAGNOSTIC_CODES.length}`);
   }
-  const canvasWidth = Number(/(\d+)px wide/.exec(readme)?.[1]);
-  if (canvasWidth !== DEFAULT_METRICS.canvas.width) add('README.md', 'canvas width', 'fail', `${canvasWidth} != ${DEFAULT_METRICS.canvas.width}`);
-  const minimumHeight = Number(/(\d+)px minimum/.exec(readme)?.[1]);
-  if (minimumHeight !== DEFAULT_METRICS.canvas.top * 2) add('README.md', 'canvas minimum', 'fail', `${minimumHeight} != ${DEFAULT_METRICS.canvas.top * 2}`);
+  const widths = [...readme.matchAll(/(\d+)px wide/g)].map((match) => Number(match[1]));
+  if (widths.length === 0 || widths.some((width) => width !== DEFAULT_METRICS.canvas.width)) {
+    add('README.md', 'canvas width', 'fail', `${widths.join(',') || 'none'} != ${DEFAULT_METRICS.canvas.width}`);
+  }
+  const heights = [...readme.matchAll(/(\d+)px minimum/g)].map((match) => Number(match[1]));
+  if (heights.length === 0 || heights.some((height) => height !== DEFAULT_METRICS.canvas.top * 2)) {
+    add('README.md', 'canvas minimum', 'fail', `${heights.join(',') || 'none'} != ${DEFAULT_METRICS.canvas.top * 2}`);
+  }
   const paletteFields = (source('src/model.ts').match(/export interface Palette \{([\s\S]*?)\n\}/)?.[1] ?? '')
     .split('\n').filter((line) => /readonly \w+: string;/.test(line)).length;
   if (!/three colours/.test(readme) || paletteFields !== 3) add('README.md', 'palette', 'fail', `prose says three, source has ${paletteFields}`);
@@ -151,28 +182,35 @@ function checkReadmeConstants(): void {
 }
 
 function checkGates(): void {
-  const gateCount = pkg.scripts.check?.split('&&').length ?? 0;
-  const gateWord = /one gate of (\w+)/.exec(source('AGENTS.md'))?.[1];
   const words: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
-  if (gateWord === undefined || words[gateWord] !== gateCount) {
-    add('AGENTS.md', 'gate count', 'fail', `says ${gateWord ?? 'nothing'}, package.json runs ${gateCount}`);
+  const gates = (pkg.scripts.check ?? '').split('&&')
+    .map((part) => part.trim().replace(/^bun run /, '').replace(/^bun /, ''));
+  const agentWord = /one gate of (\w+)/.exec(source('AGENTS.md'))?.[1];
+  if (agentWord === undefined || words[agentWord] !== gates.length) {
+    add('AGENTS.md', 'gate count', 'fail', `says ${agentWord ?? 'nothing'}, package.json runs ${gates.length}`);
   }
   const lines = source('README.md').split('\n');
   const start = lines.findIndex((line) => line.startsWith('`check` runs'));
   const paragraph = start < 0 ? '' : (lines.slice(start).join('\n').split(/\n\s*\n/)[0] ?? '').replace(/\s+/g, ' ');
-  const claims: [string, RegExp][] = [
-    ['typecheck', /typecheck/],
-    ['docs:check', /documentation|docs? check/],
-    ['text-width:check', /font table|text-width/],
-    ['brace:check', /brace/],
-    ['python:check', /python/i],
-    ['corpus:untracked', /corpus/],
-    ['test', /tests?/],
-    ['examples', /examples?/],
-    ['golden:check', /golden/],
-  ];
-  for (const [gate, pattern] of claims) {
-    if (!pattern.test(paragraph)) add('README.md', 'check paragraph', 'fail', `does not mention ${gate}`);
+  const readmeWord = /(\w+) gates/.exec(paragraph)?.[1];
+  if (readmeWord === undefined || words[readmeWord] !== gates.length) {
+    add('README.md', 'gate count', 'fail', `says ${readmeWord ?? 'nothing'}, package.json runs ${gates.length}`);
+  }
+  const aliases: Record<string, RegExp> = {
+    typecheck: /typecheck/,
+    'docs:check': /documentation|docs? check/,
+    'text-width:check': /font table|text-width/,
+    'brace:check': /brace/,
+    'python:check': /python/i,
+    'corpus:untracked': /corpus/,
+    test: /tests?/,
+    examples: /examples?/,
+    'golden:check': /golden/,
+  };
+  for (const gate of gates) {
+    const alias = aliases[gate];
+    if (alias === undefined) add('package.json', 'gate alias', 'fail', `${gate} has no documented name`);
+    else if (!alias.test(paragraph)) add('README.md', 'check paragraph', 'fail', `does not mention ${gate}`);
   }
 }
 
@@ -198,7 +236,13 @@ function checkAdrGraph(): void {
   const byNumber = new Map(adrs.map((adr) => [adr.number, adr]));
   const index = new Map<string, string>();
   for (const row of tableRows(source('docs/adr/README.md'))) {
-    if (/^\d{4}$/.test(row[0] ?? '')) index.set(row[0] ?? '', row[row.length - 1] ?? '');
+    if (!/^\d{4}$/.test(row[0] ?? '')) continue;
+    const number = row[0] ?? '';
+    if (index.has(number)) add('docs/adr/README.md', 'adr index', 'fail', `duplicate row for ${number}`);
+    index.set(number, row[row.length - 1] ?? '');
+  }
+  for (const number of index.keys()) {
+    if (!byNumber.has(number)) add('docs/adr/README.md', 'adr index', 'fail', `row ${number} has no ADR file`);
   }
   for (const adr of adrs) {
     const status = index.get(adr.number);

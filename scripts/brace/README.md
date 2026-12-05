@@ -2,13 +2,14 @@
 
 These scripts measure the repeat brace on the evidence corpus and produce the
 numbers and the outline the renderer ships. They read `images/<slug>.webp` from
-the corpus. The measurement scripts write under the output directory you name;
-`outline.py --write` updates the committed fixture. `images/` and
-`reproduction/` stay untracked.
+the corpus. The measurement and candidate scripts write under the output
+directory you name; `glyphsearch.py --out` names a file, and `outline.py
+--write` updates the committed fixture. `images/` and `reproduction/` stay
+untracked.
 
 The scripts run in the shared uv environment declared by the root
 `pyproject.toml` and `uv.lock` (Python 3.12, with numpy, scipy, scikit-image,
-OpenCV, pillow, and potracer). `scripts/uv.sh` runs a script in that environment,
+OpenCV, pillow, fontTools, and potracer). `scripts/uv.sh` runs a script in that environment,
 which uv creates on first use:
 
 ```sh
