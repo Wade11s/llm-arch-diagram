@@ -4,7 +4,8 @@
 # The environment lives outside the checkout, keyed only by the repository
 # name, so every branch and worktree reuses it instead of building a second
 # .venv. uv syncs it against uv.lock on use; LLM_ARCH_PY_VENV overrides the
-# location.
+# location. The script runs from the repository root, so relative arguments
+# resolve there, not in the caller's directory.
 set -eu
 
 command -v uv >/dev/null 2>&1 || {

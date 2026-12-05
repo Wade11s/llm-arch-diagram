@@ -38,15 +38,17 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.13.13"
-          python-version-file: .python-version
           enable-cache: true
 
-      # scripts/uv.sh keeps the environment outside the checkout, so the cache
-      # key is the lock and the interpreter pin, not the workspace path.
+      # uv installs the interpreter .python-version names, and scripts/uv.sh
+      # keeps the environment outside the checkout. Cache both by the pin and
+      # the lock, not by the workspace path.
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/llm-arch-diagram/venv
-          key: py-venv-${{ runner.os }}-${{ hashFiles('.python-version', 'uv.lock') }}
+          path: |
+            ~/.cache/llm-arch-diagram/venv
+            ~/.local/share/uv/python
+          key: py-${{ runner.os }}-${{ hashFiles('.python-version', 'uv.lock') }}
 
       - run: bun install --frozen-lockfile
 

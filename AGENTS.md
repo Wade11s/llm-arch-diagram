@@ -11,7 +11,8 @@ Python scripts run in one uv environment that every checkout shares:
 `uv.lock` own it, and the environment lives at `~/.cache/llm-arch-diagram/venv`,
 outside the tree, so a branch or worktree reuses it instead of building a
 `.venv`. `LLM_ARCH_PY_VENV` moves it. Never run `python3` on a script directly,
-and never create a second environment.
+and never create a second environment. `bun run check` needs uv on `PATH`,
+because `python:check` refuses a stale lock before it imports anything.
 
 ## Done means the gates ran
 
