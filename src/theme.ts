@@ -34,17 +34,17 @@ export interface DiagramTokens {
  * machine. A caller that wants different paint or type passes its own table
  * built from this one.
  */
-export const DEFAULT_TOKENS: DiagramTokens = {
+export const DEFAULT_TOKENS: DiagramTokens = Object.freeze({
   font: '-apple-system, "Helvetica Neue", Arial, sans-serif',
   ink: '#000000',
   surface: '#ffffff',
   muted: '#F1F4F7',
   onFill: '#FFFFFF',
-  panel: { neutral: '#D5D5D5', contrast: '#5E5E5E' },
+  panel: Object.freeze({ neutral: '#D5D5D5', contrast: '#5E5E5E' }),
   stroke: 5,
-  radius: { node: 30, panel: 40, badge: 18 },
-  type: { title: 105, node: 34, badge: 31, note: 38, small: 29 },
-};
+  radius: Object.freeze({ node: 30, panel: 40, badge: 18 }),
+  type: Object.freeze({ title: 105, node: 34, badge: 31, note: 38, small: 29 }),
+});
 
 /**
  * The diagram metrics for a token set.
