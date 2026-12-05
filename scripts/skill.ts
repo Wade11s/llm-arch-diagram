@@ -48,7 +48,7 @@ interface Field {
 }
 
 type Declaration =
-  | { readonly kind: 'interface'; readonly fields: readonly Field[]; readonly doc: string }
+  | { readonly kind: 'interface'; readonly fields: readonly Field[]; readonly unread: readonly string[]; readonly doc: string }
   | { readonly kind: 'alias'; readonly type: string; readonly doc: string };
 
 interface Param {
@@ -99,8 +99,9 @@ function readDoc(block: string): { summary: string; tags: ReadonlyMap<string, st
   return { summary: collapse(summaryPart), tags };
 }
 
-function parseFields(body: string): Field[] {
+function parseFields(body: string): { readonly fields: readonly Field[]; readonly unread: readonly string[] } {
   const fields: Field[] = [];
+  const unread: string[] = [];
   let pending = '';
   let inDoc = false;
   for (const line of body.split('\n')) {
@@ -116,7 +117,10 @@ function parseFields(body: string): Field[] {
       continue;
     }
     const field = /^readonly (\w+)(\?)?: (.+);$/.exec(text);
-    if (field === null) continue;
+    if (field === null) {
+      if (text !== '') unread.push(text);
+      continue;
+    }
     fields.push({
       name: field[1] ?? '',
       optional: field[2] === '?',
@@ -125,7 +129,7 @@ function parseFields(body: string): Field[] {
     });
     pending = '';
   }
-  return fields;
+  return { fields, unread };
 }
 
 function matchingBrace(source: string, open: number): number {
@@ -161,7 +165,7 @@ function parseDeclarations(source: string): Map<string, Declaration> {
     if (kind === 'interface') {
       const open = source.indexOf('{', match.index);
       const close = matchingBrace(source, open);
-      declarations.set(name, { kind: 'interface', fields: parseFields(source.slice(open + 1, close)), doc });
+      declarations.set(name, { kind: 'interface', ...parseFields(source.slice(open + 1, close)), doc });
     } else {
       const equals = source.indexOf('=', match.index);
       declarations.set(name, { kind: 'alias', type: aliasType(source, equals + 1), doc });
@@ -327,7 +331,14 @@ function renderRichText(docs: ReadonlyMap<string, FunctionDoc>): string {
 
 function build(): { constructors: string; richText: string } {
   const author = read(AUTHOR);
-  const declarations = new Map([...parseDeclarations(read(MODEL)), ...parseDeclarations(author)]);
+  const inputs = parseDeclarations(author);
+  for (const [name, declaration] of inputs) {
+    const unread = declaration.kind === 'interface' ? declaration.unread[0] : undefined;
+    if (unread !== undefined) {
+      throw new Error(`cannot read the line ${JSON.stringify(unread)} in ${name}; write each field as \`readonly name: Type;\` on one line`);
+    }
+  }
+  const declarations = new Map([...parseDeclarations(read(MODEL)), ...inputs]);
   const docs = functionDocs(author);
 
   const found = constructorNames(author).sort();
@@ -384,9 +395,11 @@ function check(): void {
   for (const path of [SKILL, CONSTRUCTORS, RICH_TEXT]) {
     if (!existsSync(path)) continue;
     for (const match of read(path).matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
-      const target = join(dirname(path), match[1] ?? '');
-      if (!existsSync(target)) {
-        problems.push(`${path} links to missing ${JSON.stringify(match[1])} (resolved ${target})`);
+      const target = match[1] ?? '';
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) continue;
+      const resolved = join(dirname(path), target);
+      if (!existsSync(resolved)) {
+        problems.push(`${path} links to missing ${JSON.stringify(target)} (resolved ${resolved})`);
       }
     }
   }
