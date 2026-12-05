@@ -30,13 +30,15 @@
     "components",
     "docs",
     "examples/tiny-model.mjs",
-    "astryx.integration.mjs"
+    "skills"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepack": "bun run build",
     "test": "bun test",
-    "typecheck": "tsc --noEmit && astryx integration check --strict",
+    "typecheck": "tsc --noEmit && bun run skill:check",
+    "skill:build": "bun scripts/skill.ts --write",
+    "skill:check": "bun scripts/skill.ts",
     "text-width": "bun scripts/generate-text-width.ts",
     "text-width:check": "bun scripts/generate-text-width.ts --check",
     "font:measure": "bun scripts/measure-system-font.mjs",
@@ -52,19 +54,8 @@
     "corpus:untracked": "bun scripts/corpus-untracked.ts",
     "check": "bun run typecheck && bun run text-width:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
   },
-  "peerDependencies": {
-    "@astryxdesign/cli": ">=0.7.17"
-  },
-  "peerDependenciesMeta": {
-    "@astryxdesign/cli": {
-      "optional": true
-    }
-  },
   "devDependencies": {
-    "@astryxdesign/cli": "0.7.17",
-    "@astryxdesign/core": "0.7.17",
     "@types/bun": "^1.4.5",
-    "@typescript/typescript6": "^6.0.2",
     "typescript": "^7.0.2"
   }
 }

@@ -78,13 +78,15 @@ for (const [name, result] of Object.entries({ cliHelp, cliUnknown, cliInvalid })
 const { DiagramComponents } = await import(
   pathToFileURL(join(PACKAGE, 'components', 'DiagramComponents.tsx')).href
 ) as { readonly DiagramComponents: Record<string, unknown> };
-const { default: componentDoc } = await import(
-  pathToFileURL(join(PACKAGE, 'components', 'DiagramComponents.doc.mjs')).href
-) as { readonly default: { readonly components: readonly { readonly name: string }[] } };
 
-const { RICH_TEXT_FUNCTIONS } = await import(
-  pathToFileURL(join(PACKAGE, 'docs', 'rich-text.doc.mjs')).href
-) as { readonly RICH_TEXT_FUNCTIONS: readonly { readonly name: string }[] };
+const CALLABLE_SECTION = /\*\*\(required\)\*\*|^Returns\b/m;
+const documentedCallables = (file: string): readonly string[] =>
+  readFileSync(join(PACKAGE, 'skills', 'draw-llm-architecture', 'references', file), 'utf8')
+    .split(/^## /m)
+    .slice(1)
+    .filter((section) => CALLABLE_SECTION.test(section))
+    .map((section) => section.split('\n', 1)[0]?.trim() ?? '')
+    .filter(Boolean);
 
 const examples = EXAMPLES.map(({ slug, doc }) => {
   const placed = layoutDiagram(doc);
@@ -114,15 +116,16 @@ const examples = EXAMPLES.map(({ slug, doc }) => {
   };
 });
 
-const documented = new Set<string>(
-  [...componentDoc.components, ...RICH_TEXT_FUNCTIONS].map((entry) => entry.name),
-);
+const documented = new Set<string>([
+  ...documentedCallables('constructors.md'),
+  ...documentedCallables('rich-text.md'),
+]);
 const componentKeys = Object.keys(DiagramComponents).sort();
 const behavior = {
   examples,
   exports: Object.keys(api).sort(),
   components: componentKeys,
-  componentDoc: {
+  skillReference: {
     missing: componentKeys.filter((key) => !documented.has(key)),
     extra: [...documented].filter((key) => !(key in DiagramComponents)).sort(),
   },
@@ -173,9 +176,9 @@ try {
 const browser = requireSuccess(run('ego-browser', ['nodejs'], browserScript));
 writeFileSync(join(output, 'browser.log'), `${browser.stdout}${browser.stderr}`);
 
-const generatedSkill = join(
+const packedSkill = join(
   PACKAGE,
-  '.tmp/consumer/.agents/skills/draw-llm-architecture/SKILL.md',
+  '.tmp/consumer/node_modules/llm-arch-diagram/skills/draw-llm-architecture/SKILL.md',
 );
 const gitState = (root: string) => {
   const status = requireSuccess(run('git', ['-C', root, 'status', '--short'], undefined)).stdout;
@@ -203,8 +206,8 @@ const manifest = {
   },
   files,
   tarball: { path: basename(tarball), sha256: fileHash(tarball) },
-  generatedSkill: existsSync(generatedSkill)
-    ? { path: generatedSkill, sha256: fileHash(generatedSkill) }
+  packedSkill: existsSync(packedSkill)
+    ? { path: packedSkill, sha256: fileHash(packedSkill) }
     : undefined,
   behavior,
   behaviorSha256: sha256(JSON.stringify(behavior)),

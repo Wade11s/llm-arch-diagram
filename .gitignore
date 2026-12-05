@@ -4,9 +4,8 @@ dist/
 .pstack/
 .pi/pstack-models.json
 
-# written by `bunx astryx init --to skills` from docs/*.doc.mjs; the doc is the source
+# a local install of the shipped skill is tool state; skills/draw-llm-architecture/ is the source
 .agents/skills/draw-llm-architecture/
-.agents/skills/astryx-project/
 .claude/
 
 # the evidence corpus lives in ../llm-arch-reproduction; present here only as a link or local copy
