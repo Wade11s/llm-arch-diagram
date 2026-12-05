@@ -12,14 +12,12 @@ Why the API has this shape is in [`docs/adr/`](docs/adr/).
 bun add llm-arch-diagram
 ```
 
-The package has no runtime dependency. `@astryxdesign/cli` 0.7.17 or newer is
-an optional peer and only serves the Astryx commands below.
+The package has no runtime dependency.
 
 ## Author a document
 
 Use the semantic constructors to describe the model in visual order. The complete
-executable example is `examples/tiny-model.mjs`. It is included in the package
-and is the source for the generated Skill's authoring example.
+executable example is `examples/tiny-model.mjs`. It is included in the package.
 
 Run the installed example with:
 
@@ -28,14 +26,13 @@ node node_modules/llm-arch-diagram/examples/tiny-model.mjs .atlas/tiny
 ```
 
 It writes `.atlas/tiny/tiny-model.json` and `.atlas/tiny/tiny-model.html` after
-`checkDiagram` returns no diagnostics. The constructor reference is available
-with `bunx astryx component DiagramComponents`. Use `bunx astryx docs rich-text`
-for the `em(text)` and `br()` signatures.
+`checkDiagram` returns no diagnostics. Every constructor and argument is listed
+in `skills/draw-llm-architecture/references/constructors.md`, and `em(text)` and
+`br()` in `skills/draw-llm-architecture/references/rich-text.md`. Both ship in
+the package.
 
 `diagram()` returns a `DiagramDoc`. `main` is the model column in visual order.
-Every detail and note names its anchor by id. Every constructor and argument is
-listed in the component reference:
-`bunx astryx component DiagramComponents`.
+Every detail and note names its anchor by id.
 
 ### Palette
 
@@ -203,22 +200,32 @@ and the canvas. `text.overflow` reports the measured width or height against the
 limit. To repair an overflow, add `br()` at a phrase boundary or shorten the
 label.
 
-## Astryx
+## Skill
 
-The package ships its Astryx integration, `components/DiagramComponents.doc.mjs`,
-`docs/draw-llm-architecture.doc.mjs`, and `astryx.integration.mjs`, so an app
-that installs the tarball can read both docs:
+The package ships the `draw-llm-architecture` skill at
+`skills/draw-llm-architecture/`. An agent installs it with the Vercel skills CLI,
+either from the repository or from the installed package:
 
 ```sh
-bunx astryx component DiagramComponents
-bunx astryx docs draw-llm-architecture
+bunx skills add Wade11s/llm-arch-diagram --skill draw-llm-architecture
 ```
 
-With `@astryxdesign/cli` installed, `bunx astryx init --to skills` writes the
-`draw-llm-architecture` Skill to `.agents/skills/draw-llm-architecture/SKILL.md`
-and a `.claude/skills` copy, beside the `astryx-project` skill. The Skill is
-generated from the doc, not maintained as a second copy. Plain
-`bunx astryx init` names the skill in the AGENTS.md block instead.
+or, for a project that already depends on the package, by naming it in
+`package.json` and syncing:
+
+```json
+{ "skills": ["npm:llm-arch-diagram"] }
+```
+
+```sh
+bunx skills sync -y
+```
+
+The skill's `references/constructors.md` and `references/rich-text.md` are
+generated from the JSDoc on `src/author.ts` by `bun run skill:build`.
+`bun run skill:check` fails when the committed reference disagrees with the
+source, and it runs inside `bun run typecheck`. The package needs no
+`@astryxdesign` package.
 
 ## Verify
 
@@ -228,7 +235,6 @@ From a checkout:
 bun install
 bun run check
 bun run consumer:check
-bunx astryx integration verify
 bun run visual:parity -- --output .pstack/atlas-visual-parity/final
 bun run component:parity -- --output .pstack/atlas-component-fidelity/dpr1 --dpr 1
 bun run component:parity -- --output .pstack/atlas-component-fidelity/dpr2 --dpr 2
@@ -236,14 +242,16 @@ bun run evidence:contract -- --output .pstack/atlas-contract-evidence/final
 bun run browser:contract -- --output .pstack/atlas-contract-browser/final
 ```
 
-`check` runs the strict typecheck, the measured font table, the tests, both
+`check` runs the strict typecheck, the skill drift check, the measured font
+table, the tests, both
 examples, and the golden bytes. `consumer:check` packs the package, installs the
-tarball into `.tmp/consumer` beside the Astryx CLI and no other Astryx package,
+tarball into `.tmp/consumer` with no other dependency,
 and uses only public entry points: plain Node
 imports of the root and `llm-arch-diagram/components/DiagramComponents`, both
 examples parsed with zero diagnostics and rendered twice to identical bytes
-matching `examples/out`, the packed CLI matched byte for byte, both Astryx docs
-read, the generated Skill asserted, and the packed README checked for the scene
+matching `examples/out`, the packed CLI matched byte for byte, the packed skill
+and its two references asserted, the documented constructors checked against the
+exported ones, and the packed README checked for the scene
 API. It publishes nothing. It replaces `.tmp/consumer` and writes `dist` through the
 package's normal `prepack` build.
 

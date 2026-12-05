@@ -1,5 +1,10 @@
 {
   "skills": {
+    "draw-llm-architecture": {
+      "computedHash": "76706b2da0d31a32036be226edc7b22a7d9145d3ac5fdb4f77743737784adc6b",
+      "source": "./skills/draw-llm-architecture",
+      "sourceType": "local"
+    },
     "pstack-architect": {
       "commit": "9e207676096bfe0060c5374e085077ea90480e99",
       "computedHash": "95d9d5e216a07597416667808ba65912d7864fef7054ab04e483d9b945786dbc",

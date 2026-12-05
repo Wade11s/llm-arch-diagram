@@ -15,6 +15,17 @@ interface PackageJson {
   readonly devDependencies: Readonly<Record<string, string>>;
 }
 
+const CONSTRUCTORS = [
+  'diagram',
+  'operation',
+  'residual',
+  'stack',
+  'detail',
+  'note',
+  'swiglu',
+  'moe',
+] as const;
+
 function run(command: string, args: readonly string[], cwd: string): string {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
   if (result.status !== 0) {
@@ -44,9 +55,8 @@ function compareBytes(actual: string, expected: string, what: string): void {
 function main(): void {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as PackageJson;
   const tarballName = `${pkg.name.replace(/^@[^/]+\//, '')}-${pkg.version}.tgz`;
-  const cli = pkg.devDependencies['@astryxdesign/cli'];
-  if (cli === undefined) {
-    throw new Error('package.json must pin the @astryxdesign/cli version this check installs');
+  if (Object.keys(pkg.devDependencies).some((name) => name.startsWith('@astryxdesign/'))) {
+    throw new Error('package.json still depends on @astryxdesign; the skill is first-party now');
   }
 
   rmSync(CONSUMER, { recursive: true, force: true });
@@ -61,11 +71,13 @@ function main(): void {
     join(CONSUMER, 'package.json'),
     `${JSON.stringify({ name: 'llm-arch-diagram-consumer', private: true, type: 'module' }, null, 2)}\n`,
   );
-  run('bun', ['add', `./${tarballName}`, `@astryxdesign/cli@${cli}`], CONSUMER);
+  run('bun', ['add', `./${tarballName}`], CONSUMER);
 
-  const installedCore = join(CONSUMER, 'node_modules', '@astryxdesign', 'core');
-  if (existsSync(installedCore)) {
-    throw new Error('the consumer installed @astryxdesign/core; the package must render without it');
+  const installed = join(CONSUMER, 'node_modules', 'llm-arch-diagram');
+  for (const forbidden of ['node_modules/@astryxdesign', 'astryx.integration.mjs']) {
+    if (existsSync(join(CONSUMER, forbidden)) || existsSync(join(installed, forbidden))) {
+      throw new Error(`the consumer pulled ${forbidden}; the package must stand alone`);
+    }
   }
 
   const docsDir = join(CONSUMER, 'docs');
@@ -78,9 +90,9 @@ function main(): void {
   copyFileSync(join(ROOT, 'scripts', 'consumer-render.mjs'), join(CONSUMER, 'render.mjs'));
   process.stdout.write(run('node', ['render.mjs', EXAMPLES_OUT, ...slugs], CONSUMER));
 
-  const atlasBin = join(CONSUMER, 'node_modules', '.bin', 'llm-arch-diagram');
+  const cli = join(CONSUMER, 'node_modules', '.bin', 'llm-arch-diagram');
   for (const slug of slugs) {
-    run(atlasBin, [join('docs', `${slug}.json`), join('out', `${slug}.cli.html`)], CONSUMER);
+    run(cli, [join('docs', `${slug}.json`), join('out', `${slug}.cli.html`)], CONSUMER);
     compareBytes(
       readFileSync(join(CONSUMER, 'out', `${slug}.cli.html`), 'utf8'),
       readFileSync(join(EXAMPLES_OUT, `${slug}.html`), 'utf8'),
@@ -89,13 +101,13 @@ function main(): void {
     console.log(`cli ${slug}: matches examples/out`);
   }
 
-  const help = run(atlasBin, ['--help'], CONSUMER);
+  const help = run(cli, ['--help'], CONSUMER);
   expectIncludes(help, 'Usage: llm-arch-diagram', 'packed CLI help');
-  const unknown = spawnSync(atlasBin, ['--unknown-option'], { cwd: CONSUMER, encoding: 'utf8' });
+  const unknown = spawnSync(cli, ['--unknown-option'], { cwd: CONSUMER, encoding: 'utf8' });
   if (unknown.status !== 2 || !unknown.stderr.includes('Usage: llm-arch-diagram')) {
     throw new Error(`packed CLI unknown option exited ${String(unknown.status)}`);
   }
-  const invalidJson = spawnSync(atlasBin, ['-', '-'], {
+  const invalidJson = spawnSync(cli, ['-', '-'], {
     cwd: CONSUMER,
     encoding: 'utf8',
     input: '{bad json',
@@ -105,35 +117,76 @@ function main(): void {
   }
   console.log('cli help and error probes: ok');
 
-  const astryx = join(CONSUMER, 'node_modules', '.bin', 'astryx');
-  const component = run(astryx, ['component', 'DiagramComponents'], CONSUMER);
-  expectIncludes(component, '# DiagramComponents', 'astryx component');
-  expectIncludes(component, '### diagram', 'astryx component');
-  expectIncludes(component, 'import { DiagramComponents }', 'astryx component');
-  expectIncludes(component, 'palette', 'astryx component');
-  expectIncludes(component, 'position', 'astryx component');
-  expectIncludes(component, 'swiglu', 'astryx component');
-  expectExcludes(component, 'component em br', 'astryx component');
-  expectExcludes(component, '### junction', 'astryx component');
-  expectExcludes(component, '### row', 'astryx component');
-  expectExcludes(component, 'overrides', 'astryx component');
-  expectExcludes(component, "'blue'", 'astryx component');
-  console.log(`astryx component DiagramComponents: ${component.length} chars`);
+  const skillDir = join(installed, 'skills', 'draw-llm-architecture');
+  const skillFile = join(skillDir, 'SKILL.md');
+  if (!existsSync(skillFile)) throw new Error(`the packed package has no ${skillFile}`);
+  const skill = readFileSync(skillFile, 'utf8');
+  expectIncludes(skill, 'name: draw-llm-architecture', 'packed skill');
+  if (!/^description: ".+"$/m.test(skill)) {
+    throw new Error('packed skill: no quoted description in the frontmatter');
+  }
+  expectIncludes(skill, 'llm-arch-diagram/2', 'packed skill');
+  for (const linkFile of [skillFile, join(skillDir, 'references', 'constructors.md'), join(skillDir, 'references', 'rich-text.md')]) {
+    const text = readFileSync(linkFile, 'utf8');
+    for (const match of text.matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
+      const target = join(dirname(linkFile), match[1] ?? '');
+      if (!existsSync(target)) {
+        throw new Error(`packed skill: ${basename(linkFile)} links to missing ${JSON.stringify(match[1])}`);
+      }
+    }
+  }
+  for (const match of skill.matchAll(/`(node_modules\/[^`\s]+)`/g)) {
+    if (!existsSync(join(CONSUMER, match[1] ?? ''))) {
+      throw new Error(`packed skill: names missing path ${JSON.stringify(match[1])}`);
+    }
+  }
+  expectExcludes(skill, 'llm-arch-diagram/1', 'packed skill');
+  expectExcludes(skill, 'astryx', 'packed skill');
+  expectExcludes(skill, 'overrides', 'packed skill');
+  expectExcludes(skill, 'place:', 'packed skill');
+  console.log(`packed skill ${skillFile}: ${Buffer.byteLength(skill)} bytes`);
+
+  const constructorsFile = join(skillDir, 'references', 'constructors.md');
+  if (!existsSync(constructorsFile)) throw new Error(`the packed skill has no ${constructorsFile}`);
+  const constructors = readFileSync(constructorsFile, 'utf8');
+  for (const name of CONSTRUCTORS) {
+    expectIncludes(constructors, `## ${name}`, 'packed constructor reference');
+  }
+  expectIncludes(constructors, '**(required)**', 'packed constructor reference');
+  expectIncludes(constructors, '`palette`: `{title: string, accent: string, repeat: string}`', 'packed constructor reference');
+  expectIncludes(constructors, '`side`: `{id: string, label: RichText}`', 'packed constructor reference');
+  expectIncludes(constructors, '`position`:', 'packed constructor reference');
+  expectExcludes(constructors, 'overrides', 'packed constructor reference');
+  expectExcludes(constructors, "'blue'", 'packed constructor reference');
+  console.log(`packed constructor reference: ${Buffer.byteLength(constructors)} bytes`);
+
+  const richTextFile = join(skillDir, 'references', 'rich-text.md');
+  if (!existsSync(richTextFile)) throw new Error(`the packed skill has no ${richTextFile}`);
+  const richText = readFileSync(richTextFile, 'utf8');
+  expectIncludes(richText, '# Format rich text', 'packed rich-text reference');
+  expectIncludes(richText, '## em', 'packed rich-text reference');
+  expectIncludes(richText, '## br', 'packed rich-text reference');
+  console.log(`packed rich-text reference: ${Buffer.byteLength(richText)} bytes`);
 
   const constructorAudit = run('bun', ['-e', `
     import {readFileSync} from 'node:fs';
     const root = await import('llm-arch-diagram');
-    const {DiagramComponents} = await import('llm-arch-diagram/components/DiagramComponents');
-    const doc = (await import('./node_modules/llm-arch-diagram/components/DiagramComponents.doc.mjs')).default;
-    const richText = await import('./node_modules/llm-arch-diagram/docs/rich-text.doc.mjs');
-    const actual = Object.keys(DiagramComponents).sort();
-    const documented = [...doc.components, ...richText.RICH_TEXT_FUNCTIONS].map((entry) => entry.name).sort();
-    if (JSON.stringify(actual) !== JSON.stringify(documented)) {
-      throw new Error(JSON.stringify({actual, documented}));
+    const reference = readFileSync('node_modules/llm-arch-diagram/skills/draw-llm-architecture/references/constructors.md', 'utf8');
+    const documented = ${JSON.stringify([...CONSTRUCTORS])};
+    for (const name of documented) {
+      if (typeof root[name] !== 'function') throw new Error('not exported: ' + name);
+      if (!reference.includes('## ' + name)) throw new Error('not documented: ' + name);
     }
     const readme = readFileSync('node_modules/llm-arch-diagram/README.md', 'utf8');
     for (const code of root.DIAGNOSTIC_CODES) {
       if (!readme.includes(code)) throw new Error('README is missing diagnostic ' + code);
+    }
+    const skillText = readFileSync('node_modules/llm-arch-diagram/skills/draw-llm-architecture/SKILL.md', 'utf8');
+    for (const found of skillText.matchAll(/\x60([a-z][a-z-]*\\.[a-z][a-z-]*)\x60/g)) {
+      const token = found[1];
+      if (token && token.includes('.') && !token.startsWith('node_modules') && /^[a-z-]+\\.[a-z-]+$/.test(token) && !root.DIAGNOSTIC_CODES.includes(token) && !['repeat.times', 'operation.side'].includes(token)) {
+        throw new Error('skill names unknown diagnostic code: ' + token);
+      }
     }
     if (Object.keys(root).some((key) => key.startsWith('base'))) {
       throw new Error('base factories must stay internal');
@@ -142,72 +195,29 @@ function main(): void {
   `], CONSUMER);
   process.stdout.write(constructorAudit);
 
-  const skillDoc = run(astryx, ['docs', 'draw-llm-architecture'], CONSUMER);
-  expectIncludes(skillDoc, '# Draw an LLM architecture diagram', 'astryx docs');
-  expectIncludes(skillDoc, '## 1. Choose a recipe', 'astryx docs');
-  expectIncludes(skillDoc, '## 2. Author the recipe', 'astryx docs');
-  expectIncludes(skillDoc, '## 3. Check and repair the recipe', 'astryx docs');
-  expectIncludes(skillDoc, '## 4. Verify the recipe', 'astryx docs');
-  expectIncludes(skillDoc, 'palette', 'astryx docs');
-  expectIncludes(skillDoc, 'A later detail can anchor to one of those named parts', 'astryx docs');
-  expectExcludes(skillDoc, 'llm-arch-diagram/1', 'astryx docs');
-  expectExcludes(skillDoc, 'overrides', 'astryx docs');
-  console.log(`astryx docs draw-llm-architecture: ${skillDoc.length} chars`);
-
-  const richTextDoc = run(astryx, ['docs', 'rich-text'], CONSUMER);
-  expectIncludes(richTextDoc, '# Format rich text', 'astryx rich-text docs');
-  expectIncludes(richTextDoc, 'em(text)', 'astryx rich-text docs');
-  expectIncludes(richTextDoc, 'br()', 'astryx rich-text docs');
-  console.log(`astryx docs rich-text: ${richTextDoc.length} chars`);
-
-  const readme = readFileSync(join(CONSUMER, 'node_modules', 'llm-arch-diagram', 'README.md'), 'utf8');
+  const readme = readFileSync(join(installed, 'README.md'), 'utf8');
   expectIncludes(readme, 'llm-arch-diagram/2', 'packed README');
   expectIncludes(readme, 'palette', 'packed README');
   expectExcludes(readme, 'llm-arch-diagram/1', 'packed README');
   expectExcludes(readme, 'overrides', 'packed README');
-  expectExcludes(readme, 'accent: \'blue\'', 'packed README');
+  expectExcludes(readme, "accent: 'blue'", 'packed README');
+  expectExcludes(readme, 'bunx astryx', 'packed README');
   console.log(`packed README: ${Buffer.byteLength(readme)} bytes`);
 
-  run(astryx, ['init', '--to', 'skills'], CONSUMER);
-  const skillFile = join(CONSUMER, '.agents', 'skills', 'draw-llm-architecture', 'SKILL.md');
-  if (!existsSync(skillFile)) throw new Error(`astryx init wrote no ${skillFile}`);
-  const skill = readFileSync(skillFile, 'utf8');
-  expectIncludes(skill, 'name: draw-llm-architecture', 'generated skill');
-  expectIncludes(
-    skill,
-    'description: "Use when authoring or changing an LLM architecture diagram',
-    'generated skill',
-  );
-  expectIncludes(skill, '## 1. Choose a recipe', 'generated skill');
-  expectIncludes(skill, '## 2. Author the recipe', 'generated skill');
-  expectIncludes(skill, '## 3. Check and repair the recipe', 'generated skill');
-  expectIncludes(skill, '## 4. Verify the recipe', 'generated skill');
-  expectIncludes(skill, 'A later detail can anchor to one of those named parts', 'generated skill');
-  expectIncludes(skill, 'palette', 'generated skill');
-  expectExcludes(skill, 'llm-arch-diagram/1', 'generated skill');
-  expectExcludes(skill, 'place:', 'generated skill');
-  console.log(`generated skill ${skillFile}: ${Buffer.byteLength(skill)} bytes`);
-
-  const claudeSkillFile = join(CONSUMER, '.claude', 'skills', 'draw-llm-architecture', 'SKILL.md');
-  if (!existsSync(claudeSkillFile)) throw new Error(`astryx init wrote no ${claudeSkillFile}`);
-  compareBytes(readFileSync(claudeSkillFile, 'utf8'), skill, 'generated .claude skill');
-
-  const exampleFile = join(CONSUMER, 'node_modules', 'llm-arch-diagram', 'examples', 'tiny-model.mjs');
+  const exampleFile = join(installed, 'examples', 'tiny-model.mjs');
   if (!existsSync(exampleFile)) throw new Error('the packed tiny-model example is missing');
-  const exampleSource = readFileSync(exampleFile, 'utf8').trim();
-  expectIncludes(skill, exampleSource, 'generated skill executable example');
   const exampleOut = join(CONSUMER, 'tiny-example');
   run('node', [exampleFile, exampleOut], CONSUMER);
   const exampleJson = join(exampleOut, 'tiny-model.json');
   const exampleHtml = join(exampleOut, 'tiny-model.html');
   const exampleCliHtml = join(exampleOut, 'tiny-model.cli.html');
-  run(atlasBin, [exampleJson, exampleCliHtml], CONSUMER);
+  run(cli, [exampleJson, exampleCliHtml], CONSUMER);
   compareBytes(
     readFileSync(exampleCliHtml, 'utf8'),
     readFileSync(exampleHtml, 'utf8'),
     'tiny example packed CLI',
   );
-  console.log('generated .claude skill and packed tiny example: ok');
+  console.log('packed tiny example: ok');
 
   console.log(`consumer:check: ok (${CONSUMER})`);
 }

@@ -176,7 +176,9 @@ function readRichTextList(value: NonEmpty<RichText>, path: string): NonEmpty<Ric
 }
 
 export interface SideInput {
+  /** Stable id for the attached box. It joins the document namespace and can be anchored. */
   readonly id: string;
+  /** The box label. */
   readonly label: RichText;
 }
 
@@ -191,12 +193,23 @@ function readSide(input: SideInput, path: string): Side {
 }
 
 export interface OperationInput {
+  /** Stable node id. */
   readonly id: string;
+  /** What the operation does, where `router` and `expert` style the named parts of a MoE detail and `side` styles the box attached by `side`. */
   readonly role: OperationRole;
+  /** The visible label. */
   readonly label: RichText;
+  /** A small box attached beside the operation, such as RoPE. Its id joins the document and can be anchored. */
   readonly side?: SideInput;
 }
 
+/**
+ * One operation box in the model column.
+ *
+ * The role picks the natural width band, row height, fill, and type size from
+ * the role table. Detail bodies use the part inputs of `swiglu` and `moe`
+ * instead of accepting operation nodes.
+ */
 export function operation(input: OperationInput): Operation {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -214,10 +227,18 @@ export function operation(input: OperationInput): Operation {
 }
 
 export interface ResidualInput {
+  /** Stable node id. */
   readonly id: string;
+  /** The operations inside the branch, in visual order. */
   readonly children: NonEmpty<Operation>;
 }
 
+/**
+ * A residual branch.
+ *
+ * The layout derives the add and the bypass from the adjacent structure, so
+ * the author writes only the operations inside the branch.
+ */
 export function residual(input: ResidualInput): Residual {
   requireRecord(input);
   return {
@@ -231,12 +252,21 @@ export function residual(input: ResidualInput): Residual {
 }
 
 export interface StackInput {
+  /** Stable node id. */
   readonly id: string;
+  /** The panel tier, `outer` for the grey panel and `repeat` for the document repeat colour. */
   readonly tier: StackTier;
+  /** Draw one body, a brace, and the count when times is an integer of at least 2. */
   readonly repeat?: { readonly times: number };
+  /** The nodes inside the panel. */
   readonly children: NonEmpty<FlowNode>;
 }
 
+/**
+ * A panel around a group of flow nodes.
+ *
+ * A repeated stack draws one body with a brace and a count at its lower left.
+ */
 export function stack(input: StackInput): Stack {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -286,7 +316,9 @@ function readFlowNode(value: unknown, path: string): FlowNode {
 }
 
 export interface PartInput {
+  /** Stable part id. It joins the document namespace and becomes an anchor target. */
   readonly id: string;
+  /** The part label. */
   readonly label: RichText;
 }
 
@@ -301,13 +333,24 @@ function readPart(input: PartInput, path: string): SwiGLUPart {
 }
 
 export interface SwiGLUInput {
+  /** Stable body id. It is declared, but it is not an anchor. */
   readonly id: string;
+  /** The input box at the bottom of the left column. */
   readonly input: PartInput;
+  /** The activation box above the input. */
   readonly activation: PartInput;
+  /** The gate box on the right, which feeds the multiply. */
   readonly gate: PartInput;
+  /** The output box at the top of the left column. */
   readonly output: PartInput;
 }
 
+/**
+ * A SwiGLU detail body.
+ *
+ * Input enters from the bottom, the activation and gate branches meet at a
+ * multiply, and the output leaves at the top.
+ */
 export function swiglu(input: SwiGLUInput): SwiGLU {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -322,8 +365,11 @@ export function swiglu(input: SwiGLUInput): SwiGLU {
 }
 
 export interface MoEExpertInput {
+  /** Stable expert id. It joins the document namespace and becomes an anchor target. */
   readonly id: string;
+  /** The expert label. */
   readonly label: RichText;
+  /** The routing count painted at the expert's lower right. */
   readonly badge: string;
 }
 
@@ -339,12 +385,22 @@ function readExpert(input: MoEExpertInput, path: string): MoEExpert {
 }
 
 export interface MoEInput {
+  /** Stable body id. It is declared, but it is not an anchor. */
   readonly id: string;
+  /** The router box below the experts. */
   readonly router: PartInput;
+  /** The shared expert and its badge. */
   readonly shared: MoEExpertInput;
+  /** The routed expert and its badge. */
   readonly routed: MoEExpertInput;
 }
 
+/**
+ * A Mixture-of-Experts detail body.
+ *
+ * The router at the bottom fans up into a shared expert and a routed expert,
+ * both feed an add above, and badges show the routing counts.
+ */
 export function moe(input: MoEInput): MoE {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -358,13 +414,23 @@ export function moe(input: MoEInput): MoE {
 }
 
 export interface DetailInput {
+  /** Stable node id. */
   readonly id: string;
+  /** Id of the most specific node the detail explains. Use a main operation, stack, side box, another detail panel, or a named part inside a detail. Do not use its own id, a note id, or a detail body id. */
   readonly anchor: string;
+  /** Optional panel title. */
   readonly title?: RichText;
+  /** `neutral` draws the dotted detail fill and `accent` draws the accent border. */
   readonly tone: Detail['tone'];
+  /** What the panel draws, built with `swiglu` or `moe`. */
   readonly body: DetailBody;
 }
 
+/**
+ * A right-band panel anchored to a placed node, with a SwiGLU or MoE body.
+ *
+ * Panels fill the band in declaration order, not in anchor order.
+ */
 export function detail(input: DetailInput): Detail {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -407,14 +473,26 @@ export function readDetailBody(value: DetailBody, path: string): DetailBody {
 }
 
 export interface NoteInput {
+  /** Stable node id. */
   readonly id: string;
+  /** Id of the placed node the note points at. */
   readonly anchor: string;
+  /** Where the note sits, either in the lane outside the panel that holds the anchor (`left` and `right`) or against the anchor box (the six `above` and `below` positions). */
   readonly position: Note['position'];
+  /** Shifts an above or below note along the anchor edge, and right-aligns an `above-right` or `below-right` note when set to `end`. Ignored by left, right, above-left, and below-left. */
   readonly align?: NoteAlign;
+  /** Note text with optional br() line breaks, used with or without bullets. */
   readonly text?: RichText;
+  /** Short lines under the text, each measured and drawn on its own line. */
   readonly bullets?: NonEmpty<RichText>;
 }
 
+/**
+ * A short annotation placed around its anchor.
+ *
+ * The note measures its own text, avoids earlier notes and painted boxes, and
+ * joins the anchor with a leader that has no arrow.
+ */
 export function note(input: NoteInput): Note {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -441,8 +519,11 @@ export function note(input: NoteInput): Note {
 }
 
 export interface PaletteInput {
+  /** Paints the title. */
   readonly title: string;
+  /** Paints emphasis runs and accent details. */
   readonly accent: string;
+  /** Fills the repeat tier panel. */
   readonly repeat: string;
 }
 
@@ -458,15 +539,28 @@ export function readPalette(input: PaletteInput, path: string): Palette {
 }
 
 export interface DiagramInput {
+  /** Stable document id. */
   readonly id: string;
+  /** Document title, mixed from text with em() and br(). */
   readonly title: RichText;
+  /** The three document colours, where `title` paints the title, `accent` paints emphasis runs and accent details, and `repeat` fills the repeat tier panel. Ink, the outer grey, and white come from the package token table. */
   readonly palette: PaletteInput;
+  /** Caption under the main column, such as the input prompt label. */
   readonly entrance?: RichText;
+  /** The model column, in visual order from top to bottom. */
   readonly main: NonEmpty<FlowNode>;
+  /** Right-band detail panels, in visual order from top to bottom. */
   readonly details?: readonly Detail[];
+  /** Notes placed around the node each one anchors. */
   readonly notes?: readonly Note[];
 }
 
+/**
+ * Builds the DiagramDoc every other constructor feeds.
+ *
+ * It owns the title, palette, main column, details, notes, and optional
+ * entrance caption.
+ */
 export function diagram(input: DiagramInput): DiagramDoc {
   requireRecord(input);
   const id = readNodeId(input.id, 'id');
@@ -630,10 +724,21 @@ function collectDetailIds(
   }
 }
 
+/**
+ * Builds one accent emphasis run for a RichText array.
+ *
+ * @param text The text to emphasize.
+ * @returns The RichText emphasis run.
+ */
 export function em(text: string): { readonly em: string } {
   return { em: text };
 }
 
+/**
+ * Builds a line-break run that ends the current RichText line.
+ *
+ * @returns The RichText line-break run.
+ */
 export function br(): { readonly br: true } {
   return { br: true };
 }
