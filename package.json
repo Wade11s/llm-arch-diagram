@@ -41,6 +41,8 @@
     "skill:check": "bun scripts/skill.ts",
     "text-width": "bun scripts/generate-text-width.ts",
     "text-width:check": "bun scripts/generate-text-width.ts --check",
+    "brace:build": "bun scripts/brace.ts --write",
+    "brace:check": "bun scripts/brace.ts",
     "font:measure": "bun scripts/measure-system-font.mjs",
     "examples": "bun examples/build.ts",
     "golden:check": "bun examples/golden.ts",
@@ -52,7 +54,7 @@
     "component:parity": "bun scripts/component-parity.mjs",
     "browser:contract": "bun scripts/contract-browser.ts",
     "corpus:untracked": "bun scripts/corpus-untracked.ts",
-    "check": "bun run typecheck && bun run text-width:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
+    "check": "bun run typecheck && bun run text-width:check && bun run brace:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

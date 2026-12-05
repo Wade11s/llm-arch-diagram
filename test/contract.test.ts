@@ -242,7 +242,7 @@ test('base parts carry their own radius, dash, and stroke paint data', () => {
     for (const node of layoutDiagram(doc).nodes) {
       if (node.part.paint === 'badge') expect(Number.isFinite(node.part.radius)).toBe(true);
       if (node.part.paint === 'panel' && node.part.dashed) expect(node.part.dash.length).toBeGreaterThan(0);
-      if (node.part.paint === 'brace') expect(node.part.stroke).toBeGreaterThan(0);
+      if (node.part.paint === 'brace') expect(node.part.path.startsWith('M ')).toBe(true);
     }
   }
 });

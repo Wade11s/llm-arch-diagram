@@ -1,3 +1,5 @@
+import { BRACE_OUTLINE } from '../src/brace-outline.ts';
+import { flattenPath } from './brace-path.ts';
 import { readFileSync } from 'node:fs';
 
 import { describe, expect, test } from 'bun:test';
@@ -197,7 +199,7 @@ describe('containers', () => {
     expect(checkDiagram(value)).toEqual([]);
   });
 
-  test('the repeat count and brace sit outside the panel on its lower left', () => {
+  test('the repeat brace sits on the panel corner and the count ends at its cusp', () => {
     const value = doc([
       stack({
         id: 'inner',
@@ -212,16 +214,24 @@ describe('containers', () => {
     const brace = find(placed, 'inner#brace');
 
     expect(count.part.paint).toBe('text');
-    expect(count.rect.x + count.rect.width).toBeLessThanOrEqual(panel.x + 12);
-    expect(count.rect.y).toBeGreaterThan(panel.y);
-    expect(count.rect.y + count.rect.height).toBe(panel.y + panel.height + 37);
     expect(JSON.stringify(count.part.paint === 'text' ? count.part.runs : [])).toContain('61');
     expect(brace.part.paint).toBe('brace');
-    expect(brace.rect.x).toBeGreaterThanOrEqual(panel.x);
-    expect(brace.rect.y).toBe(panel.y + panel.height - 74);
-    expect(brace.rect.width).toBe(36);
-    expect(brace.rect.height).toBe(121);
-    expect(brace.rect.y + brace.rect.height).toBe(panel.y + panel.height + 47);
+    expect(brace.rect.x).toBe(panel.x - 30.5);
+    expect(brace.rect.y).toBe(panel.y + panel.height - 74.8);
+    expect(brace.rect.width).toBe(74.8);
+    expect(brace.rect.height).toBe(102.3);
+    expect(brace.rect.y + brace.rect.height).toBe(panel.y + panel.height + 27.5);
+    expect(count.rect.x + count.rect.width - 12).toBeCloseTo(brace.rect.x + 5.3, 5);
+    expect(count.rect.y + count.rect.height).toBe(panel.y + panel.height + 37);
+    expect(inside(panel, brace.rect)).toBe(false);
+
+    const ink = flattenPath(BRACE_OUTLINE.path).map(([x, y]) => ({
+      x: brace.rect.x + (x / BRACE_OUTLINE.units.width) * brace.rect.width,
+      y: brace.rect.y + (y / BRACE_OUTLINE.units.height) * brace.rect.height,
+    }));
+    const paint = count.paintRect ?? count.rect;
+    const beside = ink.filter((point) => point.y >= paint.y && point.y <= paint.y + paint.height);
+    expect(Math.min(...beside.map((point) => point.x))).toBeGreaterThan(paint.x + paint.width);
   });
 
   test('a side input hangs left of its operation on a horizontal connector', () => {

@@ -20,6 +20,13 @@ function authoredInside(a: PlacedNode, b: PlacedNode): boolean {
   return a.path === b.path || a.path.startsWith(`${b.path}.`) || b.path.startsWith(`${a.path}.`);
 }
 
+function countInsideOwnBrace(a: PlacedNode, b: PlacedNode): boolean {
+  return a.kind === 'decoration' && b.kind === 'decoration' && (
+    (a.key === `${a.id}#count` && b.key === `${a.id}#brace`) ||
+    (b.key === `${b.id}#count` && a.key === `${b.id}#brace`)
+  );
+}
+
 function compareText(a: string, b: string): number {
   if (a === b) return 0;
   return a < b ? -1 : 1;
@@ -311,7 +318,8 @@ export function checkPlaced(
         second === undefined ||
         invalidGeometry.has(first) ||
         invalidGeometry.has(second) ||
-        authoredInside(first, second)
+        authoredInside(first, second) ||
+        countInsideOwnBrace(first, second)
       ) continue;
       if (first.part.paint === 'none' || second.part.paint === 'none') continue;
       if (!overlaps(first, second)) continue;

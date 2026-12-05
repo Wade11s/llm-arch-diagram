@@ -255,6 +255,10 @@ exported ones, and the packed README checked for the scene
 API. It publishes nothing. It replaces `.tmp/consumer` and writes `dist` through the
 package's normal `prepack` build.
 
+`bun run brace:build` writes `src/brace-outline.ts` from
+`scripts/brace-outline.json`, and `bun run brace:check` fails when the two
+differ. `scripts/brace/` holds the measurement that produces the fixture.
+
 `bun run font:measure` remeasures the system font advances with ego-browser and
 writes `scripts/system-font-advances.json`. `bun run text-width` regenerates
 `src/text-width.ts` from that file, and `bun run text-width:check` fails when
@@ -285,6 +289,13 @@ measurements, and four minimal semantic fixtures. It matches reference and
 current components independently, without scaling the diagram to hide local
 size differences. It fails when a target is missing. Pixel metrics remain
 auxiliary to geometry, style, and connection evidence.
+
+The `repeat-brace` target does not read the reproduction page. Its reference
+is the brace landmark measured on `images/<slug>.webp` and scaled into the
+reference canvas. `anchoredDelta` compares the rendered brace box with the
+original one, each against its own repeat panel's lower-left corner. The
+landmarks come from `scripts/brace/measure.py`; see
+[`scripts/brace/README.md`](scripts/brace/README.md) for the command.
 
 ## Limitations
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { flattenPath } from './brace-path.ts';
 
 import {
   DEFAULT_METRICS,
@@ -378,11 +379,43 @@ describe('paint coverage', () => {
     expect(html).toContain('>×<');
     expect(withStack).toContain('atlas-brace');
     expect(withStack).toContain('<em>32</em> ×');
-    const brace = /<div class="atlas-node atlas-brace"[\s\S]*?<\/div>/.exec(withStack)?.[0] ?? '';
-    const path = /<path d="([^"]+)"/.exec(brace)?.[1] ?? '';
-    expect(path.match(/C/g)).toHaveLength(3);
-    expect(path).not.toContain('Q');
-    expect(brace).toContain('width="36" height="121"');
+    const rendered = /<div class="atlas-node atlas-brace"[^>]*style="([^"]*)"><svg[^>]*width="([\d.]+)" height="([\d.]+)" viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><path d="([^"]+)" fill="currentColor" \/><\/svg><\/div>/.exec(withStack);
+    if (rendered === null) throw new Error('brace is not rendered as a filled outline');
+    const [, style, svgWidth, svgHeight, unitWidth, unitHeight, path] = rendered;
+    expect(style).toContain('width: 75px; height: 102px');
+    expect([Number(svgWidth), Number(svgHeight)]).toEqual([74.8, 102.3]);
+    expect([Number(unitWidth), Number(unitHeight)]).toEqual([98, 134]);
+
+    // Stamp px are the corpus measurement; canvas px are stamp px over 1.31.
+    const stampPx = 74.8 / 98;
+    const points = flattenPath(path).map(([x, y]) => [x * stampPx, y * (102.3 / 134)] as const);
+    const near = (value: number, target: number, tolerance: number, what: string): void => {
+      expect(Math.abs(value - target), `${what}: ${value} vs ${target}`).toBeLessThanOrEqual(tolerance);
+    };
+    const xs = points.map(([x]) => x);
+    const ys = points.map(([, y]) => y);
+    const meanX = (rows: readonly (readonly [number, number])[]): number => rows.reduce((sum, [x]) => sum + x, 0) / rows.length;
+    const meanY = (rows: readonly (readonly [number, number])[]): number => rows.reduce((sum, [, y]) => sum + y, 0) / rows.length;
+
+    near(Math.min(...xs), 0, 0.5, 'left extent');
+    near(Math.max(...xs), 74.8, 0.5, 'right extent');
+    near(Math.min(...ys), 0, 0.5, 'top extent');
+    near(Math.max(...ys), 102.3, 0.5, 'bottom extent');
+
+    const upperTip = points.filter(([, y]) => y <= 0.6);
+    near(meanX(upperTip), 16.5 * stampPx, 1.5, 'upper tip x');
+    const lowerTip = points.filter(([, y]) => y >= 102.3 - 0.6);
+    near(meanX(lowerTip), 79 * stampPx, 1.5, 'lower tip x');
+    const hook = points.filter(([x]) => x >= 74.8 - 0.6);
+    near(meanY(hook), 126 * (102.3 / 134), 2.5, 'hook y');
+    const bulge = points.filter(([x]) => x <= 0.6);
+    near(meanY(bulge), 19 * (102.3 / 134), 2, 'upper arm bulge y');
+    const beakBand = points.filter(([, y]) => y >= 51 && y <= 77);
+    const beakX = Math.min(...beakBand.map(([x]) => x));
+    const beak = beakBand.filter(([x]) => x <= beakX + 0.6);
+    near(meanX(beak), 22 * stampPx, 1, 'cusp x');
+    near(meanY(beak), 85.5 * (102.3 / 134), 1.5, 'cusp y');
+    expect(Math.min(...xs)).toBeLessThan(beakX - 10);
   });
 
   test('dashed detail panels paint explicit SVG dash rules', () => {

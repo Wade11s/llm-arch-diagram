@@ -2,6 +2,7 @@ const css = (selector, text, occurrence = 0) => ({ selector, text, occurrence })
 const key = (value) => css(`[data-key="${value}"]`);
 const path = (d) => css(`path[d="${d}"]`);
 const wire = (kind, occurrence = 0) => css(`.atlas-wire--${kind}`, undefined, occurrence);
+const imageLandmark = (name) => ({ landmark: name });
 const target = (id, family, reference, current, margin = 24) => ({
   id,
   family,
@@ -68,7 +69,7 @@ export const COMPONENT_TARGETS = {
     target('leader-note', 'leader', path('M934 294 L1037 201'), css('.atlas-wire--note[data-from="vocab-note"][data-to="output-linear"]'), 28),
     target('text-entrance', 'text', common.llama.entrance, key('llama-3-8b#entrance')),
     target('repeat-count', 'text', common.llama.count, key('blocks#count')),
-    target('repeat-brace', 'brace', css('path[stroke-width="9"]'), css('[data-key="blocks#brace"] path'), 24),
+    target('repeat-brace', 'brace', imageLandmark('brace'), key('blocks#brace'), 24),
   ],
   'deepseek-v3': [
     target('title', 'text', common.deepseek.title, key('deepseek-v3#title'), 30),
@@ -105,7 +106,7 @@ export const COMPONENT_TARGETS = {
     target('leader-note', 'leader', path('M964 208 L882 278'), css('.atlas-wire--note[data-from="vocab-note"][data-to="output-linear"]'), 28),
     target('text-entrance', 'text', common.deepseek.entrance, key('deepseek-v3#entrance')),
     target('repeat-count', 'text', common.deepseek.count, key('blocks#count')),
-    target('repeat-brace', 'brace', css('path[stroke-width="7"]'), css('[data-key="blocks#brace"] path'), 24),
+    target('repeat-brace', 'brace', imageLandmark('brace'), key('blocks#brace'), 24),
     target('metric-list', 'text', css('.label', '• Model size'), key('savings-note')),
   ],
 };

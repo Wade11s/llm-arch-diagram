@@ -10,6 +10,7 @@ import { baseBrace, basePanel, baseText } from '../base.ts';
 import type { BaseComponent } from '../base.ts';
 import { bottom, left, rect, right } from '../geometry.ts';
 import { measureRichText } from '../text-width.ts';
+import { BRACE_OUTLINE } from '../brace-outline.ts';
 import { COMPONENT_RULES } from '../visual-rules.ts';
 
 export interface CompositePlacement {
@@ -71,7 +72,16 @@ export function repeatPlacements(
   const runs = [{ em: String(stack.repeat.times) }, ' ×'] as const;
   const countHeight = Math.round(metrics.type.count * 1.2);
   const measured = measureRichText(runs, metrics.type.count, 700, countHeight);
-  const countWidth = Math.max(...measured.lines) + 12;
+  const countSlack = 12;
+  const countWidth = Math.max(...measured.lines) + countSlack;
+  const { brace } = COMPONENT_RULES;
+  const { countBottomOffset, countRightPastCusp } = COMPONENT_RULES.repeat;
+  const braceArea = rect(
+    left(panel) - brace.fromPanelCorner.left,
+    bottom(panel) - brace.fromPanelCorner.above,
+    brace.width,
+    brace.height,
+  );
   return [
     {
       id: stack.id,
@@ -79,8 +89,8 @@ export function repeatPlacements(
       path: `${path}.repeat`,
       kind: 'decoration',
       area: rect(
-        left(panel) - countWidth + 12,
-        bottom(panel) - countHeight + COMPONENT_RULES.repeat.countBottomOffset,
+        left(braceArea) + countRightPastCusp - (countWidth - countSlack),
+        bottom(panel) - countHeight + countBottomOffset,
         countWidth,
         countHeight,
       ),
@@ -99,17 +109,8 @@ export function repeatPlacements(
       key: `${stack.id}#brace`,
       path: `${path}.brace`,
       kind: 'decoration',
-      area: rect(
-        left(panel) + 16,
-        bottom(panel) - COMPONENT_RULES.brace.bottomOffset,
-        COMPONENT_RULES.brace.width,
-        COMPONENT_RULES.brace.height,
-      ),
-      component: baseBrace(
-        COMPONENT_RULES.brace.width,
-        COMPONENT_RULES.brace.height,
-        COMPONENT_RULES.brace.stroke,
-      ),
+      area: braceArea,
+      component: baseBrace(brace.width, brace.height, BRACE_OUTLINE.path, BRACE_OUTLINE.units),
     },
   ];
 }

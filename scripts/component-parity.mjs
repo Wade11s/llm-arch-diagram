@@ -19,6 +19,10 @@ const currentDir = resolve(PACKAGE, option('--current-dir', join(PACKAGE, 'examp
 const currentPrefix = option('--current-prefix', '');
 const CORPUS = corpusRoot(option, PACKAGE);
 const dpr = Number(option('--dpr', '1'));
+const landmarksPath = resolve(PACKAGE, option('--landmarks', '.pstack/repeat-brace-parity/measure/landmarks.json'));
+const landmarks = existsSync(landmarksPath)
+  ? new Map(JSON.parse(readFileSync(landmarksPath, 'utf8')).map((row) => [row.slug, row]))
+  : undefined;
 if (![1, 2].includes(dpr)) throw new Error('--dpr must be 1 or 2');
 const viewport = { width: 2600, height: 2400, dpr };
 
@@ -70,6 +74,14 @@ for (const sample of samples) {
   mkdirSync(sample.output, { recursive: true });
 }
 
+for (const sample of samples) {
+  if (!sample.targets.some((target) => target.reference?.landmark !== undefined)) continue;
+  const row = landmarks?.get(sample.slug);
+  if (row === undefined || !row.braces.some((candidate) => candidate.accepted)) {
+    throw new Error(`${sample.slug}: the repeat-brace reference needs an accepted landmark in ${landmarksPath}; produce it with the command in scripts/brace/README.md`);
+  }
+}
+
 const fixtureOutput = join(output, 'fixtures');
 const fixtureRun = run('bun', [join(HERE, 'component-fixtures.ts'), '--output', fixtureOutput]);
 if (fixtureRun.status !== 0) throw new Error('component fixture generation failed');
@@ -99,6 +111,47 @@ try {
     });
     if (finished.status !== 0) throw new Error(`failed to finish TaskSpace ${taskSpaceId}`);
   }
+}
+
+function resolveLandmarks(sample, measurements, scale) {
+  measurements.reference.targets.forEach((target) => {
+    const spec = target.measurement.missing;
+    if (spec?.landmark === undefined) return;
+    if (landmarks === undefined || !landmarks.has(sample.slug)) {
+      throw new Error(`${sample.slug}: ${spec.landmark} landmark needs ${landmarksPath}; produce it with scripts/brace/measure.py (see scripts/brace/README.md)`);
+    }
+    const entry = landmarks.get(sample.slug).braces.find((candidate) => candidate.accepted);
+    if (entry === undefined) throw new Error(`${sample.slug}: no accepted brace landmark`);
+    const box = entry.brace.box;
+    const corner = entry.panel.corner;
+    target.measurement = {
+      index: -1,
+      key: `landmark:${spec.landmark}`,
+      tag: 'image',
+      classes: '',
+      rect: { x: box.x0 / scale, y: box.y0 / scale, width: box.width / scale, height: box.height / scale },
+      landmark: { source: sample.original, panelCorner: { x: corner.x / scale, y: corner.y / scale } },
+      textRanges: [],
+      overflow: false,
+    };
+  });
+}
+
+function anchoredDelta(measurements, reference) {
+  if (reference.landmark === undefined) return undefined;
+  const panel = measurements.current.targets.find((target) => target.id === 'panel-repeat')?.measurement;
+  if (panel?.rect === undefined) return undefined;
+  const current = measurements.current.targets.find((target) => target.id === 'repeat-brace')?.measurement;
+  if (current?.rect === undefined) return undefined;
+  const currentCorner = { x: panel.rect.x, y: panel.rect.y + panel.rect.height };
+  const expected = reference.landmark.panelCorner;
+  const number = (value) => Number(value.toFixed(3));
+  return {
+    x: number((current.rect.x - currentCorner.x) - (reference.rect.x - expected.x)),
+    y: number((current.rect.y - currentCorner.y) - (reference.rect.y - expected.y)),
+    width: number(current.rect.width - reference.rect.width),
+    height: number(current.rect.height - reference.rect.height),
+  };
 }
 
 function pairTargets(measurements) {
@@ -161,6 +214,7 @@ for (const sample of samples) {
   if (measurements.current.devicePixelRatio !== dpr || measurements.reference.devicePixelRatio !== dpr) {
     throw new Error(`${sample.slug}: browser DPR does not match requested DPR`);
   }
+  resolveLandmarks(sample, measurements, originalScale);
   const repeatScreenshotAe = image(['compare', '-metric', 'AE', join(sample.output, 'current.png'), join(sample.output, 'current-repeat.png'), 'null:'], true);
   const rows = [];
 
@@ -189,6 +243,7 @@ for (const sample of samples) {
       reference,
       current,
       delta: delta(current.rect, reference.rect),
+      ...(anchoredDelta(measurements, reference) === undefined ? {} : { anchoredDelta: anchoredDelta(measurements, reference) }),
       ...(pair.current.family === 'text' ? {
         referenceVisual,
         currentVisual,
@@ -231,7 +286,7 @@ for (const sample of samples) {
 
   const report = {
     sample: sample.slug,
-    method: 'Component crops are centred independently around matching semantic elements. No non-uniform scaling is used. Pixel scores are auxiliary; geometry and style remain primary.',
+    method: 'Component crops are centred independently around matching semantic elements. No non-uniform scaling is used. Pixel scores are auxiliary; geometry and style remain primary. A repeat-brace reference is the original image landmark scaled into the reference canvas; anchoredDelta compares each brace box against its own panel corner.',
     viewport,
     runCount: 1,
     originalScale: number(originalScale),
@@ -249,11 +304,11 @@ for (const sample of samples) {
     '',
     `Sample: ${sample.slug}. DPR ${dpr}. One capture pair; repeat full-canvas AE ${repeatScreenshotAe}.`,
     '',
-    '| Component | Family | Delta x, y, width, height | AE | RMSE |',
-    '| --- | --- | --- | --- | --- |',
+    '| Component | Family | Delta x, y, width, height | Anchored delta x, y, width, height | AE | RMSE |',
+    '| --- | --- | --- | --- | --- | --- |',
     ...rows.map((row) => row.missing
-      ? `| ${row.id} | ${row.family} | MISSING | | |`
-      : `| ${row.id} | ${row.family} | ${Object.values(row.visualDelta ?? row.delta).join(', ')} | ${row.pixel?.ae ?? ''} | ${row.pixel?.rmse ?? ''} |`),
+      ? `| ${row.id} | ${row.family} | MISSING | | | |`
+      : `| ${row.id} | ${row.family} | ${Object.values(row.visualDelta ?? row.delta).join(', ')} | ${row.anchoredDelta === undefined ? '' : Object.values(row.anchoredDelta).join(', ')} | ${row.pixel?.ae ?? ''} | ${row.pixel?.rmse ?? ''} |`),
     '',
   ].join('\n');
   writeFileSync(join(sample.output, 'report.md'), table);

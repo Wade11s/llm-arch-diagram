@@ -163,9 +163,10 @@ export function baseOperator(
 export function baseBrace(
   width: number,
   height: number,
-  stroke: number,
+  path: string,
+  units: { readonly width: number; readonly height: number },
 ): BaseComponent<Extract<PlacedPart, { paint: 'brace' }>> {
-  return { part: { paint: 'brace', stroke }, intrinsic: { width, height } };
+  return { part: { paint: 'brace', path, units }, intrinsic: { width, height } };
 }
 
 export function ellipsisWidth(dot: number, gap: number): number {
