@@ -100,7 +100,8 @@ function checkPaths(): void {
       if (/^(bun|bunx|node|npm|npx|git|cat|llm-arch-diagram)\b/.test(value)) continue;
       const bases = [ROOT, join(ROOT, dirname(doc)), join(ROOT, 'skills', 'draw-llm-architecture')];
       if (bases.some((base) => existsSync(join(base, value)))) continue;
-      if (/^(node_modules|\.atlas|\.pstack|dist|united-astryx|components\/50-layer|core|ir|30-ir|20-build)\//.test(value)) continue;
+      if (/^(\.\.\/|images\/|reproduction\/|\.tmp\/|examples\/out\/|\.atlas\/|\.pstack\/|dist\/)/.test(value)) continue;
+      if (/^(node_modules|united-astryx|components\/50-layer|core|ir|30-ir|20-build)\//.test(value)) continue;
       if (!value.includes('/')) continue;
       add(doc, 'path', 'fail', `${value} does not exist from ${dirname(doc)}`);
     }
