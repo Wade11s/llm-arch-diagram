@@ -12,7 +12,10 @@ const CONSUMER = join(ROOT, '.tmp', 'consumer');
 interface PackageJson {
   readonly name: string;
   readonly version: string;
+  readonly dependencies?: Readonly<Record<string, string>>;
   readonly devDependencies: Readonly<Record<string, string>>;
+  readonly optionalDependencies?: Readonly<Record<string, string>>;
+  readonly peerDependencies?: Readonly<Record<string, string>>;
 }
 
 const CONSTRUCTORS = [
@@ -55,8 +58,10 @@ function compareBytes(actual: string, expected: string, what: string): void {
 function main(): void {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as PackageJson;
   const tarballName = `${pkg.name.replace(/^@[^/]+\//, '')}-${pkg.version}.tgz`;
-  if (Object.keys(pkg.devDependencies).some((name) => name.startsWith('@astryxdesign/'))) {
-    throw new Error('package.json still depends on @astryxdesign; the skill is first-party now');
+  for (const table of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'] as const) {
+    if (Object.keys(pkg[table] ?? {}).some((name) => name.startsWith('@astryxdesign/'))) {
+      throw new Error(`package.json ${table} still depends on @astryxdesign; the skill is first-party now`);
+    }
   }
 
   rmSync(CONSUMER, { recursive: true, force: true });
@@ -129,9 +134,11 @@ function main(): void {
   for (const linkFile of [skillFile, join(skillDir, 'references', 'constructors.md'), join(skillDir, 'references', 'rich-text.md')]) {
     const text = readFileSync(linkFile, 'utf8');
     for (const match of text.matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
-      const target = join(dirname(linkFile), match[1] ?? '');
-      if (!existsSync(target)) {
-        throw new Error(`packed skill: ${basename(linkFile)} links to missing ${JSON.stringify(match[1])}`);
+      const target = match[1] ?? '';
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) continue;
+      const resolved = join(dirname(linkFile), target);
+      if (!existsSync(resolved)) {
+        throw new Error(`packed skill: ${basename(linkFile)} links to missing ${JSON.stringify(target)}`);
       }
     }
   }
