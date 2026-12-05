@@ -37,6 +37,7 @@
     "prepack": "bun run build",
     "test": "bun test",
     "typecheck": "tsc --noEmit && bun run skill:check",
+    "docs:check": "bun scripts/docs-check.ts",
     "skill:build": "bun scripts/skill.ts --write",
     "skill:check": "bun scripts/skill.ts",
     "text-width": "bun scripts/generate-text-width.ts",
@@ -56,7 +57,7 @@
     "component:parity": "bun scripts/component-parity.mjs",
     "browser:contract": "bun scripts/contract-browser.ts",
     "corpus:untracked": "bun scripts/corpus-untracked.ts",
-    "check": "bun run typecheck && bun run text-width:check && bun run brace:check && bun run python:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
+    "check": "bun run typecheck && bun run docs:check && bun run text-width:check && bun run brace:check && bun run python:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
