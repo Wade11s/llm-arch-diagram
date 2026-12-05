@@ -398,7 +398,13 @@ export type PlacedPart =
       readonly visualCenter?: Point;
       readonly visualOffset?: Point;
     }
-  | { readonly paint: 'brace'; readonly stroke: number }
+  | {
+  readonly paint: 'brace';
+  /** Filled outline in the brace's own pixel units; its bounding box is the whole unit box. */
+  readonly path: string;
+  /** Size of the unit box the path is written in. The placed rect is this box scaled. */
+  readonly units: { readonly width: number; readonly height: number };
+  }
   | { readonly paint: 'ellipsis'; readonly dot: number; readonly gap: number }
   | {
       readonly paint: 'text';

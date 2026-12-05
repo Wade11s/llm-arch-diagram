@@ -187,7 +187,7 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens): string {
       .atlas-bullet { display: block; white-space: nowrap; }
       .atlas-ellipsis { justify-content: flex-start; }
       .atlas-ellipsis i { display: block; background: var(--atlas-ink); }
-      .atlas-brace { justify-content: center; color: var(--atlas-ink); }
+      .atlas-brace { align-items: flex-start; justify-content: flex-start; color: var(--atlas-ink); }
       .atlas-brace svg { display: block; }
       .atlas-wire { fill: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-width: var(--atlas-stroke); }
       .atlas-wire--flow,
@@ -197,21 +197,6 @@ function stylesheet(doc: DiagramDoc, tokens: DiagramTokens): string {
       .atlas-wire--note { stroke: var(--atlas-ink); stroke-dasharray: 8 10; }
       .atlas-wire--accent { stroke: var(--atlas-doc-accent); }
     `;
-}
-
-function rounded(value: number): number {
-  return Math.round(value * 100) / 100;
-}
-
-function bracePath(width: number, height: number): string {
-  const x = (value: number): number => rounded((value / 35.66) * width);
-  const y = (value: number): number => rounded((value / 121) * height);
-  return [
-    `M ${x(28.09)} ${y(0)}`,
-    `C ${x(1.09)} ${y(8)} ${x(-0.91)} ${y(29)} ${x(20.09)} ${y(39)}`,
-    `C ${x(42.09)} ${y(50)} ${x(41.09)} ${y(65)} ${x(15.09)} ${y(75)}`,
-    `C ${x(-6.91)} ${y(85)} ${x(-5.91)} ${y(105)} ${x(25.09)} ${y(121)}`,
-  ].join(' ');
 }
 
 function styleOf(node: PlacedNode, extra: readonly string[]): string {
@@ -289,8 +274,7 @@ function renderNode(node: PlacedNode): string | undefined {
     case 'brace': {
       const width = Math.max(1, node.rect.width);
       const height = Math.max(1, node.rect.height);
-      const path = bracePath(width, height);
-      return `<div class="atlas-node atlas-brace" ${attrs} style="${styleOf(node, [])}"><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true" style="overflow: visible"><path d="${path}" fill="none" stroke="currentColor" stroke-width="${part.stroke}" stroke-linecap="round" /></svg></div>`;
+      return `<div class="atlas-node atlas-brace" ${attrs} style="${styleOf(node, [])}"><svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${part.units.width} ${part.units.height}" aria-hidden="true"><path d="${part.path}" fill="currentColor" /></svg></div>`;
     }
     case 'ellipsis': {
       const dots = `<i style="width: ${px(part.dot)}; height: ${px(part.dot)}"></i>`.repeat(3);

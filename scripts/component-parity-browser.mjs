@@ -139,6 +139,7 @@ const MEASURE_HELPERS = `
     return base;
   };
   const resolve = (spec) => {
+    if (spec.selector === undefined) return { missing: spec };
     const all = [...document.querySelectorAll(spec.selector)];
     const filtered = spec.text === undefined ? all : all.filter((element) => normal(element.textContent).includes(normal(spec.text)));
     const element = filtered[spec.occurrence ?? 0];

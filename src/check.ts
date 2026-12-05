@@ -20,6 +20,67 @@ function authoredInside(a: PlacedNode, b: PlacedNode): boolean {
   return a.path === b.path || a.path.startsWith(`${b.path}.`) || b.path.startsWith(`${a.path}.`);
 }
 
+function braceInkPoints(node: PlacedNode): readonly { readonly x: number; readonly y: number }[] {
+  const part = node.part;
+  if (part.paint !== 'brace') return [];
+  const toPlaced = (x: number, y: number): { readonly x: number; readonly y: number } => ({
+    x: node.rect.x + (x / part.units.width) * node.rect.width,
+    y: node.rect.y + (y / part.units.height) * node.rect.height,
+  });
+  const tokens = part.path.match(/[MCLZ]|-?\d+(?:\.\d+)?/g) ?? [];
+  const points: { x: number; y: number }[] = [];
+  let index = 0;
+  let current = { x: 0, y: 0 };
+  const number = (): number => {
+    const value = Number(tokens[index]);
+    index += 1;
+    return value;
+  };
+  while (index < tokens.length) {
+    const command = tokens[index];
+    index += 1;
+    if (command === 'Z') continue;
+    if (command === 'M' || command === 'L') {
+      current = { x: number(), y: number() };
+      points.push(toPlaced(current.x, current.y));
+      continue;
+    }
+    if (command !== 'C') return [];
+    const c1 = { x: number(), y: number() };
+    const c2 = { x: number(), y: number() };
+    const end = { x: number(), y: number() };
+    const start = current;
+    for (let step = 1; step <= 16; step += 1) {
+      const t = step / 16;
+      const u = 1 - t;
+      points.push(toPlaced(
+        u * u * u * start.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * end.x,
+        u * u * u * start.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * end.y,
+      ));
+    }
+    current = end;
+  }
+  return points;
+}
+
+function countInsideOwnBrace(a: PlacedNode, b: PlacedNode): boolean {
+  let count: PlacedNode;
+  let brace: PlacedNode;
+  if (a.key === `${a.id}#count` && b.key === `${a.id}#brace`) {
+    count = a;
+    brace = b;
+  } else if (b.key === `${b.id}#count` && a.key === `${b.id}#brace`) {
+    count = b;
+    brace = a;
+  } else {
+    return false;
+  }
+  if (count.kind !== 'decoration' || brace.kind !== 'decoration') return false;
+  const paint = count.paintRect ?? count.rect;
+  const ink = braceInkPoints(brace).filter((point) => point.y >= paint.y && point.y <= paint.y + paint.height);
+  return ink.length === 0 || Math.min(...ink.map((point) => point.x)) > paint.x + paint.width;
+}
+
 function compareText(a: string, b: string): number {
   if (a === b) return 0;
   return a < b ? -1 : 1;
@@ -311,7 +372,8 @@ export function checkPlaced(
         second === undefined ||
         invalidGeometry.has(first) ||
         invalidGeometry.has(second) ||
-        authoredInside(first, second)
+        authoredInside(first, second) ||
+        countInsideOwnBrace(first, second)
       ) continue;
       if (first.part.paint === 'none' || second.part.paint === 'none') continue;
       if (!overlaps(first, second)) continue;
