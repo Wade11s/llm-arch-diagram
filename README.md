@@ -4,7 +4,8 @@ Semantic LLM architecture diagrams. Describe the model with the
 `llm-arch-diagram/2` scene API. The package owns placement, geometry checks, and
 one standalone HTML file.
 
-Why the API has this shape is in [`docs/adr/`](docs/adr/).
+The design history is in [`docs/adr/`](docs/adr/). This README is the current
+contract.
 
 ## Install
 
@@ -242,9 +243,10 @@ bun run evidence:contract -- --output .pstack/atlas-contract-evidence/final
 bun run browser:contract -- --output .pstack/atlas-contract-browser/final
 ```
 
-`check` runs the strict typecheck, the skill drift check, the measured font
-table, the tests, both
-examples, and the golden bytes. `consumer:check` packs the package, installs the
+`check` runs nine gates: the strict typecheck (which includes the skill drift
+check), the documentation check, the measured font table, the brace fixture, the
+Python environment, the corpus check, the tests, both examples, and the golden
+bytes. `consumer:check` packs the package, installs the
 tarball into `.tmp/consumer` with no other dependency,
 and uses only public entry points: plain Node
 imports of the root and `llm-arch-diagram/components/DiagramComponents`, both

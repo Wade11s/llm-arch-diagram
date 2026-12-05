@@ -1,6 +1,6 @@
 # llm-arch-diagram
 
-A semantic document API for LLM architecture diagrams: `diagram()` in, one standalone HTML out. The [README](README.md) is the contract for authoring, the diagnostic codes, and every gate command. [docs/adr/](docs/adr/) records why the API has this shape; read ADR 0003 before changing the document model.
+A semantic document API for LLM architecture diagrams: `diagram()` in, one standalone HTML out. The [README](README.md) is the contract for authoring, the diagnostic codes, and the gates. [docs/adr/](docs/adr/) records the design history; read the README before changing the document model, and ADR 0003 for why the semantic API won.
 
 ## Toolchain
 
@@ -16,7 +16,7 @@ because `python:check` refuses a stale lock before it imports anything.
 
 ## Done means the gates ran
 
-A change is done when `bun run check && bun run consumer:check` both exit 0 on the final tree, and the reply shows that output. Typecheck is one gate of eight.
+A change is done when `bun run check && bun run consumer:check` both exit 0 on the final tree, and the reply shows that output. Typecheck is one gate of nine.
 
 `golden:check` compares `examples/out` with `examples/golden`. Golden files move only through `bun run golden:update`, and the resulting diff is explained line by line: the rename changed exactly one `data-spec` line per file. A golden diff without an explanation is a renderer change nobody intended.
 
