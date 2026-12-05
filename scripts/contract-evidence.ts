@@ -62,11 +62,10 @@ function fileHash(path: string): string {
 const build = requireSuccess(run('bun', ['run', 'build']));
 writeFileSync(join(output, 'build.log'), `${build.stdout}${build.stderr}`);
 
-const pack = requireSuccess(run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', output]));
+const pack = requireSuccess(run('bun', ['pm', 'pack', '--ignore-scripts', '--quiet', '--destination', output]));
 writeFileSync(join(output, 'pack.log'), `${pack.stdout}${pack.stderr}`);
-const packRows = JSON.parse(pack.stdout) as readonly { readonly filename: string }[];
-const packFilename = packRows[0]?.filename;
-if (packFilename === undefined) throw new Error('npm pack returned no filename');
+const packFilename = pack.stdout.split('\n').map((line) => line.trim()).filter(Boolean).pop();
+if (packFilename === undefined) throw new Error('bun pm pack returned no filename');
 const tarball = join(output, basename(packFilename));
 
 const cliHelp = run('bun', ['cli/render.ts', '--help']);

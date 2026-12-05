@@ -2,6 +2,10 @@
 
 A semantic document API for LLM architecture diagrams: `diagram()` in, one standalone HTML out. The [README](README.md) is the contract for authoring, the diagnostic codes, and every gate command. [docs/adr/](docs/adr/) records why the API has this shape; read ADR 0003 before changing the document model.
 
+## Toolchain
+
+This project uses bun, not npm. Install with `bun add`, run a script with `bun run`, run a package binary with `bunx`, and pack with `bun pm pack`. A command that needs npm is a bug in the change, not a reason to call npm.
+
 ## Done means the gates ran
 
 A change is done when `bun run check && bun run consumer:check` both exit 0 on the final tree, and the reply shows that output. Typecheck is one gate of five.

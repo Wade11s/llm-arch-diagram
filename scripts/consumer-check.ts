@@ -52,9 +52,9 @@ function main(): void {
   rmSync(CONSUMER, { recursive: true, force: true });
   mkdirSync(CONSUMER, { recursive: true });
 
-  run('npm', ['pack', '--pack-destination', CONSUMER], ROOT);
+  run('bun', ['pm', 'pack', '--destination', CONSUMER], ROOT);
   const tarball = join(CONSUMER, tarballName);
-  if (!existsSync(tarball)) throw new Error(`npm pack wrote no ${tarballName}`);
+  if (!existsSync(tarball)) throw new Error(`bun pm pack wrote no ${tarballName}`);
   console.log(`packed ${basename(tarball)}`);
 
   writeFileSync(
