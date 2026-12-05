@@ -10,5 +10,5 @@
     "rootDir": ".",
     "types": ["bun", "node"]
   },
-  "include": ["src/**/*.ts", "cli/**/*.ts", "components/**/*.tsx"]
+  "include": ["src/**/*.ts", "cli/**/*.ts", "components/**/*.ts"]
 }

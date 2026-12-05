@@ -76,7 +76,7 @@ for (const [name, result] of Object.entries({ cliHelp, cliUnknown, cliInvalid })
 }
 
 const { DiagramComponents } = await import(
-  pathToFileURL(join(PACKAGE, 'components', 'DiagramComponents.tsx')).href
+  pathToFileURL(join(PACKAGE, 'components', 'DiagramComponents.ts')).href
 ) as { readonly DiagramComponents: Record<string, unknown> };
 
 const CALLABLE_SECTION = /\*\*\(required\)\*\*|^Returns\b/m;
