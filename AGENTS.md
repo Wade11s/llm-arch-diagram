@@ -6,9 +6,16 @@ A semantic document API for LLM architecture diagrams: `diagram()` in, one stand
 
 This project uses bun, not npm. Install with `bun add`, run a script with `bun run`, run a package binary with `bunx`, and pack with `bun pm pack`. A command that needs npm is a bug in the change, not a reason to call npm.
 
+Python scripts run in one uv environment that every checkout shares:
+`./scripts/uv.sh scripts/brace/measure.py ...`. The root `pyproject.toml` and
+`uv.lock` own it, and the environment lives at `~/.cache/llm-arch-diagram/venv`,
+outside the tree, so a branch or worktree reuses it instead of building a
+`.venv`. `LLM_ARCH_PY_VENV` moves it. Never run `python3` on a script directly,
+and never create a second environment.
+
 ## Done means the gates ran
 
-A change is done when `bun run check && bun run consumer:check` both exit 0 on the final tree, and the reply shows that output. Typecheck is one gate of five.
+A change is done when `bun run check && bun run consumer:check` both exit 0 on the final tree, and the reply shows that output. Typecheck is one gate of eight.
 
 `golden:check` compares `examples/out` with `examples/golden`. Golden files move only through `bun run golden:update`, and the resulting diff is explained line by line: the rename changed exactly one `data-spec` line per file. A golden diff without an explanation is a renderer change nobody intended.
 

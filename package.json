@@ -44,6 +44,8 @@
     "brace:build": "bun scripts/brace.ts --write",
     "brace:check": "bun scripts/brace.ts",
     "font:measure": "bun scripts/measure-system-font.mjs",
+    "py": "sh scripts/uv.sh",
+    "python:check": "uv lock --check && sh scripts/uv.sh --frozen python -c \"import cv2, fontTools, numpy, PIL, scipy, skimage, potrace\"",
     "examples": "bun examples/build.ts",
     "golden:check": "bun examples/golden.ts",
     "golden:update": "bun examples/golden.ts --update",
@@ -54,7 +56,7 @@
     "component:parity": "bun scripts/component-parity.mjs",
     "browser:contract": "bun scripts/contract-browser.ts",
     "corpus:untracked": "bun scripts/corpus-untracked.ts",
-    "check": "bun run typecheck && bun run text-width:check && bun run brace:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
+    "check": "bun run typecheck && bun run text-width:check && bun run brace:check && bun run python:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

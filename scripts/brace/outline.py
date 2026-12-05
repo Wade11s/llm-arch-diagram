@@ -3,7 +3,7 @@
 
 Usage::
 
-    uv run --project scripts/brace scripts/brace/outline.py \
+    ./scripts/uv.sh scripts/brace/outline.py \
         --measure .pstack/repeat-brace-parity/measure --corpus ../llm-arch-reproduction \
         --write scripts/brace-outline.json
 

@@ -3,7 +3,7 @@
 
 Usage::
 
-    uv run --project scripts/brace scripts/brace/glyphsearch.py --measure .pstack/repeat-brace-parity/measure
+    ./scripts/uv.sh scripts/brace/glyphsearch.py --measure .pstack/repeat-brace-parity/measure
 
 Reads the accepted brace box of one image named by ``--slug`` (default
 ``llama-3-8b``) from the measurement output, crops the stamp as the reference
