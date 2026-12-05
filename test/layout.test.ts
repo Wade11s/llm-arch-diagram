@@ -232,6 +232,36 @@ describe('containers', () => {
     const paint = count.paintRect ?? count.rect;
     const beside = ink.filter((point) => point.y >= paint.y && point.y <= paint.y + paint.height);
     expect(Math.min(...beside.map((point) => point.x))).toBeGreaterThan(paint.x + paint.width);
+
+    const widened = {
+      ...placed,
+      nodes: placed.nodes.map((node) => {
+        if (node.key !== count.key) return node;
+        const rect = { ...node.rect, width: node.rect.width + 80 };
+        const paint = node.paintRect === undefined ? rect : { ...node.paintRect, width: node.paintRect.width + 80 };
+        const local = node.localRect === undefined ? undefined : { ...node.localRect, width: node.localRect.width + 80 };
+        const center = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+        return {
+          ...node,
+          rect,
+          ...(paint === rect ? {} : { paintRect: paint }),
+          ...(local === undefined ? {} : { localRect: local }),
+          ...(node.anchors === undefined ? {} : {
+            anchors: {
+              ...node.anchors,
+              geometricCenter: center,
+              alignmentCenter: { x: Math.floor(center.x), y: Math.floor(center.y) },
+              paintCenter: { x: paint.x + paint.width / 2, y: paint.y + paint.height / 2 },
+              left: rect.x,
+              right: rect.x + rect.width,
+              centerX: center.x,
+              centerY: center.y,
+            },
+          }),
+        };
+      }),
+    };
+    expect(checkPlaced(widened)).toContainEqual(expect.objectContaining({ code: 'layout.overlap', path: brace.path }));
   });
 
   test('a side input hangs left of its operation on a horizontal connector', () => {

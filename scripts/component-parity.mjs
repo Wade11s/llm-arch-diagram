@@ -19,7 +19,7 @@ const currentDir = resolve(PACKAGE, option('--current-dir', join(PACKAGE, 'examp
 const currentPrefix = option('--current-prefix', '');
 const CORPUS = corpusRoot(option, PACKAGE);
 const dpr = Number(option('--dpr', '1'));
-const landmarksPath = resolve(PACKAGE, option('--landmarks', '.pstack/repeat-brace-parity/measure/landmarks.json'));
+const landmarksPath = resolve(PACKAGE, option('--landmarks', 'scripts/brace/landmarks.json'));
 const landmarks = existsSync(landmarksPath)
   ? new Map(JSON.parse(readFileSync(landmarksPath, 'utf8')).map((row) => [row.slug, row]))
   : undefined;
@@ -118,7 +118,7 @@ function resolveLandmarks(sample, measurements, scale) {
     const spec = target.measurement.missing;
     if (spec?.landmark === undefined) return;
     if (landmarks === undefined || !landmarks.has(sample.slug)) {
-      throw new Error(`${sample.slug}: ${spec.landmark} landmark needs ${landmarksPath}; produce it with scripts/brace/measure.py (see scripts/brace/README.md)`);
+      throw new Error(`${sample.slug}: ${spec.landmark} landmark needs ${landmarksPath}; regenerate it with scripts/brace/measure.py and pass --landmarks (see scripts/brace/README.md)`);
     }
     const entry = landmarks.get(sample.slug).braces.find((candidate) => candidate.accepted);
     if (entry === undefined) throw new Error(`${sample.slug}: no accepted brace landmark`);

@@ -24,13 +24,18 @@ the count all agree. `context-<n>.png` under `<out>/<slug>/` shows the accepted
 detections with the brace box in red, the panel corner in magenta, and the count
 in yellow.
 
+`scripts/brace/landmarks.json` commits the brace box and panel corner for the
+two `component:parity` samples. Regenerate the full measurement for other
+analysis, and pass it with `--landmarks`.
+
 `candidates.py` scores shape families against the measured stamps. Each
 candidate is placed by the panel-corner anchor and compared with the stamp ink
 by IoU and by cusp and tip deviation in canvas px. It fits the placement rule
 on the first 12 accepted images and validates it on the next 6.
 
-`glyphsearch.py` renders `{` and nine other brace code points from every
-installed font face and ranks each by IoU against the stamp.
+`glyphsearch.py` renders `{` from every installed font face by default. Its
+`--codes` option also accepts nine other brace code points. The sweep behind
+the report used `--codes 007B,FF5B,FE37,2774,23A7,23AB,23B0,2045,2983,1D404`.
 
 `outline.py` traces the stamp with potrace and writes `scripts/brace-outline.json`
 with `--write`, or exits 1 with `--check` when the fixture differs from a fresh
