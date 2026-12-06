@@ -139,6 +139,7 @@ letter or digit and contains letters, digits, `.`, `_`, `:`, or `-`.
 ```sh
 llm-arch-diagram tiny-model.json tiny-model.html
 cat tiny-model.json | llm-arch-diagram - - > tiny-model.html
+llm-arch-diagram verify tiny-model.html
 llm-arch-diagram --help
 ```
 
@@ -159,6 +160,24 @@ rejected document exits 1 and prints every diagnostic as
   "notes": []
 }
 ```
+
+### verify
+
+```sh
+llm-arch-diagram verify tiny-model.html
+```
+
+`verify` reads one rendered HTML file, reconstructs the placed diagram from the
+package's own markup, and runs `checkPlaced` plus the relationships a single
+artifact can prove: paint order, one wrapper around rich runs, emphasis colour,
+badge clearance, dashed leaders, text contrast, and note bands. It exits 0 when
+there is no finding, 1 when there is at least one, and 2 on a usage error. Each
+finding prints as `llm-arch-diagram: <code> at <path>: <message>`, where the path
+is a data-key or a wire selector.
+
+It measures text with the package advance table. It cannot rasterise the page's
+fonts, read a reference image, or know where a browser put a glyph, so
+`bun run browser:contract` remains the pixel-level gate.
 
 ## Authoring scorecard
 
@@ -190,15 +209,17 @@ cannot support. Recorded rounds see only what went through the recorder; an
 author that checks through the library before rendering leaves no record. When
 the run directory holds a `transcript.json` with `invocationCount`,
 `withDiagnostics`, `firstCleanInvocation`, and `exampleRuns`, the scorecard
-reports it beside the recorded rounds as inferred. `--api <module>` points it at another module exporting
-`parseDiagram`, `checkDiagram`, and `renderDiagram`. With several run
-directories it prints one comparison table.
+reports it beside the recorded rounds as inferred. `--api <module>` points it
+at another module exporting `parseDiagram`, `checkDiagram`, and
+`renderDiagram`. With several run directories it prints one comparison table.
 
 ## Validation
 
 Constructors and `parseDiagram` reject structural errors. `checkDiagram`
 returns geometry diagnostics without throwing. `renderDiagram` rejects the same
 geometry problems and throws a `DiagramError` that carries every diagnostic.
+`verifyHtml` checks an already rendered file and reports the six codes marked
+`verify` below in addition to the geometry codes.
 
 | Code | Meaning |
 | --- | --- |
@@ -227,6 +248,12 @@ geometry problems and throws a `DiagramError` that carries every diagnostic.
 | `layout.outside-canvas` | A node, route point, or connection paint bounds leaves the canvas. |
 | `text.overflow` | A label needs more width or height than its box allows. |
 | `text.measurement-stale` | A placed text measurement no longer matches its runs, style, or line height. |
+| `paint.order` | `verify`: a wire is painted under an opaque box or panel. |
+| `runs.layout` | `verify`: rich runs are direct children of a flex node instead of one inline wrapper. |
+| `text.emphasis` | `verify`: an emphasized run in a note or text does not resolve to the document accent. |
+| `badge.overlap` | `verify`: a badge covers the measured label box of its owner. |
+| `text.contrast` | `verify`: text contrast against its background is below `MIN_TEXT_CONTRAST`. |
+| `relation.band` | `verify`: a note sits in the footer or header lane while its leader ends in the detail band. |
 
 Each diagnostic has a code and a document path. The exported `DIAGNOSTIC_CODES`
 array lists the exact runtime codes. `layout.overlap` names the

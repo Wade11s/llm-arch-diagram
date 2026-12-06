@@ -122,6 +122,23 @@ function main(): void {
   }
   console.log('cli help and error probes: ok');
 
+  for (const slug of slugs) {
+    run(cli, ['verify', join(EXAMPLES_OUT, `${slug}.html`)], CONSUMER);
+    console.log(`cli verify ${slug}: 0 findings`);
+  }
+  const tamperedFile = join(CONSUMER, 'verify-tampered.html');
+  const wire = /(<path[^>]*data-from="final-norm" data-to="output-linear" d="M [\d.]+ [\d.]+ L [\d.]+ )([\d.]+)(")/;
+  writeFileSync(
+    tamperedFile,
+    readFileSync(join(EXAMPLES_OUT, 'llama-3-8b.html'), 'utf8')
+      .replace(wire, (_match, head: string, _y: string, tail: string) => `${head}350${tail}`),
+  );
+  const tampered = spawnSync(cli, ['verify', tamperedFile], { cwd: CONSUMER, encoding: 'utf8' });
+  if (tampered.status !== 1 || !tampered.stderr.includes('llm-arch-diagram: connection.endpoint at ')) {
+    throw new Error(`packed CLI did not report the truncated wire: ${String(tampered.status)}\n${tampered.stdout}${tampered.stderr}`);
+  }
+  console.log('cli verify tampered: connection.endpoint');
+
   const skillDir = join(installed, 'skills', 'draw-llm-architecture');
   const skillFile = join(skillDir, 'SKILL.md');
   if (!existsSync(skillFile)) throw new Error(`the packed package has no ${skillFile}`);
