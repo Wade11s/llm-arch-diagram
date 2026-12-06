@@ -220,5 +220,7 @@ describe('authoring scorecard', () => {
     expect(card.diagnostics).toEqual({ 'spec.unsupported': 1 });
     expect(card.finalZero).toBe(false);
     expect(card.unmeasurable.join('\n')).toContain('spec atlas-diagram/1');
+    expect(card.escapeHatches).toEqual({ attempted: 0, accepted: 0, kinds: {} });
+    expect(card.unmeasurable.join('\n')).toContain('escapeHatches: author/001 is spec atlas-diagram/1');
   });
 });

@@ -6,6 +6,7 @@ import type { DiagramDoc, Diagnostic, RenderedDiagram } from '../src/index.ts';
 
 const USAGE = 'Usage: bun scripts/authoring-scorecard.ts <run-dir...> [--api <module>] [--summary]';
 const RUN_SCHEMA = 'llm-arch-diagram.authoring-run/1';
+const DOCUMENT_SPEC = 'llm-arch-diagram/2';
 const SCORECARD_SCHEMA = 'llm-arch-diagram.authoring-scorecard/1';
 const DEFAULT_API = resolve(import.meta.dir, '..', 'src', 'index.ts');
 
@@ -246,7 +247,7 @@ function countGeometry(value: unknown): { total: number; keys: Record<string, nu
 function scriptText(runDir: string): string[] {
   if (!existsSync(runDir)) return [];
   return readdirSync(runDir)
-    .filter((name) => /\.(mjs|js|ts)$/.test(name))
+    .filter((name) => /\.(mjs|js|ts)$/.test(name) && name !== 'render.mjs')
     .sort()
     .map((name) => readFileSync(join(runDir, name), 'utf8'));
 }
@@ -376,15 +377,13 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   let toZeroDiagnostics: number | null = null;
   if (isScript) {
     missing('rounds.toZeroDiagnostics: source is a script');
-  } else if (allRounds.length === 0) {
-    missing('rounds.toZeroDiagnostics: no submissions');
+  } else if (authorRounds.length === 0) {
+    missing('rounds.toZeroDiagnostics: no author submissions');
   } else {
-    let index = 0;
-    for (const round of allRounds) {
-      const derived = round.phase === 'author' ? authorDerived.get(round.n) : editDerived.get(round.n);
-      index += 1;
+    for (const round of authorRounds) {
+      const derived = authorDerived.get(round.n);
       if (derived !== undefined && derived.diagnostics.length === 0) {
-        toZeroDiagnostics = index;
+        toZeroDiagnostics = round.n;
         break;
       }
     }
@@ -421,7 +420,9 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
 
   let geometry = { total: 0, keys: {} as Record<string, number> };
   if (isScript) {
-    const texts = scriptText(runDir);
+    const recorded = lastAuthor !== undefined && lastAuthor.jsonOk && isRecord(lastAuthor.input)
+      && lastAuthor.input.source === 'script' && typeof lastAuthor.input.text === 'string';
+    const texts = recorded ? [String(lastAuthor.input.text)] : scriptText(runDir);
     if (texts.length === 0) {
       missing('authoredGeometryNumbers: source is a script and no script text was recorded');
     } else {
@@ -441,6 +442,11 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   if (authorRounds.length === 0 && !isScript) missing('escapeHatches: no author submissions');
   for (const round of allRounds) {
     if (!round.jsonOk) continue;
+    const spec = specOf(round);
+    if (spec !== DOCUMENT_SPEC) {
+      missing(`escapeHatches: ${round.rel} is ${spec === null ? 'a document without a spec' : `spec ${spec}`}`);
+      continue;
+    }
     const found: string[] = [];
     escapeKeys(round.input, found);
     if (found.length === 0) continue;
@@ -571,7 +577,9 @@ function summaryLine(runDir: string, scorecard: Scorecard): string {
     `toZero=${rounds.toZeroDiagnostics ?? '-'}`,
     `diagnostics=${diagnosticsTotal(scorecard)}`,
     `geometry=${scorecard.authoredGeometryNumbers.total}`,
-    `escapes=${scorecard.escapeHatches.attempted + scorecard.escapeHatches.accepted}`,
+    `escapes=${scorecard.unmeasurable.some((entry) => entry.startsWith('escapeHatches'))
+      ? '-'
+      : String(scorecard.escapeHatches.attempted + scorecard.escapeHatches.accepted)}`,
     `deterministic=${deterministic.rerenderIdentical ?? '-'}`,
     `edit.survived=${edit.survived ?? '-'}`,
   ].join(' ');
@@ -585,7 +593,9 @@ function summaryTable(rows: readonly { runDir: string; scorecard: Scorecard }[])
     String(scorecard.rounds.toZeroDiagnostics ?? '-'),
     String(diagnosticsTotal(scorecard)),
     String(scorecard.authoredGeometryNumbers.total),
-    String(scorecard.escapeHatches.attempted + scorecard.escapeHatches.accepted),
+    scorecard.unmeasurable.some((entry) => entry.startsWith('escapeHatches'))
+      ? '-'
+      : String(scorecard.escapeHatches.attempted + scorecard.escapeHatches.accepted),
     String(scorecard.deterministic.rerenderIdentical ?? '-'),
     String(scorecard.edit.survived ?? '-'),
   ]);
