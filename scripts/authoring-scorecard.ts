@@ -333,6 +333,40 @@ function diffLeaves(before: unknown, after: unknown): readonly string[] {
   return changed.sort();
 }
 
+function exitOf(round: Round): number | null {
+  if (round.log === null) return null;
+  try {
+    const value: unknown = JSON.parse(readFileSync(round.log, 'utf8'));
+    return isRecord(value) && typeof value.exit === 'number' ? value.exit : null;
+  } catch {
+    return null;
+  }
+}
+
+function scriptTextOf(round: Round): string | null {
+  return round.jsonOk && isRecord(round.input) && typeof round.input.text === 'string' ? round.input.text : null;
+}
+
+function quoted(value: string): string {
+  return value.replace(/"[^"\n]*"|'[^'\n]*'|`[^`\n]*`/g, '""');
+}
+
+function scriptEdit(before: string, after: string): { changedLines: number; isSingleLabel: boolean } {
+  const left = before.split('\n');
+  const right = after.split('\n');
+  if (left.length !== right.length) return { changedLines: Math.max(left.length, right.length), isSingleLabel: false };
+  let changed = 0;
+  let labelOnly = true;
+  for (let index = 0; index < left.length; index += 1) {
+    const a = left[index] ?? '';
+    const b = right[index] ?? '';
+    if (a === b) continue;
+    changed += 1;
+    if (quoted(a) !== quoted(b)) labelOnly = false;
+  }
+  return { changedLines: changed, isSingleLabel: changed === 1 && labelOnly };
+}
+
 function firstCode(derived: Derived): string | null {
   return derived.diagnostics[0]?.code ?? null;
 }
@@ -403,7 +437,9 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
 
   let toZeroDiagnostics: number | null = null;
   if (isScript) {
-    missing('rounds.toZeroDiagnostics: source is a script');
+    missing('diagnostics: source is a script, so the recorder exit status stands in for re-derived diagnostics');
+    const clean = authorRounds.find((round) => exitOf(round) === 0);
+    toZeroDiagnostics = clean === undefined ? null : clean.n;
   } else if (authorRounds.length === 0) {
     missing('rounds.toZeroDiagnostics: no author submissions');
   } else {
@@ -492,7 +528,8 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   let finalZero = false;
   if (isScript) {
     missing('deterministic: source is a script');
-    missing('finalZero: source is a script');
+    if (lastAuthor === undefined) missing('finalZero: no author submission');
+    else finalZero = exitOf(lastAuthor) === 0;
   } else if (lastAuthor === undefined) {
     missing('deterministic: no author submission');
     missing('finalZero: no author submission');
@@ -544,7 +581,18 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   if (lastAuthor === undefined || lastEdit === undefined) {
     missing('edit: no edit phase');
   } else if (isScript) {
-    missing('edit: source is a script');
+    const before = scriptTextOf(lastAuthor);
+    const after = scriptTextOf(lastEdit);
+    if (before === null || after === null) {
+      missing('edit: a submitted script was not recorded as text');
+    } else {
+      const verdict = scriptEdit(before, after);
+      const zeroAfter = exitOf(lastEdit) === 0;
+      edit.changedLeaves = verdict.changedLines;
+      edit.isSingleLabel = verdict.isSingleLabel;
+      edit.zeroAfter = zeroAfter;
+      edit.survived = verdict.isSingleLabel && zeroAfter;
+    }
   } else if (!lastAuthor.jsonOk || !lastEdit.jsonOk) {
     missing('edit: a submitted document is not readable JSON');
   } else {

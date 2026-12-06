@@ -238,6 +238,29 @@ describe('authoring scorecard', () => {
     });
   });
 
+  test('a script run counts rounds and a one-line label edit from the recorder exit status', () => {
+    const dir = runDir('script-edit', 'script');
+    const script = (label: string, width: number): string =>
+      `place(baseBox(label: "${label}"), { x: 10, y: 20, width: ${width}, height: 60 }, "a")\nrenderPlaced(placed);\n`;
+    const write = (phase: 'author' | 'edit', n: number, text: string, exit: number): void => {
+      mkdirSync(join(dir, 'renders', phase), { recursive: true });
+      const stem = String(n).padStart(3, '0');
+      writeFileSync(join(dir, 'renders', phase, `${stem}.json`), JSON.stringify({ source: 'script', file: 'build.mjs', text }));
+      writeFileSync(join(dir, 'renders', phase, `${stem}.log`), JSON.stringify({ n, phase, at: 't', exit, ms: 1, args: [], stdout: '', stderr: '', diagnostics: [] }));
+      if (exit === 0) writeFileSync(join(dir, 'renders', phase, `${stem}.html`), '<!doctype html>');
+    };
+    write('author', 1, script('Attention', 400), 1);
+    write('author', 2, script('Attention', 300), 0);
+    write('edit', 1, script('Grouped-query self-attention', 300), 0);
+
+    const card = score(dir);
+    expect(card.rounds.toZeroDiagnostics).toBe(2);
+    expect(card.finalZero).toBe(true);
+    expect(card.edit.isSingleLabel).toBe(true);
+    expect(card.edit.survived).toBe(true);
+    expect(card.deterministic.rerenderIdentical).toBeNull();
+  });
+
   test('a spec atlas-diagram/1 document reports spec.unsupported', () => {
     const dir = runDir('atlas');
     expect(record(dir, {
