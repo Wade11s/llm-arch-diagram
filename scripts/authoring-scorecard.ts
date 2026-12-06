@@ -214,6 +214,26 @@ function escapeKeys(value: unknown, found: string[]): void {
   }
 }
 
+function droppedKeys(input: unknown, parsed: unknown, out: string[]): void {
+  if (Array.isArray(input)) {
+    if (Array.isArray(parsed)) input.forEach((item, index) => droppedKeys(item, parsed[index], out));
+    else out.push(...Object.keys(input));
+    return;
+  }
+  if (!isRecord(input)) return;
+  if (!isRecord(parsed)) {
+    out.push(...Object.keys(input));
+    return;
+  }
+  for (const [key, child] of Object.entries(input)) {
+    if (!(key in parsed)) {
+      out.push(key);
+      continue;
+    }
+    droppedKeys(child, parsed[key], out);
+  }
+}
+
 function countNumbers(value: unknown): number {
   if (typeof value === 'number') return Number.isFinite(value) ? 1 : 0;
   if (Array.isArray(value)) return value.reduce((sum: number, item) => sum + countNumbers(item), 0);
@@ -454,19 +474,14 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
       missing(`escapeHatches: ${round.rel} is ${spec === null ? 'a document without a spec' : `spec ${spec}`}`);
       continue;
     }
+    const derived = round.phase === 'author' ? authorDerived.get(round.n) : editDerived.get(round.n);
     const found: string[] = [];
-    escapeKeys(round.input, found);
+    if (derived !== undefined && derived.doc !== null) droppedKeys(round.input, derived.doc, found);
+    else escapeKeys(round.input, found);
     if (found.length === 0) continue;
     for (const key of found) kinds.set(key, (kinds.get(key) ?? 0) + 1);
-    if (round.phase === 'author') {
-      const derived = authorDerived.get(round.n);
-      if (derived !== undefined && derived.doc !== null) accepted += found.length;
-      else attempted += found.length;
-    } else {
-      const derived = editDerived.get(round.n);
-      if (derived !== undefined && derived.doc !== null) accepted += found.length;
-      else attempted += found.length;
-    }
+    if (derived !== undefined && derived.doc !== null) accepted += found.length;
+    else attempted += found.length;
   }
   if (isScript && authorRounds.length === 0) missing('escapeHatches: source is a script and no document was submitted');
 

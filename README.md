@@ -211,7 +211,8 @@ the run directory holds a `transcript.json` with `invocationCount`,
 `withDiagnostics`, `firstCleanInvocation`, and `exampleRuns`, the scorecard
 reports it beside the recorded rounds as inferred. `--api <module>` points it
 at another module exporting `parseDiagram`, `checkDiagram`, and
-`renderDiagram`. With several run directories it prints one comparison table.
+`renderDiagram`; an escape hatch is then a key that module drops or rejects,
+so a prototype's own fields are not counted against it. With several run directories it prints one comparison table.
 
 ## Validation
 
