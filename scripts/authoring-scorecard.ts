@@ -48,10 +48,11 @@ interface Scorecard {
   readonly run: RunManifest;
   readonly rounds: {
     readonly recorded: number;
+    readonly recordedWithEdit: number;
     readonly toZeroDiagnostics: number | null;
-    readonly logMismatches: number;
+    readonly logMismatches: number | null;
   };
-  readonly diagnostics: Record<string, number>;
+  readonly diagnostics: Record<string, number> | null;
   readonly authoredGeometryNumbers: { readonly total: number; readonly keys: Record<string, number> };
   readonly escapeHatches: {
     readonly attempted: number;
@@ -66,6 +67,8 @@ interface Scorecard {
   readonly transcript: {
     readonly invocationCount: number;
     readonly withDiagnostics: number;
+    readonly failedWithoutDiagnostics: number;
+    readonly unknown: number;
     readonly firstCleanInvocation: number | null;
     readonly exampleRuns: number;
   } | null;
@@ -491,7 +494,7 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   const lastEditDerived = lastEdit === undefined ? undefined : editDerived.get(lastEdit.n);
 
   const diagnostics = isScript
-    ? {}
+    ? null
     : tally(authorRounds.flatMap((round) => [...(authorDerived.get(round.n)?.diagnostics ?? [])]));
 
   let geometry = { total: 0, keys: {} as Record<string, number> };
@@ -508,6 +511,8 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     missing('authoredGeometryNumbers: no author submission');
   } else if (!lastAuthor.jsonOk) {
     missing(`authoredGeometryNumbers: ${lastAuthor.rel} is not readable JSON`);
+  } else if (lastAuthorDerived === undefined || lastAuthorDerived.doc === null) {
+    missing(`authoredGeometryNumbers: ${lastAuthor.rel} does not parse, so a zero would read as measured`);
   } else {
     geometry = countGeometry(lastAuthor.input);
   }
@@ -520,7 +525,7 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     if (derived.doc !== null) allKeys(derived.doc, keptKeys);
   }
   if (authorRounds.length === 0 && !isScript) missing('escapeHatches: no author submissions');
-  if (isScript) missing('escapeHatches: source is a script; authoredGeometryNumbers is its metered freedom');
+  if (isScript) missing('escapeHatches: source is a script, so the counter has no document to read');
   for (const round of isScript ? [] : allRounds) {
     if (!round.jsonOk) continue;
     const spec = specOf(round);
@@ -643,6 +648,8 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     ? {
         invocationCount: transcriptRaw.invocationCount,
         withDiagnostics: transcriptRaw.withDiagnostics,
+        failedWithoutDiagnostics: typeof transcriptRaw.failedWithoutDiagnostics === 'number' ? transcriptRaw.failedWithoutDiagnostics : 0,
+        unknown: typeof transcriptRaw.unknown === 'number' ? transcriptRaw.unknown : 0,
         firstCleanInvocation: typeof transcriptRaw.firstCleanInvocation === 'number' ? transcriptRaw.firstCleanInvocation : null,
         exampleRuns: typeof transcriptRaw.exampleRuns === 'number' ? transcriptRaw.exampleRuns : 0,
       }
@@ -651,7 +658,12 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   return {
     schema: SCORECARD_SCHEMA,
     run,
-    rounds: { recorded: allRounds.length, toZeroDiagnostics, logMismatches },
+    rounds: {
+      recorded: authorRounds.length,
+      recordedWithEdit: allRounds.length,
+      toZeroDiagnostics,
+      logMismatches: isScript ? null : logMismatches,
+    },
     transcript,
     diagnostics,
     authoredGeometryNumbers: geometry,
@@ -672,7 +684,8 @@ function labelGroup(path: string): string | null {
   return match === null ? null : path.slice(0, match.index + match[0].length);
 }
 
-function diagnosticsTotal(scorecard: Scorecard): number {
+function diagnosticsTotal(scorecard: Scorecard): number | null {
+  if (scorecard.diagnostics === null) return null;
   return Object.values(scorecard.diagnostics).reduce((sum, count) => sum + count, 0);
 }
 
@@ -685,7 +698,9 @@ function summaryLine(runDir: string, scorecard: Scorecard): string {
     `toZero=${rounds.toZeroDiagnostics ?? '-'}`,
     `inferred.toZero=${scorecard.transcript?.firstCleanInvocation ?? '-'}`,
     `invocations=${scorecard.transcript?.invocationCount ?? '-'}`,
-    `diagnostics=${diagnosticsTotal(scorecard)}`,
+    `failed=${scorecard.transcript?.failedWithoutDiagnostics ?? '-'}`,
+    `unknown=${scorecard.transcript?.unknown ?? '-'}`,
+    `diagnostics=${diagnosticsTotal(scorecard) ?? '-'}`,
     `geometry=${scorecard.authoredGeometryNumbers.total}`,
     `escapes=${scorecard.unmeasurable.some((entry) => entry.startsWith('escapeHatches'))
       ? '-'
@@ -704,7 +719,7 @@ function summaryTable(rows: readonly { runDir: string; scorecard: Scorecard }[])
     scorecard.run.variant.id,
     String(scorecard.rounds.toZeroDiagnostics ?? '-'),
     String(scorecard.transcript?.firstCleanInvocation ?? '-'),
-    String(diagnosticsTotal(scorecard)),
+    String(diagnosticsTotal(scorecard) ?? '-'),
     String(scorecard.authoredGeometryNumbers.total),
     scorecard.unmeasurable.some((entry) => entry.startsWith('escapeHatches'))
       ? '-'

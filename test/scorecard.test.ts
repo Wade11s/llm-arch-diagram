@@ -16,8 +16,13 @@ afterAll(() => {
 
 interface Scorecard {
   readonly schema: string;
-  readonly rounds: { readonly recorded: number; readonly toZeroDiagnostics: number | null; readonly logMismatches: number };
-  readonly diagnostics: Record<string, number>;
+  readonly rounds: {
+    readonly recorded: number;
+    readonly recordedWithEdit: number;
+    readonly toZeroDiagnostics: number | null;
+    readonly logMismatches: number | null;
+  };
+  readonly diagnostics: Record<string, number> | null;
   readonly authoredGeometryNumbers: { readonly total: number; readonly keys: Record<string, number> };
   readonly escapeHatches: { readonly attempted: number; readonly accepted: number; readonly kinds: Record<string, number> };
   readonly deterministic: { readonly rerenderIdentical: boolean | null; readonly matchesRecordedHtml: boolean | null };
@@ -233,7 +238,8 @@ describe('authoring scorecard', () => {
     const dir = runDir('script', 'script');
     writeFileSync(join(dir, 'author.mjs'), 'const box = { x: 0, y: 0, width: 200, height: 100 };\nexport { box };\n');
     const card = score(dir);
-    expect(card.diagnostics).toEqual({});
+    expect(card.diagnostics).toBeNull();
+    expect(card.rounds.logMismatches).toBeNull();
     expect(card.unmeasurable.some((reason) =>
       reason.startsWith('diagnostics:') && reason.includes('source is a script'))).toBe(true);
     expect(card.authoredGeometryNumbers).toEqual({
@@ -272,6 +278,7 @@ describe('authoring scorecard', () => {
     write('edit', 1, script('Grouped-query self-attention', 300), 0);
 
     const card = score(dir);
+    expect(card.rounds.recorded).toBe(card.rounds.recordedWithEdit - card.edit.rounds);
     expect(card.rounds.toZeroDiagnostics).toBe(2);
     expect(card.finalZero).toBe(true);
     expect(card.edit.isSingleLabel).toBe(true);
@@ -295,5 +302,7 @@ describe('authoring scorecard', () => {
     expect(card.unmeasurable.join('\n')).toContain('spec atlas-diagram/1');
     expect(card.escapeHatches).toEqual({ attempted: 0, accepted: 0, kinds: {} });
     expect(card.unmeasurable.join('\n')).toContain('escapeHatches: author/001 is spec atlas-diagram/1');
+    expect(card.unmeasurable.join('\n')).toContain('authoredGeometryNumbers: author/001 does not parse');
+    expect(card.authoredGeometryNumbers.total).toBe(0);
   });
 });

@@ -205,13 +205,18 @@ The scorecard re-derives diagnostics through the package API, so a log that
 disagrees is reported instead of trusted. It writes `scorecard.json` with the
 rounds, diagnostics, authored geometry numbers, escape hatches, determinism,
 the final state, and the edit result, and lists every metric the directory
-cannot support. Recorded rounds see only what went through the recorder; an
-author that checks through the library before rendering leaves no record. When
+cannot support. `rounds.recorded` counts author rounds and `edit.rounds` counts
+edit rounds, so a round count never mixes the two phases. Recorded rounds see
+only what went through the recorder; an author that checks through the library
+before rendering leaves no record, and the transcript counts close that gap. When
 the run directory holds a `transcript.json` with `invocationCount`,
 `withDiagnostics`, `firstCleanInvocation`, and `exampleRuns`, the scorecard
-reports it beside the recorded rounds as inferred. `--api <module>` points it
-at another module exporting `parseDiagram`, `checkDiagram`, and
-`renderDiagram`; an escape hatch is then a key that module drops or rejects,
+reports it beside the recorded rounds as inferred, including the invocations
+that failed without a diagnostic and the ones whose outcome could not be read.
+A script run leaves diagnostics, log mismatches, escape hatches and determinism
+unmeasured rather than zero. `--api <module>` points it at another module
+exporting `parseDiagram`, `checkDiagram`, and `renderDiagram`; an escape hatch
+is then a key that module drops or rejects,
 so a prototype's own fields are not counted against it; a rejected document
 falls back to the `/2` key list plus every key that module kept elsewhere in the
 same run. The edit verdict reads
