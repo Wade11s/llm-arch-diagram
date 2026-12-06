@@ -9,7 +9,7 @@ The first document model coupled a repeat brace to a numeric count. `repeat: { t
 - A count label with no brace, 17 rows.
 - A brace with no count, two rows.
 - A count of 1, several rows.
-- A prefix label such as `×2`, three rows.
+- A prefix label such as `×2`, four labels in one row.
 
 The coupled shape rejected the count of 1 at parse and silently drew the wrong brace or text for the other three. The prototype measured the separate shape clean on 8 of 8 pattern documents at zero diagnostics and zero verify codes, for 120 to 144 extra bytes and 9 extra whitespace tokens per document.
 

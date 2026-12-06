@@ -444,6 +444,29 @@ describe('repeat decorations', () => {
     expect(prefix.repeat?.label).toEqual(['×2']);
   });
 
+  test('a repeat label is one line', () => {
+    expectError(
+      () => stack({ id: 's', tier: 'repeat', repeat: { label: ['40 ×', br(), 'Layers'] }, children: [op('a')] }),
+      'field.invalid',
+      'repeat.label',
+    );
+  });
+
+  test('parseDiagram rejects a multi-line repeat label at its field', () => {
+    const raw = minimalRaw();
+    raw.main = [
+      {
+        kind: 'stack',
+        id: 's',
+        tier: 'repeat',
+        repeat: { label: ['40 ×', { br: true }, 'Layers'] },
+        children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
+      },
+    ];
+
+    expectError(() => parseDiagram(raw), 'field.invalid', 'main[0].repeat.label');
+  });
+
   test('parseDiagram addresses an empty repeat inside its stack', () => {
     const raw = minimalRaw();
     raw.main = [

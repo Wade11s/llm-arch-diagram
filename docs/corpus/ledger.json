@@ -1,13 +1,13 @@
 {
   "schema": "llm-arch-diagram.corpus-ledger/1",
   "count": 132,
-  "corpus": "/Users/hwj/Desktop/SI/llm-arch-reproduction",
+  "corpus": "../llm-arch-reproduction",
   "censusSchema": "llm-arch-diagram.corpus-census/1",
   "noiseFloor": {
     "schema": "llm-arch-diagram.corpus-noise-floor/1",
     "metric": "SSIM",
-    "medianSsim": 0.8932405,
-    "minSsim": 0.847538,
+    "medianSsim": 0.786481,
+    "minSsim": 0.695076,
     "note": "pixel parity bar for any reproduction; the ledger judges whether a document can be authored, not whether the render matches"
   },
   "rows": [

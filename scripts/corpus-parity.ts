@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -67,9 +67,9 @@ for (const slug of readdirSync(artifacts).sort()) {
     currentVsReference: currentVsReference.ssim,
     delta: currentVsOriginal.ssim - referenceVsOriginal.ssim,
     pass: currentVsOriginal.ssim >= referenceVsOriginal.ssim - epsilon,
-    referencePng: join(PACKAGE, '.pstack', 'corpus-noise-floor', slug, 'reference.png'),
-    originalPng: originalPng,
-    currentPng,
+    referencePng: relative(PACKAGE, join(PACKAGE, '.pstack', 'corpus-noise-floor', slug, 'reference.png')),
+    originalPng: relative(PACKAGE, originalPng),
+    currentPng: relative(PACKAGE, currentPng),
   });
 }
 if (samples.length === 0) throw new Error(`no complete samples under ${artifacts}`);

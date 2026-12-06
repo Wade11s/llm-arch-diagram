@@ -1,6 +1,6 @@
 {
   "schema": "llm-arch-diagram.corpus-noise-floor/1",
-  "corpus": "/Users/hwj/Desktop/SI/llm-arch-reproduction",
+  "corpus": "../llm-arch-reproduction",
   "count": 132,
   "method": "Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion and higher is better.",
   "rows": [

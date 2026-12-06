@@ -9,10 +9,10 @@ cli verify llama-3-8b: 0 findings
 cli verify deepseek-v3: 0 findings
 cli verify tampered: connection.endpoint
 packed skill /Users/hwj/Desktop/SI/llm-arch-diagram/.tmp/consumer/node_modules/llm-arch-diagram/skills/draw-llm-architecture/SKILL.md: 3848 bytes
-packed constructor reference: 6499 bytes
+packed constructor reference: 6513 bytes
 packed rich-text reference: 547 bytes
 packed style reference: 4291 bytes
 constructor and diagnostic audit: ok
-packed README: 19567 bytes
+packed README: 19579 bytes
 packed tiny example: ok
 consumer:check: ok (/Users/hwj/Desktop/SI/llm-arch-diagram/.tmp/consumer)

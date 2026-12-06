@@ -19,3 +19,10 @@
 - [x] 17 audit the decision trail and hand back verified results (done 2026-12-06T12:50:14Z: 13 decision rows audited; every evidence pointer resolves; transcript contains the recorded actions.)
 - [x] 18 run the no-comments audit on the branch diff and act on accepted flags (done 2026-12-06T17:00:34Z: Comment Sicko passed with 0 deletions; one old line was replaced by the new repeat contract.)
 - [x] 19 push feat/corpus-census and open a ready-for-review PR with the repository template (done 2026-12-06T17:02:11Z: Pushed and opened PR 6, ready for review, base main; gates CI success, mergeStateStatus CLEAN, 0 unresolved threads.)
+- [x] 20 fix review finding: classify detail-body drops apart from the closed vocabulary (done 2026-12-06T17:37:27Z: Coverage now separates 32 closed-vocabulary rows from 23 translator-dropped rows; 7 have both.)
+- [x] 21 fix review finding: size a multi-line repeat label and test label-only, brace-only, multi-line (done 2026-12-06T17:37:27Z: A repeat label is one line. br() is rejected at author and parse, and label-only, brace-only, and rejection are tested.)
+- [x] 22 fix review finding: provider wording, stale JSDoc, ADR and README counts (done 2026-12-06T17:37:27Z: Provider wording, stale JSDoc, ADR prefix count, and the holdout time sentence are corrected.)
+- [x] 23 fix review finding: portable paths in committed corpus reports (done 2026-12-06T17:37:27Z: Census, noise, ledger, and parity paths are package-relative; artifacts regenerated.)
+- [x] 24 fix review finding: dead code, coverage code names, holdout default, sorted reference lookup (done 2026-12-06T17:37:27Z: Removed unused imports and helpers, renamed decoration gaps, made the ledger holdout default match the package script, and sorted the reference lookup.)
+- [x] 25 add a ledger shape check and remove the false regeneration claim (done 2026-12-06T17:37:27Z: Added corpus:ledger:check and replaced the false regeneration claim with a committed-analysis note.)
+- [ ] 26 regenerate artifacts, run gates, re-review comments, push the fix commit

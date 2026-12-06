@@ -30,7 +30,6 @@ import {
   operation,
   readColour,
   readEnum,
-  readFiniteNumber,
   readRichText,
   readText,
   residual,
@@ -281,9 +280,13 @@ function parseRepeat(value: unknown, path: string): Stack['repeat'] {
     }
     return braceValue as boolean;
   });
-  const label = readOptional(record, 'label', path, (labelValue, labelPath) =>
-    readRichText(labelValue, labelPath),
-  );
+  const label = readOptional(record, 'label', path, (labelValue, labelPath) => {
+    const runs = readRichText(labelValue, labelPath);
+    if (runs.some((run) => typeof run === 'object' && 'br' in run)) {
+      fail('field.invalid', labelPath, 'a repeat label is one line; remove br()');
+    }
+    return runs;
+  });
   if (brace !== true && label === undefined) {
     fail('repeat.invalid', path, 'repeat needs a brace, a label, or both');
   }

@@ -15,6 +15,7 @@ bun run corpus:census      # docs/corpus/census.json, .pstack/corpus-census/elem
 bun run corpus:noise       # docs/corpus/noise-floor.json, .pstack/corpus-noise-floor/
 bun run corpus:documents   # docs/corpus/documents/, .pstack/corpus-census/html/
 bun run corpus:coverage    # docs/corpus/coverage.json, docs/corpus/coverage.md
+bun run corpus:ledger:check # validates the committed ledger's shape and budget
 bun run corpus:parity      # docs/corpus/parity.json, docs/corpus/parity.md
 ```
 
@@ -79,13 +80,13 @@ That proves validity, not fidelity. Each document is derived mechanically from t
 | plus | 6 |
 | side input | 3 |
 
-The 48 detail-body rows are the vocabulary gap, not a translator failure: the census asks for attention, linear-attention, mamba, and conv bodies and `detail.body` is `swiglu | moe`. The multiply count follows the missing SwiGLU bodies. MoE and note differences mix a real vocabulary gap with the translator's heuristic limit; `docs/corpus/coverage.md` lists them per slug.
+The 48 detail-body rows have two causes. 32 rows name a body outside `swiglu | moe`, which is the vocabulary gap. 23 rows lose a supported body because the translator drops a composite when no anchor keeps the document clean. Seven rows have both. The 16 dropped-only rows are a translator ceiling, not a library verdict, so the 48 overstates the body gap. The multiply count follows the missing SwiGLU bodies. MoE and note differences mix a real vocabulary gap with the translator's heuristic limit; `docs/corpus/coverage.md` lists them per slug.
 
-Read the coverage as two numbers. 132 of 132 are structurally valid. 31 of 132 are feature-faithful. The second number is the one a reproduction claim needs. Each imperfect row carries a coverage code: `coverage.detail-body-closed`, `coverage.flow-grouping`, `coverage.placement-lane`, `coverage.moe`, or `coverage.moe-arity`. These are report codes, not `checkDiagram` codes, because a feature the translator dropped never reaches the checker.
+Read the coverage as two numbers. 132 of 132 are structurally valid. 31 of 132 are feature-faithful. The second number is the one a reproduction claim needs. Each imperfect row carries a coverage code: `coverage.detail-body-closed`, `coverage.detail-body-dropped`, `coverage.repeat-decoration`, `coverage.flow-grouping`, `coverage.placement-lane`, `coverage.moe`, or `coverage.moe-arity`. These are report codes, not `checkDiagram` codes, because a feature the translator dropped never reaches the checker.
 
 ## Capability ledger
 
-`docs/corpus/ledger.json` and `docs/corpus/ledger.md` judge all 132 rows against the current model. A gap is recorded only when the row can name the census key, the reference file, and the library symbol that fails.
+`docs/corpus/ledger.json` and `docs/corpus/ledger.md` judge all 132 rows against the current model. A gap is recorded only when the row can name the census key, the reference file, and the library symbol that fails. The ledger is a committed analysis, not a generated artifact. `bun run corpus:ledger:check` validates its row count, verdict totals, proposal budget, and cited references.
 
 | Verdict | Rows |
 | --- | ---: |
@@ -171,7 +172,7 @@ The first handoff said every role model used provider `magpie` and that no other
 
 The repeat prototype measured the only landed before and after. Coupled to separate costs 120 to 144 bytes and 9 tokens per document, with no change in authored node count.
 
-The six holdout documents cost 394 to 670 whitespace tokens each, mean 545, and 3,260 to 7,368 bytes. Token here means a whitespace-split word of pretty JSON, not a model token. Bytes and tokens therefore carry the same information. Their wall-clock stamps span 26 minutes, about 5 minutes per document, but that number is inferred from file times, not instrumented.
+The six holdout documents cost 394 to 670 whitespace tokens each, mean 545, and 3,260 to 7,368 bytes. Token here means a whitespace-split word of pretty JSON, not a model token. Bytes and tokens therefore carry the same information. The five original documents span 26 minutes, about 5 minutes each; `glm-5-2` was authored in a later run. The times are inferred from file stamps, not instrumented.
 
 `bun scripts/authoring-scorecard.ts docs/corpus/holdout-run --summary` reads five of the holdout documents in a reconstructed recorder layout. It reports 5 rounds, first clean round 1, 0 diagnostics, 0 geometry numbers, 0 escape hatches, and deterministic rerender. The run was reconstructed after the fact, so it is not a live authoring transcript.
 

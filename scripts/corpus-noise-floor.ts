@@ -191,7 +191,7 @@ for (const sample of samples) {
 
 const report: NoiseFloor = {
   schema: SCHEMA,
-  corpus,
+  corpus: relative(PACKAGE, corpus),
   count: measured.length,
   method: 'Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion and higher is better.',
   rows: measured,

@@ -1,6 +1,6 @@
 {
   "schema": "llm-arch-diagram.corpus-census/1",
-  "corpus": "/Users/hwj/Desktop/SI/llm-arch-reproduction",
+  "corpus": "../llm-arch-reproduction",
   "count": 132,
   "rows": [
     {

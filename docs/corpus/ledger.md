@@ -16,12 +16,14 @@ constructor that covers every census key it carries.
 
 The census carries the branch, paint, and detail title fields, so the wire and
 colour claims are read from the measured per-row numbers rather than from a path
-count. Two label passes over the same reference HTMLs supply the families the
-census does not key, one for panels and dashed frames and one for side labels, and
-a text check finds the hyper-connection panel. The passes print rect coordinates,
-and each measured claim in `docs/corpus/ledger.json` names the rect it found, so a
-reader can check it against the reference file. The panel, column and body
-coordinates for seven slugs were also read off the rendered
+count. Two one-off label passes over the same reference HTMLs supplied the
+families the census does not key, one for panels and dashed frames and one for
+side labels, and a text check found the hyper-connection panel. Those passes are
+not committed scripts, so the ledger is a committed analysis, not a generated
+artifact. `bun run corpus:ledger:check` validates its row count, verdict totals,
+proposal budget, and every cited reference path. Each measured claim names the
+rect it found, so a reader can check it against the reference file. The panel,
+column and body coordinates for seven slugs were also read off the rendered
 `.pstack/corpus-noise-floor/<slug>/reference.png` before they were trusted.
 
 Four census keys are declared covered rather than used as gap triggers, and
@@ -37,7 +39,7 @@ router, the residual tap, the side arrow and the detail leader. `detailTitles`
 maps to `detail.title`, which the model already has.
 
 Pixel parity is out of scope. `docs/corpus/noise-floor.json` sets the bar for any
-later reproduction, median SSIM 0.893 against the resized original, minimum 0.848.
+later reproduction, median SSIM 0.7865 against the resized original, minimum 0.6951.
 A row marked `expressible` says a document can be authored, not that its render
 matches.
 

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { br, checkDiagram, detail, diagram, em, moe, note, operation, renderDiagram, residual, stack, swiglu, verifyHtml } from '../src/index.ts';
+import { checkDiagram, detail, diagram, moe, note, operation, renderDiagram, residual, stack, swiglu, verifyHtml } from '../src/index.ts';
 import type { DiagramDoc, FlowNode, RichText } from '../src/index.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -97,7 +97,7 @@ function shortLabel(text: string, limit = 34): string {
   return `${(boundary > 12 ? cut.slice(0, boundary) : cut).trim()}…`;
 }
 
-function runsOf(text: string, accent: string, accentWords: readonly string[]): RichText {
+function runsOf(text: string, accentWords: readonly string[]): RichText {
   const clean = compact(text);
   const runs: RichText[number][] = [];
   let cursor = 0;
@@ -118,11 +118,6 @@ function contains(outer: { x: number; y: number; width: number; height: number }
   return inner.x >= outer.x - 2 && inner.y >= outer.y - 2 &&
     inner.x + inner.width <= outer.x + outer.width + 2 &&
     inner.y + inner.height <= outer.y + outer.height + 2;
-}
-
-function overlaps(first: { x: number; y: number; width: number; height: number }, second: { x: number; y: number; width: number; height: number }): boolean {
-  return first.x < second.x + second.width && second.x < first.x + first.width &&
-    first.y < second.y + second.height && second.y < first.y + first.height;
 }
 
 function accentWordsOf(elements: readonly ElementRow[]): string[] {
@@ -238,7 +233,7 @@ function translate(row: CensusRow, elements: readonly ElementRow[]): DiagramDoc 
 
   const rects = new Map<string, ElementRow>();
   const makeOperation = (box: ElementRow, fallback: string): FlowNode => {
-    const label = runsOf(shortLabel(box.text), accent, accentWords);
+    const label = runsOf(shortLabel(box.text), accentWords);
     const id = idOf(box.text, fallback);
     rects.set(id, box);
     return operation({
@@ -246,7 +241,7 @@ function translate(row: CensusRow, elements: readonly ElementRow[]): DiagramDoc 
       role: roleOf(box.text, box === mainBoxes[0]) as never,
       label,
       ...(roleOf(box.text, false) === 'attention' && row.features.sideInputs[0] !== undefined
-        ? { side: { id: idOf(`${box.text}-side`, `${box.text}-side`), label: runsOf(shortLabel(row.features.sideInputs[0], 18), accent, accentWords) } }
+        ? { side: { id: idOf(`${box.text}-side`, `${box.text}-side`), label: runsOf(shortLabel(row.features.sideInputs[0], 18), accentWords) } }
         : {}),
     }) as FlowNode;
   };
@@ -406,7 +401,7 @@ function translate(row: CensusRow, elements: readonly ElementRow[]): DiagramDoc 
       anchor: anchor.id,
       position,
       ...(position === 'above' || position === 'below' ? { align: 'center' as const } : {}),
-      text: runsOf(text, accent, accentWords),
+      text: runsOf(text, accentWords),
     }));
   }
 
@@ -419,7 +414,7 @@ function translate(row: CensusRow, elements: readonly ElementRow[]): DiagramDoc 
       accent,
       repeat: repeatFill,
     },
-    ...(sample === undefined ? {} : { entrance: runsOf(compact(sample.text), accent, accentWords) }),
+    ...(sample === undefined ? {} : { entrance: runsOf(compact(sample.text), accentWords) }),
     main: main as never,
     details: [],
     notes: [],

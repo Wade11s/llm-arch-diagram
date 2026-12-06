@@ -67,8 +67,8 @@ stretches to the width of its parent.
 A `stack` wraps its children. `tier: 'outer'` draws the grey panel, and
 `tier: 'repeat'` draws the document repeat colour. `repeat: { brace, label }`
 draws the shared repeat decoration at the panel lower left. `brace: true` draws
-the measured brace, and `label` draws rich text at the count position. Give at
-least one. The label is not parsed, so `1 ×` and `×2` are legal. A `residual`
+the measured brace, and `label` draws one line of rich text at the count position.
+Give at least one. The label is not parsed, so `1 ×` and `×2` are legal. A `residual`
 derives its add and bypass from the adjacent structure, so you write only the
 operations inside it.
 

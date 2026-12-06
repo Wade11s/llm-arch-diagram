@@ -309,7 +309,8 @@ export interface StackInput {
   /**
    * Draw the shared repeat decoration. `brace` draws the measured brace and
    * `label` draws rich text at the count position. At least one is required.
-   * The label is not parsed, so a count of 1 or a prefix such as `×2` is legal.
+   * The label is one line. It is not parsed, so a count of 1 or a prefix such
+   * as `×2` is legal.
    */
   readonly repeat?: Repeat;
   /** The nodes inside the panel. */
@@ -319,7 +320,7 @@ export interface StackInput {
 /**
  * A panel around a group of flow nodes.
  *
- * A repeated stack draws one body with a brace and a count at its lower left.
+ * A repeated stack draws a brace, a count label, or both at its lower left.
  */
 export function stack(input: StackInput): Stack {
   requireRecord(input);
@@ -341,7 +342,7 @@ export function stack(input: StackInput): Stack {
     }
     const label = input.repeat.label === undefined
       ? undefined
-      : readRichText(input.repeat.label, 'repeat.label');
+      : readRepeatLabel(input.repeat.label, 'repeat.label');
     if (brace !== true && label === undefined) {
       fail('repeat.invalid', 'repeat', 'repeat needs a brace, a label, or both');
     }
@@ -358,6 +359,14 @@ export function stack(input: StackInput): Stack {
     ...(repeat !== undefined ? { repeat } : {}),
     children,
   };
+}
+
+function readRepeatLabel(value: unknown, path: string): RichText {
+  const label = readRichText(value, path);
+  if (label.some((run) => typeof run === 'object' && 'br' in run)) {
+    fail('field.invalid', path, 'a repeat label is one line; remove br()');
+  }
+  return label;
 }
 
 function readFlowNode(value: unknown, path: string): FlowNode {

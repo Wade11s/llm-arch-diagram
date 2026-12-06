@@ -18,8 +18,6 @@ const REQUESTED_STYLE = {
   multiply: 36,
 } as const;
 
-type JsonObject = Record<string, unknown>;
-
 interface HtmlText {
   readonly kind: 'text';
   readonly text: string;
@@ -526,7 +524,7 @@ function elementRows(shapes: readonly Shape[]): ElementRow[] {
 
 function measureSlug(corpus: string, slug: string): { readonly row: CensusRow; readonly elements: readonly ElementRow[] } {
   const reproduction = join(corpus, 'reproduction', slug);
-  const htmlName = readdirSync(reproduction).find((name) => /^workbuddy__.*\.html$/.test(name));
+  const htmlName = readdirSync(reproduction).filter((name) => /^workbuddy__.*\.html$/.test(name)).sort()[0];
   if (htmlName === undefined) throw new Error(`${slug}: no workbuddy HTML`);
   const referenceHtml = join('reproduction', slug, htmlName);
   const source = readFileSync(join(corpus, referenceHtml), 'utf8');
@@ -856,13 +854,6 @@ function greedyRepresentatives(rows: readonly CensusRow[]): string[] {
 function selectHoldout(rows: readonly CensusRow[], representatives: readonly string[], count: number): string[] {
   const excluded = new Set(representatives);
   const candidates = rows.filter((row) => !excluded.has(row.slug));
-  const signature = (row: CensusRow): string => [
-    row.features.detailBodies.join('+') || 'none',
-    row.features.noteLanes.join('+') || 'none',
-    `depth-${row.features.panelDepth}`,
-    `residuals-${row.features.residuals}`,
-    row.features.repeat.present ? 'repeat' : 'no-repeat',
-  ].join('|');
   const groups = new Map<string, CensusRow[]>();
   for (const row of candidates) {
     const key = row.features.detailBodies.join('+') || 'none';
@@ -933,12 +924,12 @@ if (slugs.length !== expected) throw new Error(`expected ${expected} reference H
 const measured = slugs.map((slug) => measureSlug(corpus, slug));
 const rows = measured.map((entry) => entry.row);
 const representatives = greedyRepresentatives(rows);
-const extraHoldout = option('--holdout-extra', '').split(',').filter(Boolean);
+const extraHoldout = option('--holdout-extra', 'glm-5-2').split(',').filter(Boolean);
 const holdout = [...new Set([...selectHoldout(rows, representatives, 5), ...extraHoldout])]
   .filter((slug) => rows.some((row) => row.slug === slug) && !representatives.includes(slug));
 const census: Census = {
   schema: SCHEMA,
-  corpus,
+  corpus: relative(PACKAGE, corpus),
   count: rows.length,
   rows,
   summary: summarize(rows),

@@ -19,7 +19,7 @@ import {
   stack,
   swiglu,
 } from '../src/index.ts';
-import type { DiagramDoc, FlowNode, NonEmpty, RenderedDiagram } from '../src/index.ts';
+import type { DiagramDoc, FlowNode, NonEmpty, RenderedDiagram, RichText } from '../src/index.ts';
 
 const PALETTE = { title: '#0076ba', accent: '#ee220c', repeat: '#ff968d' };
 
@@ -454,6 +454,31 @@ describe('paint order and text semantics', () => {
     expect(layer(html, '.atlas-wires')).toBeLessThan(layer(html, '.atlas-node'));
     const sheet = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
     expect(declaration(sheet, '.atlas-box')).not.toContain('z-index');
+  });
+
+  test('a repeat label without a brace and a brace without a label paint only that decoration', () => {
+    const build = (repeat: { readonly brace?: boolean; readonly label?: RichText }) =>
+      renderDiagram(
+        diagram({
+          id: 'repeat',
+          title: ['Repeat'],
+          palette: PALETTE,
+          main: [
+            stack({
+              id: 'blocks',
+              tier: 'repeat',
+              repeat,
+              children: [operation({ id: 'a', role: 'generic', label: ['A'] })],
+            }),
+          ],
+        }),
+      ).html;
+    const labelOnly = build({ label: ['40 ×'] });
+    expect(labelOnly).toContain('data-key="blocks#count"');
+    expect(labelOnly).not.toContain('data-key="blocks#brace"');
+    const braceOnly = build({ brace: true });
+    expect(braceOnly).toContain('data-key="blocks#brace"');
+    expect(braceOnly).not.toContain('data-key="blocks#count"');
   });
 
   test('nested panels paint the outer container before the repeat container', () => {

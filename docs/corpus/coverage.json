@@ -92,7 +92,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         }
       ],
       "representative": false,
@@ -324,9 +324,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -366,9 +366,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -460,7 +460,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.placement-lane",
@@ -500,9 +500,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -932,9 +932,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe, swiglu body"
         },
         {
           "id": "coverage.moe",
@@ -1106,9 +1106,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -1256,9 +1256,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -1576,7 +1576,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         }
       ],
       "representative": false,
@@ -1613,7 +1613,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -1650,7 +1650,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -1685,9 +1685,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -1800,9 +1800,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -1844,7 +1844,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -1881,7 +1881,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -1920,7 +1920,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         }
       ],
       "representative": true,
@@ -1952,7 +1952,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         }
       ],
       "representative": false,
@@ -1984,7 +1984,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         }
       ],
       "representative": false,
@@ -2016,7 +2016,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         }
       ],
       "representative": false,
@@ -2048,7 +2048,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -2090,7 +2095,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -2302,7 +2307,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name conv"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -2559,9 +2569,9 @@
           "evidence": "side-input placement differs from the reference"
         },
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no swiglu body"
         },
         {
           "id": "coverage.flow-grouping",
@@ -2677,9 +2687,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -2749,9 +2759,9 @@
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -2818,9 +2828,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no swiglu body"
         }
       ],
       "representative": false,
@@ -2918,7 +2928,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
         },
         {
           "id": "coverage.flow-grouping",
@@ -2955,7 +2965,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -2997,7 +3012,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -3044,7 +3064,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
         }
       ],
       "representative": false,
@@ -3081,7 +3101,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -3133,7 +3158,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -3178,9 +3208,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -3227,7 +3257,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         },
         {
           "id": "coverage.placement-lane",
@@ -3271,7 +3301,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name mamba"
         },
         {
           "id": "coverage.moe-arity",
@@ -3308,7 +3338,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.placement-lane",
@@ -3377,7 +3407,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -3419,7 +3449,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         },
         {
           "id": "coverage.placement-lane",
@@ -3597,9 +3627,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -3686,7 +3716,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         },
         {
           "id": "coverage.placement-lane",
@@ -3728,7 +3758,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         },
         {
           "id": "coverage.placement-lane",
@@ -3770,7 +3800,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -3807,7 +3837,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         },
         {
           "id": "coverage.flow-grouping",
@@ -3935,7 +3965,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, linear-attention"
         }
       ],
       "representative": false,
@@ -3965,9 +3995,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -4128,7 +4158,12 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name linear-attention"
+        },
+        {
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe body"
         },
         {
           "id": "coverage.moe",
@@ -4172,7 +4207,7 @@
         {
           "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "evidence": "detail.body cannot name attention, mamba"
         }
       ],
       "representative": false,
@@ -4521,9 +4556,9 @@
       },
       "gaps": [
         {
-          "id": "coverage.detail-body-closed",
-          "class": "syntax-gap",
-          "evidence": "detail.body accepts only swiglu or moe"
+          "id": "coverage.detail-body-dropped",
+          "class": "layout-gap",
+          "evidence": "the translator placed no moe, swiglu body"
         },
         {
           "id": "coverage.moe",
@@ -4637,9 +4672,10 @@
     "diagnostics": {},
     "findings": {},
     "gaps": {
+      "layout-gap:coverage.detail-body-dropped": 23,
       "layout-gap:coverage.flow-grouping": 85,
       "layout-gap:coverage.placement-lane": 38,
-      "syntax-gap:coverage.detail-body-closed": 48,
+      "syntax-gap:coverage.detail-body-closed": 32,
       "syntax-gap:coverage.moe": 21,
       "syntax-gap:coverage.moe-arity": 11
     },

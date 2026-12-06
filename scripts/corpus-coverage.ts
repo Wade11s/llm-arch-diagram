@@ -164,11 +164,27 @@ function compareFeatures(census: CensusRow, doc: DocumentFeature): { matched: st
   return { matched, mismatched };
 }
 
-function gapOf(mismatched: readonly string[]): { id: string; class: GapClass; evidence: string }[] {
+function gapOf(
+  mismatched: readonly string[],
+  census: CensusRow,
+  doc: DocumentFeature,
+): { id: string; class: GapClass; evidence: string }[] {
   const gaps: { id: string; class: GapClass; evidence: string }[] = [];
   for (const key of mismatched) {
-    if (key === 'detail-bodies') gaps.push({ id: 'coverage.detail-body-closed', class: 'syntax-gap', evidence: 'detail.body accepts only swiglu or moe' });
-    else if (key === 'repeat' || key === 'repeat.brace' || key === 'repeat.label' || key === 'residuals' || key === 'plus' || key === 'multiply') {
+    if (key === 'detail-bodies') {
+      const unsupported = census.features.detailBodies.filter((body) => body !== 'swiglu' && body !== 'moe');
+      const missing = census.features.detailBodies
+        .filter((body) => body === 'swiglu' || body === 'moe')
+        .filter((body) => !doc.detailBodies.includes(body));
+      if (unsupported.length > 0) {
+        gaps.push({ id: 'coverage.detail-body-closed', class: 'syntax-gap', evidence: `detail.body cannot name ${unsupported.join(', ')}` });
+      }
+      if (missing.length > 0) {
+        gaps.push({ id: 'coverage.detail-body-dropped', class: 'layout-gap', evidence: `the translator placed no ${missing.join(', ')} body` });
+      }
+    } else if (key === 'repeat' || key === 'repeat.brace' || key === 'repeat.label') {
+      gaps.push({ id: 'coverage.repeat-decoration', class: 'layout-gap', evidence: `derived ${key} differs from the reference` });
+    } else if (key === 'residuals' || key === 'plus' || key === 'multiply') {
       gaps.push({ id: 'coverage.flow-grouping', class: 'layout-gap', evidence: `derived ${key} count differs from the reference` });
     } else if (key === 'side-input' || key === 'notes') {
       gaps.push({ id: 'coverage.placement-lane', class: 'layout-gap', evidence: `${key} placement differs from the reference` });
@@ -225,9 +241,10 @@ for (const row of census.rows) {
     const carried = (error as { readonly diagnostics?: readonly Diagnostic[] }).diagnostics;
     diagnostics = carried === undefined ? [{ code: 'field.invalid', path: 'document', message: error instanceof Error ? error.message : String(error) }] : [...carried];
   }
-  const feature = doc === undefined
+  const features = doc === undefined ? undefined : documentFeature(doc);
+  const feature = features === undefined
     ? { matched: [], mismatched: [] }
-    : compareFeatures(row, documentFeature(doc));
+    : compareFeatures(row, features);
   rows.push({
     slug: row.slug,
     document: relative(PACKAGE, path),
@@ -235,7 +252,7 @@ for (const row of census.rows) {
     diagnostics: diagnostics.map((diagnostic) => ({ code: diagnostic.code, path: diagnostic.path, message: diagnostic.message })),
     findings: findings.map((finding) => ({ code: finding.code, path: finding.path, message: finding.message })),
     feature,
-    gaps: gapOf(feature.mismatched),
+    gaps: features === undefined ? [] : gapOf(feature.mismatched, row, features),
     representative: representatives.has(row.slug),
     holdout: holdout.has(row.slug),
   });
