@@ -6,7 +6,7 @@ Recommendation. Keep the semantic API as the default and ship no wider authoring
 
 | claim | observed number and source |
 | --- | --- |
-| Recorded rounds are a lower bound on a cold author's work. | gemma records 4 renders and 1 clean one, and its transcript counts 10 invocations with the first clean at 2. qwen agrees at 8 and 8. `.pstack/authoring-freedom/diagrams/gemma-3-27b/scorecard.json` |
+| Recorded rounds are a lower bound on a cold author's work. | gemma records 4 rounds whose first clean round is 1, while its transcript counts 10 invocations and the first clean invocation is 2. qwen agrees with itself at 8 and 8, first clean at 1. `.pstack/authoring-freedom/diagrams/gemma-3-27b/scorecard.json` |
 | Two cold authors each reached zero diagnostics with no authored geometry and no escape hatch. | 2 of 2 runs at 0 diagnostics, 0 geometry numbers, 0 escape hatches, 10 of 10 brief facts each, rubric 5 of 5 each, identical bytes on a second render. `.pstack/authoring-freedom/diagrams/gemma-3-27b/scorecard.json` and `.pstack/authoring-freedom/e1-rubric.md` |
 | A single well-formed label edit survived in 1 of 2 documents. | qwen survived on the first edit render, gemma did not, with one `connection.crossing`. `.pstack/authoring-freedom/diagrams/gemma-3-27b/scorecard.json` |
 | The four semantic slots trade coordinates for wire routing. | 14 diagnostics (9 crossing, 4 direction, 1 missing field), 33 invocations, 5 recorded rounds reaching 3 clean, 0 geometry numbers, one field used of four. `.pstack/authoring-freedom/qwen/a/scorecard.json` |
