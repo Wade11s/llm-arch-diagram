@@ -212,7 +212,9 @@ the run directory holds a `transcript.json` with `invocationCount`,
 reports it beside the recorded rounds as inferred. `--api <module>` points it
 at another module exporting `parseDiagram`, `checkDiagram`, and
 `renderDiagram`; an escape hatch is then a key that module drops or rejects,
-so a prototype's own fields are not counted against it. The edit verdict reads
+so a prototype's own fields are not counted against it; a rejected document
+falls back to the `/2` key list plus every key that module kept elsewhere in the
+same run. The edit verdict reads
 the first edit render: `survived` means one label changed and that render was
 clean before any repair, and `lastZero` records whether the last edit render
 was clean. With several run directories it prints one comparison table.

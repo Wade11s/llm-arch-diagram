@@ -204,15 +204,27 @@ function tally(diagnostics: readonly Diagnostic[]): Record<string, number> {
   return Object.fromEntries([...counts.entries()].sort(([a], [b]) => a.localeCompare(b)));
 }
 
-function escapeKeys(value: unknown, found: string[]): void {
+function escapeKeys(value: unknown, found: string[], known: ReadonlySet<string>): void {
   if (Array.isArray(value)) {
-    for (const item of value) escapeKeys(item, found);
+    for (const item of value) escapeKeys(item, found, known);
     return;
   }
   if (!isRecord(value)) return;
   for (const [key, child] of Object.entries(value)) {
-    if (SCHEMA_KEYS.has(key)) escapeKeys(child, found);
+    if (SCHEMA_KEYS.has(key) || known.has(key)) escapeKeys(child, found, known);
     else found.push(key);
+  }
+}
+
+function allKeys(value: unknown, out: Set<string>): void {
+  if (Array.isArray(value)) {
+    for (const item of value) allKeys(item, out);
+    return;
+  }
+  if (!isRecord(value)) return;
+  for (const [key, child] of Object.entries(value)) {
+    out.add(key);
+    allKeys(child, out);
   }
 }
 
@@ -504,6 +516,10 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   let attempted = 0;
   let accepted = 0;
   const kinds = new Map<string, number>();
+  const keptKeys = new Set<string>();
+  for (const derived of [...authorDerived.values(), ...editDerived.values()]) {
+    if (derived.doc !== null) allKeys(derived.doc, keptKeys);
+  }
   if (authorRounds.length === 0 && !isScript) missing('escapeHatches: no author submissions');
   for (const round of allRounds) {
     if (!round.jsonOk) continue;
@@ -515,7 +531,7 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     const derived = round.phase === 'author' ? authorDerived.get(round.n) : editDerived.get(round.n);
     const found: string[] = [];
     if (derived !== undefined && derived.doc !== null) droppedKeys(round.input, derived.doc, found);
-    else escapeKeys(round.input, found);
+    else escapeKeys(round.input, found, keptKeys);
     if (found.length === 0) continue;
     for (const key of found) kinds.set(key, (kinds.get(key) ?? 0) + 1);
     if (derived !== undefined && derived.doc !== null) accepted += found.length;
