@@ -139,6 +139,7 @@ letter or digit and contains letters, digits, `.`, `_`, `:`, or `-`.
 ```sh
 llm-arch-diagram tiny-model.json tiny-model.html
 cat tiny-model.json | llm-arch-diagram - - > tiny-model.html
+llm-arch-diagram verify tiny-model.html
 llm-arch-diagram --help
 ```
 
@@ -160,11 +161,76 @@ rejected document exits 1 and prints every diagnostic as
 }
 ```
 
+### verify
+
+```sh
+llm-arch-diagram verify tiny-model.html
+```
+
+`verify` reads one rendered HTML file, reconstructs the placed diagram from the
+package's own markup, and runs `checkPlaced` plus the relationships a single
+artifact can prove: paint order, one wrapper around rich runs, emphasis colour,
+badge clearance, dashed leaders, text contrast, and note bands. It exits 0 when
+there is no finding, 1 when there is at least one, and 2 on a usage error. Each
+finding prints as `llm-arch-diagram: <code> at <path>: <message>`, where the path
+is a data-key or a wire selector.
+
+It measures text with the package advance table. It cannot rasterise the page's
+fonts, read a reference image, or know where a browser put a glyph, so
+`bun run browser:contract` remains the pixel-level gate.
+
+## Authoring scorecard
+
+An authoring run is a directory with `run.json` and a `renders/<phase>/` tree.
+`run.json` carries the run schema, the model, the variant id and its source
+(`document` or `script`), the agent, and the skill. Under `renders/<phase>/`,
+`NNN.json` is a submitted document, `NNN.log` is the recorder log, and
+`NNN.html` is the accepted render. `phase` is `author` or `edit`, and `NNN`
+counts from `001` inside each phase.
+
+Copy `scripts/authoring-recorder.mjs` into the authoring working directory as
+`render.mjs`. It reads the phase from a `.phase` file in that directory
+(missing means `author`), copies the submission, runs
+`node_modules/.bin/llm-arch-diagram` (or `LLM_ARCH_CLI`), passes the CLI output
+through, and exits with the CLI exit code. A rejected submission is recorded
+too.
+
+`node render.mjs doc.json out.html` records one round. Score a run directory:
+
+```sh
+bun scripts/authoring-scorecard.ts <run-dir> --summary
+```
+
+The scorecard re-derives diagnostics through the package API, so a log that
+disagrees is reported instead of trusted. It writes `scorecard.json` with the
+rounds, diagnostics, authored geometry numbers, escape hatches, determinism,
+the final state, and the edit result, and lists every metric the directory
+cannot support. `rounds.recorded` counts author rounds and `edit.rounds` counts
+edit rounds, so a round count never mixes the two phases. Recorded rounds see
+only what went through the recorder; an author that checks through the library
+before rendering leaves no record, and the transcript counts close that gap. When
+the run directory holds a `transcript.json` with `invocationCount`,
+`withDiagnostics`, `firstCleanInvocation`, and `exampleRuns`, the scorecard
+reports it beside the recorded rounds as inferred, including the invocations
+that failed without a diagnostic and the ones whose outcome could not be read.
+A script run leaves diagnostics, log mismatches, escape hatches and determinism
+unmeasured rather than zero. `--api <module>` points it at another module
+exporting `parseDiagram`, `checkDiagram`, and `renderDiagram`; an escape hatch
+is then a key that module drops or rejects,
+so a prototype's own fields are not counted against it; a rejected document
+falls back to the `/2` key list plus every key that module kept elsewhere in the
+same run. The edit verdict reads
+the first edit render: `survived` means one label changed and that render was
+clean before any repair, and `lastZero` records whether the last edit render
+was clean. With several run directories it prints one comparison table.
+
 ## Validation
 
 Constructors and `parseDiagram` reject structural errors. `checkDiagram`
 returns geometry diagnostics without throwing. `renderDiagram` rejects the same
 geometry problems and throws a `DiagramError` that carries every diagnostic.
+`verifyHtml` checks an already rendered file and reports the six codes marked
+`verify` below in addition to the geometry codes.
 
 | Code | Meaning |
 | --- | --- |
@@ -193,6 +259,12 @@ geometry problems and throws a `DiagramError` that carries every diagnostic.
 | `layout.outside-canvas` | A node, route point, or connection paint bounds leaves the canvas. |
 | `text.overflow` | A label needs more width or height than its box allows. |
 | `text.measurement-stale` | A placed text measurement no longer matches its runs, style, or line height. |
+| `paint.order` | `verify`: a wire is painted under an opaque box or panel. |
+| `runs.layout` | `verify`: rich runs are direct children of a flex node instead of one inline wrapper. |
+| `text.emphasis` | `verify`: an emphasized run in a note or text does not resolve to the document accent. |
+| `badge.overlap` | `verify`: a badge covers the measured label box of its owner. |
+| `text.contrast` | `verify`: text contrast against its background is below `MIN_TEXT_CONTRAST`. |
+| `relation.band` | `verify`: a note sits in the footer or header lane while its leader ends in the detail band. |
 
 Each diagnostic has a code and a document path. The exported `DIAGNOSTIC_CODES`
 array lists the exact runtime codes. `layout.overlap` names the
@@ -222,11 +294,19 @@ or, for a project that already depends on the package, by naming it in
 bunx skills sync -y
 ```
 
-The skill's `references/constructors.md` and `references/rich-text.md` are
-generated from the JSDoc on `src/author.ts` by `bun run skill:build`.
-`bun run skill:check` fails when the committed reference disagrees with the
-source, and it runs inside `bun run typecheck`. The package needs no
-`@astryxdesign` package.
+The skill's `references/constructors.md`, `references/rich-text.md`, and
+`references/style.md` are generated from the JSDoc on `src/author.ts` by
+`bun run skill:build`. `bun run skill:check` fails when the committed reference
+disagrees with the source, and it runs inside `bun run typecheck`. The package
+needs no `@astryxdesign` package.
+
+`references/style.md` carries the measured visual language of the reference
+diagrams, and every number in it resolves to `scripts/style-measurements.json`
+or to `DEFAULT_METRICS` and `DEFAULT_TOKENS`. `bun run style:measure` rewrites
+that table from the evidence corpus (`--corpus <dir>` or `LLM_ARCH_CORPUS`);
+`bun run style:check` fails when a number in the reference resolves to neither
+source. It reads the committed table, so it needs no corpus, and it also runs
+inside `bun run skill:check`.
 
 ## Verify
 

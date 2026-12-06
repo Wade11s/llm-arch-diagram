@@ -122,6 +122,23 @@ function main(): void {
   }
   console.log('cli help and error probes: ok');
 
+  for (const slug of slugs) {
+    run(cli, ['verify', join(EXAMPLES_OUT, `${slug}.html`)], CONSUMER);
+    console.log(`cli verify ${slug}: 0 findings`);
+  }
+  const tamperedFile = join(CONSUMER, 'verify-tampered.html');
+  const wire = /(<path[^>]*data-from="final-norm" data-to="output-linear" d="M [\d.]+ [\d.]+ L [\d.]+ )([\d.]+)(")/;
+  writeFileSync(
+    tamperedFile,
+    readFileSync(join(EXAMPLES_OUT, 'llama-3-8b.html'), 'utf8')
+      .replace(wire, (_match, head: string, _y: string, tail: string) => `${head}350${tail}`),
+  );
+  const tampered = spawnSync(cli, ['verify', tamperedFile], { cwd: CONSUMER, encoding: 'utf8' });
+  if (tampered.status !== 1 || !tampered.stderr.includes('llm-arch-diagram: connection.endpoint at ')) {
+    throw new Error(`packed CLI did not report the truncated wire: ${String(tampered.status)}\n${tampered.stdout}${tampered.stderr}`);
+  }
+  console.log('cli verify tampered: connection.endpoint');
+
   const skillDir = join(installed, 'skills', 'draw-llm-architecture');
   const skillFile = join(skillDir, 'SKILL.md');
   if (!existsSync(skillFile)) throw new Error(`the packed package has no ${skillFile}`);
@@ -131,7 +148,12 @@ function main(): void {
     throw new Error('packed skill: no quoted description in the frontmatter');
   }
   expectIncludes(skill, 'llm-arch-diagram/2', 'packed skill');
-  for (const linkFile of [skillFile, join(skillDir, 'references', 'constructors.md'), join(skillDir, 'references', 'rich-text.md')]) {
+  for (const linkFile of [
+    skillFile,
+    join(skillDir, 'references', 'constructors.md'),
+    join(skillDir, 'references', 'rich-text.md'),
+    join(skillDir, 'references', 'style.md'),
+  ]) {
     const text = readFileSync(linkFile, 'utf8');
     for (const match of text.matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
       const target = match[1] ?? '';
@@ -174,6 +196,17 @@ function main(): void {
   expectIncludes(richText, '## em', 'packed rich-text reference');
   expectIncludes(richText, '## br', 'packed rich-text reference');
   console.log(`packed rich-text reference: ${Buffer.byteLength(richText)} bytes`);
+
+  const styleFile = join(skillDir, 'references', 'style.md');
+  if (!existsSync(styleFile)) throw new Error(`the packed skill has no ${styleFile}`);
+  const style = readFileSync(styleFile, 'utf8');
+  expectIncludes(style, '# Style reference', 'packed style reference');
+  for (const tag of ['[measured html]', '[measured image]', '[package]']) {
+    expectIncludes(style, tag, 'packed style reference');
+  }
+  expectExcludes(style, '{{', 'packed style reference');
+  expectExcludes(style, 'llm-arch-diagram/1', 'packed style reference');
+  console.log(`packed style reference: ${Buffer.byteLength(style)} bytes`);
 
   const constructorAudit = run('bun', ['-e', `
     import {readFileSync} from 'node:fs';

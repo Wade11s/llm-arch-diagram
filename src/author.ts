@@ -67,6 +67,55 @@ export const NOTE_POSITIONS = [
 
 export const NOTE_ALIGNS = ['start', 'center', 'end'] as const satisfies readonly NoteAlign[];
 
+/**
+ * The visual language of the reference diagrams, in reading order.
+ *
+ * Each entry becomes one section of `references/style.md`. Every number is a
+ * placeholder: `{{html.<metric>.<stat>}}` reads `scripts/style-measurements.json`,
+ * `{{image.<metric>.<stat>}}` reads its image half, and `{{package.<path>}}`
+ * reads the exported default tables. `bun run skill:build` fills them and
+ * `bun run style:check` fails on a number that is not in one of those sources,
+ * so the reference cannot drift from what the package draws.
+ */
+export const STYLE_GUIDANCE = {
+  /**
+   * One line at the top of the canvas, in the accent colour and never in ink. Add a second line only when the model name and its size need different lines. The most common page sets the title at {{html.titleFontSize.mode}}px [measured html] on a {{html.canvasWidth.mode}}px [measured html] canvas; the package title is {{package.metrics.type.title}}px [package] at weight {{package.metrics.type.strong}} [package]. The caption under the column is the entrance, not a second title.
+   */
+  title: 'Title',
+  /**
+   * `em()` marks the payload of an annotation: the parameter count, the context length, the number of heads. It is the only inline emphasis the reference uses. Three pages in four carry at most {{html.accentEmphasis.p75}} accent runs [measured html] and the busiest carries {{html.accentEmphasis.max}} [measured html]; inside the main column three pages in four carry at most {{html.accentLabel.p75}} [measured html]. Emphasise the number or the term, never a whole sentence, and never a node label that is already the only text in its box.
+   */
+  emphasis: 'Emphasis',
+  /**
+   * The most common node label size is {{html.nodeFontSize.mode}}px [measured html] against {{package.metrics.type.node}}px [package]. The most common box height is {{html.boxHeight.mode}}px [measured html] against {{package.metrics.node.operator}}px for an operator row [package], with a most common {{html.boxBorder.mode}}px border [measured html] and a most common {{html.boxRadius.mode}}px radius [measured html] against {{package.metrics.panel.radius.node}}px [package]. The images measure the same box height, {{image.boxHeight.mode}}px [measured image], so the two sources agree. Keep a label on one line, and break with `br()` only at a phrase boundary.
+   */
+  nodes: 'Nodes',
+  /**
+   * The most common note size is {{html.noteFontSize.mode}}px [measured html] against {{package.metrics.type.note}}px [package], at the most common weight {{html.noteWeight.mode}} [measured html]. They sit outside every panel: in the lane beside the column for long text, against the anchor box for a short number. Half the pages carry between {{html.calloutCount.p25}} [measured html] and {{html.calloutCount.p75}} [measured html] annotations. Write one clause and one number. Choose the position from the `note` enum and let the layout place it.
+   */
+  notes: 'Notes',
+  /**
+   * Panels nest {{html.panelDepth.mode}} deep and no deeper [measured html]: an outer plain panel, a tinted repeat panel inside it, and detail panels beside the column, never inside one another. The most common panel border is {{html.panelBorder.mode}}px [measured html] against {{package.metrics.panel.border}}px [package]. The middle half of panel radii sits between {{html.panelRadius.p25}}px [measured html] and {{html.panelRadius.p75}}px [measured html]; the package uses {{package.metrics.panel.radius.outer}}px [package] for the outer panel, {{package.metrics.panel.radius.repeat}}px [package] for the repeat panel, and {{package.metrics.panel.radius.detail}}px [package] for a detail panel.
+   */
+  panels: 'Panels',
+  /**
+   * A badge is a small chip at the lower edge of the box it counts. The most common badge is an {{html.badgeRadius.mode}}px radius [measured html] and a {{html.badgeHeight.mode}}px height [measured html], sitting {{html.badgeDy.mode}}px below the owner's top edge [measured html]. The package sizes a badge {{package.metrics.node.badgeWidth}} [package] by {{package.metrics.node.badgeHeight}} [package] at radius {{package.tokens.radius.badge}} [package], {{package.metrics.gaps.badge}}px from its box [package]. A badge carries the routed or shared count, not a second label.
+   */
+  badges: 'Badges',
+  /**
+   * A note joins its anchor with a dashed, arrowless leader. The most common leader dashes {{html.leaderDash.mode}}px [measured html] on a {{html.leaderGap.mode}}px gap [measured html], and the longest dashes reach {{html.leaderDash.max}}px [measured html]. A solid line means flow, a dashed one means explanation, and a detail panel uses the same language: a dashed border and a dashed connector to the node it explains.
+   */
+  leaders: 'Leaders',
+  /**
+   * Accent says what to carry away, and it is scarce. It marks the title, the emphasis run inside a note, the border of an accented detail panel, and one attention label in the column. Three pages in four keep at most {{html.accentEmphasis.p75}} emphasis runs [measured html], {{html.accentBorder.p75}} accent borders [measured html], and {{html.accentLabel.p75}} accent label inside the column [measured html]. Every page carries the accent in the title, {{html.accentTitle.mode}} [measured html]. Every other role stays ink, panel grey, or the repeat fill.
+   */
+  accent: 'Accent',
+  /**
+   * Vertical rhythm: the most common gap between the bottom of a main-column box and the top of the next is {{html.mainGap.mode}}px [measured html], against {{package.metrics.gaps.flow}}px in the package [package]. The images measure a top-to-top pitch of {{image.boxPitch.mode}}px [measured image] for boxes {{image.boxHeight.mode}}px tall [measured image]. Larger gaps separate blocks from the operations inside them. The right band starts {{html.bandGap.mode}}px right of the main panel [measured html], against {{package.metrics.gaps.band}}px [package].
+   */
+  rhythm: 'Rhythm',
+} as const;
+
 export function readNodeId(value: unknown, path: string): NodeId {
   if (!isNodeId(value)) {
     fail(

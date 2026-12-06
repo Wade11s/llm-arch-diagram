@@ -40,6 +40,8 @@
     "docs:check": "bun scripts/docs-check.ts",
     "skill:build": "bun scripts/skill.ts --write",
     "skill:check": "bun scripts/skill.ts",
+    "style:measure": "bun scripts/style-measure.mjs",
+    "style:check": "bun scripts/skill.ts --check-style",
     "text-width": "bun scripts/generate-text-width.ts",
     "text-width:check": "bun scripts/generate-text-width.ts --check",
     "brace:build": "bun scripts/brace.ts --write",
