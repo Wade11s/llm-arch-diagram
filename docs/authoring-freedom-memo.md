@@ -63,7 +63,7 @@ The measurement is `scripts/style-measurements.json`. It covers 132 corpus pages
 
 ## What this branch does not claim
 
-No claim here crosses a model or a provider. Every run in the branch used one author model on provider magpie, and every judge in `.pi/pstack-models.json` shares that provider, so the rubric grades and the edit verdicts are the parent's own reading.
+No claim here crosses a model or a provider. Every run in the branch used one author model on provider magpie, and every role in the pstack role config shares that provider, so the rubric grades and the edit verdicts are the parent's own reading.
 
 No claim here is a trend. There is one author per rung, one edit per run, and two E1 authors, and recorded rounds are a lower bound rather than a cost.
 
