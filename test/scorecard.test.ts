@@ -24,12 +24,14 @@ interface Scorecard {
   readonly finalZero: boolean;
   readonly edit: {
     readonly present: boolean;
+    readonly rounds: number;
     readonly changedLeaves: number;
     readonly changedPaths: readonly string[];
     readonly changedLabels: readonly string[];
     readonly isSingleLabel: boolean;
     readonly zeroAfter: boolean;
     readonly survived: boolean | null;
+    readonly lastZero: boolean | null;
     readonly diagnostics: Record<string, number>;
   };
   readonly unmeasurable: readonly string[];
@@ -206,6 +208,8 @@ describe('authoring scorecard', () => {
     expect(card.edit.changedLeaves).toBe(2);
     expect(card.edit.changedLabels).toEqual(['main[0].label']);
     expect(card.edit.isSingleLabel).toBe(true);
+    const dir2 = runDir('labels-two');
+    record(dir2, detailedDocument('MoE layer'));
     const two = detailedDocument('MoE layer');
     two.main = [{ kind: 'operation', id: 'out', role: 'io', label: ['Output', 'projection', 'layer'] }];
     two.details = [{
@@ -219,8 +223,8 @@ describe('authoring scorecard', () => {
         output: { id: 'body-out', label: ['Out'] },
       },
     }];
-    record(dir, two, 'edit');
-    const both = score(dir);
+    record(dir2, two, 'edit');
+    const both = score(dir2);
     expect(both.edit.changedLabels).toEqual(['details[0].title', 'main[0].label']);
     expect(both.edit.isSingleLabel).toBe(false);
   });
@@ -236,6 +240,20 @@ describe('authoring scorecard', () => {
       total: 4,
       keys: { height: 1, width: 1, x: 1, y: 1 },
     });
+  });
+
+  test('the edit verdict reads the first edit render, and a repair in a later render does not count as surviving', () => {
+    const dir = runDir('edit-first');
+    record(dir, detailedDocument('MoE layer'));
+    const long = detailedDocument('MoE layer with a label long enough to overflow the detail title box');
+    expect(record(dir, long, 'edit').code).toBe(1);
+    expect(record(dir, detailedDocument('MoE layer'), 'edit').code).toBe(0);
+
+    const card = score(dir);
+    expect(card.edit.rounds).toBe(2);
+    expect(card.edit.isSingleLabel).toBe(true);
+    expect(card.edit.survived).toBe(false);
+    expect(card.edit.lastZero).toBe(true);
   });
 
   test('a script run counts rounds and a one-line label edit from the recorder exit status', () => {

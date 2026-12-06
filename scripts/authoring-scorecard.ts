@@ -71,12 +71,14 @@ interface Scorecard {
   } | null;
   readonly edit: {
     readonly present: boolean;
+    readonly rounds: number;
     readonly changedLeaves: number;
     readonly changedPaths: readonly string[];
     readonly changedLabels: readonly string[];
     readonly isSingleLabel: boolean;
     readonly zeroAfter: boolean;
     readonly survived: boolean | null;
+    readonly lastZero: boolean | null;
     readonly diagnostics: Record<string, number>;
   };
   readonly unmeasurable: readonly string[];
@@ -561,52 +563,60 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
 
   const edit: {
     present: boolean;
+    rounds: number;
     changedLeaves: number;
     changedPaths: readonly string[];
     changedLabels: readonly string[];
     isSingleLabel: boolean;
     zeroAfter: boolean;
     survived: boolean | null;
+    lastZero: boolean | null;
     diagnostics: Record<string, number>;
   } = {
     present: lastAuthor !== undefined && lastEdit !== undefined,
+    rounds: editRounds.length,
     changedLeaves: 0,
     changedPaths: [],
     changedLabels: [],
     isSingleLabel: false,
     zeroAfter: false,
     survived: null,
+    lastZero: null,
     diagnostics: {},
   };
-  if (lastAuthor === undefined || lastEdit === undefined) {
+  const firstEdit = editRounds[0];
+  const firstEditDerived = firstEdit === undefined ? undefined : editDerived.get(firstEdit.n);
+  if (lastAuthor === undefined || firstEdit === undefined) {
     missing('edit: no edit phase');
   } else if (isScript) {
     const before = scriptTextOf(lastAuthor);
-    const after = scriptTextOf(lastEdit);
+    const after = scriptTextOf(firstEdit);
     if (before === null || after === null) {
       missing('edit: a submitted script was not recorded as text');
     } else {
       const verdict = scriptEdit(before, after);
-      const zeroAfter = exitOf(lastEdit) === 0;
+      const zeroAfter = exitOf(firstEdit) === 0;
       edit.changedLeaves = verdict.changedLines;
       edit.isSingleLabel = verdict.isSingleLabel;
       edit.zeroAfter = zeroAfter;
       edit.survived = verdict.isSingleLabel && zeroAfter;
+      edit.lastZero = lastEdit === undefined ? null : exitOf(lastEdit) === 0;
     }
-  } else if (!lastAuthor.jsonOk || !lastEdit.jsonOk) {
+  } else if (!lastAuthor.jsonOk || !firstEdit.jsonOk) {
     missing('edit: a submitted document is not readable JSON');
   } else {
-    const paths = diffLeaves(lastAuthor.input, lastEdit.input);
+    const paths = diffLeaves(lastAuthor.input, firstEdit.input);
     const groups = new Set(paths.map(labelGroup));
     const changed = paths.length > 0 && groups.size === 1 && !groups.has(null);
-    const editDiagnostics = lastEditDerived?.diagnostics ?? [];
-    const zeroAfter = lastEditDerived !== undefined && lastEditDerived.doc !== null && editDiagnostics.length === 0;
+    const editDiagnostics = firstEditDerived?.diagnostics ?? [];
+    const zeroAfter = firstEditDerived !== undefined && firstEditDerived.doc !== null && editDiagnostics.length === 0;
     edit.changedLeaves = paths.length;
     edit.changedPaths = paths;
     edit.changedLabels = [...groups].filter((group): group is string => group !== null).sort();
     edit.isSingleLabel = changed;
     edit.zeroAfter = zeroAfter;
     edit.survived = changed && zeroAfter;
+    edit.lastZero = lastEditDerived !== undefined && lastEditDerived.doc !== null && lastEditDerived.diagnostics.length === 0;
     edit.diagnostics = tally(editDiagnostics);
   }
 
@@ -666,7 +676,9 @@ function summaryLine(runDir: string, scorecard: Scorecard): string {
       ? '-'
       : String(scorecard.escapeHatches.attempted + scorecard.escapeHatches.accepted)}`,
     `deterministic=${deterministic.rerenderIdentical ?? '-'}`,
+    `edit.rounds=${edit.rounds}`,
     `edit.survived=${edit.survived ?? '-'}`,
+    `edit.lastZero=${edit.lastZero ?? '-'}`,
   ].join(' ');
 }
 
