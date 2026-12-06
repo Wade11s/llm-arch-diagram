@@ -17,3 +17,5 @@
 - [x] 15 run bun run check and bun run consumer:check on the final tree (done 2026-12-06T12:49:54Z: bun run check and bun run consumer:check exit 0 on the final tree; logs under docs/pstack/corpus-census.)
 - [x] 16 write the coverage report, prototype recommendations, noise floors, holdout results, and open decisions (done 2026-12-06T12:49:54Z: docs/corpus/README.md carries the report, budget table, prototype recommendations, noise floor, holdout result and open decisions.)
 - [x] 17 audit the decision trail and hand back verified results (done 2026-12-06T12:50:14Z: 13 decision rows audited; every evidence pointer resolves; transcript contains the recorded actions.)
+- [x] 18 run the no-comments audit on the branch diff and act on accepted flags (done 2026-12-06T17:00:34Z: Comment Sicko passed with 0 deletions; one old line was replaced by the new repeat contract.)
+- [x] 19 push feat/corpus-census and open a ready-for-review PR with the repository template (done 2026-12-06T17:02:11Z: Pushed and opened PR 6, ready for review, base main; gates CI success, mergeStateStatus CLEAN, 0 unresolved threads.)
