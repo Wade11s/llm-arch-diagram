@@ -1,0 +1,20 @@
+{
+  "n": 3,
+  "phase": "author",
+  "at": "2026-12-06T18:56:09.850Z",
+  "exit": 1,
+  "ms": 472,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "llm-arch-diagram: connection.crossing at notes[1]: note route crosses note route at notes[0]\n",
+  "diagnostics": [
+    {
+      "code": "connection.crossing",
+      "path": "notes[1]",
+      "message": "note route crosses note route at notes[0]"
+    }
+  ]
+}

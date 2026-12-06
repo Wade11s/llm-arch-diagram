@@ -1,218 +1,1356 @@
 {
   "schema": "llm-arch-diagram.corpus-parity/1",
-  "method": "Both images are compared at the reference canvas size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion. referenceVsOriginal is the reference HTML against the webp ground truth. currentVsOriginal is this library against the same webp. pass means current is within epsilon of the reference reconstruction.",
+  "method": "Both images are compared at the reference canvas size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion. referenceVsOriginal is the reference HTML against the WebP ground truth, reused from docs/corpus/noise-floor.json. currentVsOriginal is this library against the same WebP.",
   "epsilon": 0,
-  "count": 19,
+  "count": 132,
   "passing": 0,
-  "samples": [
+  "epsilonForAll": 0.128992,
+  "distributions": {
+    "referenceVsOriginal": {
+      "min": 0.695076,
+      "p25": 0.767981,
+      "median": 0.786481,
+      "p75": 0.8136854,
+      "max": 0.8821828,
+      "mean": 0.7908101318181817
+    },
+    "currentVsOriginal": {
+      "min": 0.617164,
+      "p25": 0.714772,
+      "median": 0.735252,
+      "p75": 0.7605905000000001,
+      "max": 0.8178544,
+      "mean": 0.7369630863636366
+    },
+    "delta": {
+      "min": -0.128992,
+      "p25": -0.06643334999999997,
+      "median": -0.051754999999999995,
+      "p75": -0.04108149999999994,
+      "max": -0.009538000000000046,
+      "mean": -0.05384704545454544
+    }
+  },
+  "rows": [
+    {
+      "slug": "antares-1b",
+      "referenceVsOriginal": 0.8821828,
+      "currentVsOriginal": 0.8024106,
+      "delta": -0.07977220000000007,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/antares-1b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/antares-1b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/antares-1b/current-normalized.png"
+    },
+    {
+      "slug": "arcee-ai-trinity-large-400b",
+      "referenceVsOriginal": 0.768794,
+      "currentVsOriginal": 0.707002,
+      "delta": -0.06179199999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/arcee-ai-trinity-large-400b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/arcee-ai-trinity-large-400b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/arcee-ai-trinity-large-400b/current-normalized.png"
+    },
+    {
+      "slug": "btl-3-27b",
+      "referenceVsOriginal": 0.791164,
+      "currentVsOriginal": 0.716368,
+      "delta": -0.07479599999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/btl-3-27b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/btl-3-27b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/btl-3-27b/current-normalized.png"
+    },
+    {
+      "slug": "command-a-218b-a25b",
+      "referenceVsOriginal": 0.787056,
+      "currentVsOriginal": 0.69905,
+      "delta": -0.08800600000000003,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/command-a-218b-a25b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/command-a-218b-a25b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/command-a-218b-a25b/current-normalized.png"
+    },
+    {
+      "slug": "datology-xl-30b-a3b",
+      "referenceVsOriginal": 0.8497126,
+      "currentVsOriginal": 0.7464120000000001,
+      "delta": -0.10330059999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/datology-xl-30b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/datology-xl-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/datology-xl-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "deepseek-r1",
+      "referenceVsOriginal": 0.763076,
+      "currentVsOriginal": 0.737946,
+      "delta": -0.025129999999999986,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-r1/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/deepseek-r1/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/deepseek-r1/current-normalized.png"
+    },
+    {
+      "slug": "deepseek-v3",
+      "referenceVsOriginal": 0.775124,
+      "currentVsOriginal": 0.74169,
+      "delta": -0.033434000000000075,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v3/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/deepseek-v3/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/deepseek-v3/current-normalized.png"
+    },
+    {
+      "slug": "deepseek-v3-2",
+      "referenceVsOriginal": 0.78503,
+      "currentVsOriginal": 0.7239340000000001,
+      "delta": -0.06109599999999993,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v3-2/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/deepseek-v3-2/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/deepseek-v3-2/current-normalized.png"
+    },
     {
       "slug": "deepseek-v4-1-flash",
-      "referenceVsOriginal": 0.695074,
+      "referenceVsOriginal": 0.695076,
       "currentVsOriginal": 0.617164,
-      "currentVsReference": 0.637316,
-      "delta": -0.07790999999999992,
+      "delta": -0.07791199999999998,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/deepseek-v4-1-flash/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/deepseek-v4-1-flash/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/deepseek-v4-1-flash/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/deepseek-v4-1-flash/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/deepseek-v4-1-flash/current-normalized.png"
+    },
+    {
+      "slug": "deepseek-v4-flash",
+      "referenceVsOriginal": 0.746308,
+      "currentVsOriginal": 0.695632,
+      "delta": -0.05067599999999994,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v4-flash/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/deepseek-v4-flash/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/deepseek-v4-flash/current-normalized.png"
+    },
+    {
+      "slug": "deepseek-v4-pro",
+      "referenceVsOriginal": 0.735842,
+      "currentVsOriginal": 0.697094,
+      "delta": -0.038748000000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v4-pro/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/deepseek-v4-pro/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/deepseek-v4-pro/current-normalized.png"
+    },
+    {
+      "slug": "domyn-edge-3-93b",
+      "referenceVsOriginal": 0.8273688,
+      "currentVsOriginal": 0.776646,
+      "delta": -0.05072280000000007,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/domyn-edge-3-93b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/domyn-edge-3-93b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/domyn-edge-3-93b/current-normalized.png"
+    },
+    {
+      "slug": "dory1-0-4b",
+      "referenceVsOriginal": 0.775306,
+      "currentVsOriginal": 0.7371639999999999,
+      "delta": -0.03814200000000012,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/dory1-0-4b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/dory1-0-4b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/dory1-0-4b/current-normalized.png"
+    },
+    {
+      "slug": "ember-1",
+      "referenceVsOriginal": 0.731276,
+      "currentVsOriginal": 0.716666,
+      "delta": -0.014610000000000012,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ember-1/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ember-1/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ember-1/current-normalized.png"
     },
     {
       "slug": "ernie-5-5-flash-base",
       "referenceVsOriginal": 0.731402,
       "currentVsOriginal": 0.69882,
-      "currentVsReference": 0.7217199999999999,
       "delta": -0.032582,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/ernie-5-5-flash-base/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/ernie-5-5-flash-base/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/ernie-5-5-flash-base/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/ernie-5-5-flash-base/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ernie-5-5-flash-base/current-normalized.png"
     },
     {
       "slug": "gemma-3-270m",
-      "referenceVsOriginal": 0.8454432000000001,
+      "referenceVsOriginal": 0.8454414,
       "currentVsOriginal": 0.79244,
-      "currentVsReference": 0.798604,
-      "delta": -0.05300320000000003,
+      "delta": -0.053001399999999976,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/gemma-3-270m/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/gemma-3-270m/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/gemma-3-270m/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-3-270m/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-3-270m/current-normalized.png"
+    },
+    {
+      "slug": "gemma-3-27b",
+      "referenceVsOriginal": 0.8416790000000001,
+      "currentVsOriginal": 0.781602,
+      "delta": -0.06007700000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gemma-3-27b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-3-27b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-3-27b/current-normalized.png"
+    },
+    {
+      "slug": "gemma-4-12b",
+      "referenceVsOriginal": 0.8251265999999999,
+      "currentVsOriginal": 0.773776,
+      "delta": -0.05135059999999991,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-12b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-4-12b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-4-12b/current-normalized.png"
     },
     {
       "slug": "gemma-4-26b-a4b",
-      "referenceVsOriginal": 0.795876,
+      "referenceVsOriginal": 0.795858,
       "currentVsOriginal": 0.759112,
-      "currentVsReference": 0.770764,
-      "delta": -0.03676400000000002,
+      "delta": -0.036745999999999945,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/gemma-4-26b-a4b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/gemma-4-26b-a4b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/gemma-4-26b-a4b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-4-26b-a4b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-4-26b-a4b/current-normalized.png"
+    },
+    {
+      "slug": "gemma-4-31b",
+      "referenceVsOriginal": 0.79881,
+      "currentVsOriginal": 0.784648,
+      "delta": -0.014162000000000008,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-31b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-4-31b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-4-31b/current-normalized.png"
+    },
+    {
+      "slug": "gemma-4-e2b",
+      "referenceVsOriginal": 0.809732,
+      "currentVsOriginal": 0.772854,
+      "delta": -0.036877999999999966,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-e2b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-4-e2b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-4-e2b/current-normalized.png"
+    },
+    {
+      "slug": "gemma-4-e4b",
+      "referenceVsOriginal": 0.8246334,
+      "currentVsOriginal": 0.7772060000000001,
+      "delta": -0.0474273999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-e4b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gemma-4-e4b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gemma-4-e4b/current-normalized.png"
     },
     {
       "slug": "glm-4-5-355b",
-      "referenceVsOriginal": 0.777338,
+      "referenceVsOriginal": 0.777326,
       "currentVsOriginal": 0.739204,
-      "currentVsReference": 0.7559359999999999,
-      "delta": -0.038134,
+      "delta": -0.03812199999999999,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/glm-4-5-355b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/glm-4-5-355b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/glm-4-5-355b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-4-5-355b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-4-5-355b/current-normalized.png"
+    },
+    {
+      "slug": "glm-4-5-air",
+      "referenceVsOriginal": 0.779546,
+      "currentVsOriginal": 0.7381260000000001,
+      "delta": -0.0414199999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/glm-4-5-air/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-4-5-air/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-4-5-air/current-normalized.png"
+    },
+    {
+      "slug": "glm-4-7-355b",
+      "referenceVsOriginal": 0.76805,
+      "currentVsOriginal": 0.727984,
+      "delta": -0.040066000000000046,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/glm-4-7-355b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-4-7-355b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-4-7-355b/current-normalized.png"
+    },
+    {
+      "slug": "glm-5-1",
+      "referenceVsOriginal": 0.778064,
+      "currentVsOriginal": 0.720214,
+      "delta": -0.05784999999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-1/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-5-1/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-5-1/current-normalized.png"
+    },
+    {
+      "slug": "glm-5-2",
+      "referenceVsOriginal": 0.784604,
+      "currentVsOriginal": 0.7270639999999999,
+      "delta": -0.057540000000000036,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-2/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-5-2/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-5-2/current-normalized.png"
     },
     {
       "slug": "glm-5-3-flash",
-      "referenceVsOriginal": 0.753052,
+      "referenceVsOriginal": 0.753034,
       "currentVsOriginal": 0.707442,
-      "currentVsReference": 0.720052,
-      "delta": -0.04561000000000004,
+      "delta": -0.045591999999999966,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/glm-5-3-flash/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/glm-5-3-flash/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/glm-5-3-flash/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-5-3-flash/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-5-3-flash/current-normalized.png"
+    },
+    {
+      "slug": "glm-5-4",
+      "referenceVsOriginal": 0.738826,
+      "currentVsOriginal": 0.6681239999999999,
+      "delta": -0.07070200000000004,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-4/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-5-4/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-5-4/current-normalized.png"
+    },
+    {
+      "slug": "glm-5-744b",
+      "referenceVsOriginal": 0.78805,
+      "currentVsOriginal": 0.732152,
+      "delta": -0.055898,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-744b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/glm-5-744b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/glm-5-744b/current-normalized.png"
+    },
+    {
+      "slug": "gpt-2-xl-1-5b",
+      "referenceVsOriginal": 0.8261098,
+      "currentVsOriginal": 0.793452,
+      "delta": -0.03265779999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gpt-2-xl-1-5b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gpt-2-xl-1-5b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gpt-2-xl-1-5b/current-normalized.png"
+    },
+    {
+      "slug": "gpt-oss-120b",
+      "referenceVsOriginal": 0.8094214,
+      "currentVsOriginal": 0.745064,
+      "delta": -0.06435740000000001,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/gpt-oss-120b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/gpt-oss-120b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gpt-oss-120b/current-normalized.png"
     },
     {
       "slug": "gpt-oss-20b",
-      "referenceVsOriginal": 0.8123684,
+      "referenceVsOriginal": 0.8123762,
       "currentVsOriginal": 0.760458,
-      "currentVsReference": 0.7681,
-      "delta": -0.05191040000000002,
+      "delta": -0.051918200000000025,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/gpt-oss-20b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/gpt-oss-20b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/gpt-oss-20b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/gpt-oss-20b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/gpt-oss-20b/current-normalized.png"
+    },
+    {
+      "slug": "granite-4-1-30b",
+      "referenceVsOriginal": 0.8590588,
+      "currentVsOriginal": 0.790782,
+      "delta": -0.06827680000000003,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/granite-4-1-30b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/granite-4-1-30b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/granite-4-1-30b/current-normalized.png"
+    },
+    {
+      "slug": "grok-2-5-270b",
+      "referenceVsOriginal": 0.7959080000000001,
+      "currentVsOriginal": 0.6669160000000001,
+      "delta": -0.128992,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/grok-2-5-270b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/grok-2-5-270b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/grok-2-5-270b/current-normalized.png"
     },
     {
       "slug": "inkling",
       "referenceVsOriginal": 0.754378,
       "currentVsOriginal": 0.706164,
-      "currentVsReference": 0.719808,
       "delta": -0.04821399999999998,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/inkling/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/inkling/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/inkling/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/inkling/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/inkling/current-normalized.png"
+    },
+    {
+      "slug": "inkling-2-mini",
+      "referenceVsOriginal": 0.708922,
+      "currentVsOriginal": 0.6664840000000001,
+      "delta": -0.042437999999999976,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/inkling-2-mini/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/inkling-2-mini/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/inkling-2-mini/current-normalized.png"
     },
     {
       "slug": "inkling-2-small",
-      "referenceVsOriginal": 0.736622,
+      "referenceVsOriginal": 0.736624,
       "currentVsOriginal": 0.687914,
-      "currentVsReference": 0.7109559999999999,
-      "delta": -0.048707999999999974,
+      "delta": -0.04870999999999992,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/inkling-2-small/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/inkling-2-small/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/inkling-2-small/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/inkling-2-small/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/inkling-2-small/current-normalized.png"
+    },
+    {
+      "slug": "instella-moe-16b-a3b",
+      "referenceVsOriginal": 0.75891,
+      "currentVsOriginal": 0.7136100000000001,
+      "delta": -0.045299999999999896,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/instella-moe-16b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/instella-moe-16b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/instella-moe-16b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "intellect-3",
+      "referenceVsOriginal": 0.7670440000000001,
+      "currentVsOriginal": 0.7223539999999999,
+      "delta": -0.04469000000000012,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/intellect-3/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/intellect-3/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/intellect-3/current-normalized.png"
     },
     {
       "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
-      "referenceVsOriginal": 0.8301134,
+      "referenceVsOriginal": 0.8301088,
       "currentVsOriginal": 0.726228,
-      "currentVsReference": 0.730494,
-      "delta": -0.10388540000000002,
+      "delta": -0.1038808,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/jetbrains-mellum2-thinking-12b-a2-5b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/jetbrains-mellum2-thinking-12b-a2-5b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/jetbrains-mellum2-thinking-12b-a2-5b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/jetbrains-mellum2-thinking-12b-a2-5b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/jetbrains-mellum2-thinking-12b-a2-5b/current-normalized.png"
+    },
+    {
+      "slug": "kimi-k2",
+      "referenceVsOriginal": 0.785412,
+      "currentVsOriginal": 0.7198599999999999,
+      "delta": -0.06555200000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-k2/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-k2/current-normalized.png"
+    },
+    {
+      "slug": "kimi-k2-5",
+      "referenceVsOriginal": 0.772456,
+      "currentVsOriginal": 0.726242,
+      "delta": -0.04621399999999998,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2-5/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-k2-5/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-k2-5/current-normalized.png"
+    },
+    {
+      "slug": "kimi-k2-6",
+      "referenceVsOriginal": 0.796624,
+      "currentVsOriginal": 0.735152,
+      "delta": -0.06147199999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2-6/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-k2-6/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-k2-6/current-normalized.png"
+    },
+    {
+      "slug": "kimi-k2-7-code",
+      "referenceVsOriginal": 0.78847,
+      "currentVsOriginal": 0.7248399999999999,
+      "delta": -0.06363000000000008,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2-7-code/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-k2-7-code/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-k2-7-code/current-normalized.png"
+    },
+    {
+      "slug": "kimi-k3",
+      "referenceVsOriginal": 0.739904,
+      "currentVsOriginal": 0.697724,
+      "delta": -0.042179999999999995,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k3/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-k3/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-k3/current-normalized.png"
+    },
+    {
+      "slug": "kimi-k3-1-pro",
+      "referenceVsOriginal": 0.733134,
+      "currentVsOriginal": 0.6803060000000001,
+      "delta": -0.052827999999999875,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k3-1-pro/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-k3-1-pro/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-k3-1-pro/current-normalized.png"
+    },
+    {
+      "slug": "kimi-linear-48b-a3b",
+      "referenceVsOriginal": 0.7846,
+      "currentVsOriginal": 0.736998,
+      "delta": -0.04760199999999992,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kimi-linear-48b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kimi-linear-48b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kimi-linear-48b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "kolibri-1-78b",
+      "referenceVsOriginal": 0.7643759999999999,
+      "currentVsOriginal": 0.743116,
+      "delta": -0.021259999999999946,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/kolibri-1-78b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/kolibri-1-78b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/kolibri-1-78b/current-normalized.png"
+    },
+    {
+      "slug": "laguna-s-2-1",
+      "referenceVsOriginal": 0.784654,
+      "currentVsOriginal": 0.685264,
+      "delta": -0.09938999999999998,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/laguna-s-2-1/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/laguna-s-2-1/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/laguna-s-2-1/current-normalized.png"
     },
     {
       "slug": "laguna-xs-2",
-      "referenceVsOriginal": 0.774818,
+      "referenceVsOriginal": 0.7748200000000001,
       "currentVsOriginal": 0.7030460000000001,
-      "currentVsReference": 0.72355,
-      "delta": -0.07177199999999995,
+      "delta": -0.071774,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/laguna-xs-2/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/laguna-xs-2/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/laguna-xs-2/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/laguna-xs-2/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/laguna-xs-2/current-normalized.png"
+    },
+    {
+      "slug": "laguna-xs-2-1",
+      "referenceVsOriginal": 0.7420439999999999,
+      "currentVsOriginal": 0.709992,
+      "delta": -0.03205199999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/laguna-xs-2-1/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/laguna-xs-2-1/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/laguna-xs-2-1/current-normalized.png"
+    },
+    {
+      "slug": "lfm2-5-1-2b",
+      "referenceVsOriginal": 0.8012568,
+      "currentVsOriginal": 0.757236,
+      "delta": -0.04402079999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/lfm2-5-1-2b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/lfm2-5-1-2b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/lfm2-5-1-2b/current-normalized.png"
+    },
+    {
+      "slug": "lfm2-5-350m",
+      "referenceVsOriginal": 0.8436382,
+      "currentVsOriginal": 0.760796,
+      "delta": -0.08284219999999998,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/lfm2-5-350m/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/lfm2-5-350m/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/lfm2-5-350m/current-normalized.png"
     },
     {
       "slug": "lfm2-5-8b-a1b",
-      "referenceVsOriginal": 0.8195668,
+      "referenceVsOriginal": 0.8195669999999999,
       "currentVsOriginal": 0.72846,
-      "currentVsReference": 0.741198,
-      "delta": -0.09110680000000004,
+      "delta": -0.09110699999999994,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/lfm2-5-8b-a1b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/lfm2-5-8b-a1b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/lfm2-5-8b-a1b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/lfm2-5-8b-a1b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/lfm2-5-8b-a1b/current-normalized.png"
+    },
+    {
+      "slug": "lfm3-1-7b",
+      "referenceVsOriginal": 0.8167598,
+      "currentVsOriginal": 0.763266,
+      "delta": -0.053493800000000036,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/lfm3-1-7b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/lfm3-1-7b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/lfm3-1-7b/current-normalized.png"
+    },
+    {
+      "slug": "ling-2-5-1t",
+      "referenceVsOriginal": 0.76905,
+      "currentVsOriginal": 0.742864,
+      "delta": -0.026186000000000043,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ling-2-5-1t/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ling-2-5-1t/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ling-2-5-1t/current-normalized.png"
+    },
+    {
+      "slug": "ling-2-6-1t",
+      "referenceVsOriginal": 0.76758,
+      "currentVsOriginal": 0.7371840000000001,
+      "delta": -0.03039599999999998,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ling-2-6-1t/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ling-2-6-1t/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ling-2-6-1t/current-normalized.png"
+    },
+    {
+      "slug": "ling-3-0-flash",
+      "referenceVsOriginal": 0.755154,
+      "currentVsOriginal": 0.7424839999999999,
+      "delta": -0.01267000000000007,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ling-3-0-flash/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ling-3-0-flash/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ling-3-0-flash/current-normalized.png"
+    },
+    {
+      "slug": "ling-3-1-flash",
+      "referenceVsOriginal": 0.7471380000000001,
+      "currentVsOriginal": 0.704854,
+      "delta": -0.0422840000000001,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ling-3-1-flash/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ling-3-1-flash/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ling-3-1-flash/current-normalized.png"
+    },
+    {
+      "slug": "llama-3-2-1b",
+      "referenceVsOriginal": 0.852068,
+      "currentVsOriginal": 0.8042726,
+      "delta": -0.04779540000000004,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/llama-3-2-1b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/llama-3-2-1b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/llama-3-2-1b/current-normalized.png"
+    },
+    {
+      "slug": "llama-3-2-3b",
+      "referenceVsOriginal": 0.8734976,
+      "currentVsOriginal": 0.791628,
+      "delta": -0.08186959999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/llama-3-2-3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/llama-3-2-3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/llama-3-2-3b/current-normalized.png"
+    },
+    {
+      "slug": "llama-3-8b",
+      "referenceVsOriginal": 0.8633622,
+      "currentVsOriginal": 0.79025,
+      "delta": -0.07311219999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/llama-3-8b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/llama-3-8b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/llama-3-8b/current-normalized.png"
+    },
+    {
+      "slug": "llama-4-maverick",
+      "referenceVsOriginal": 0.8046518,
+      "currentVsOriginal": 0.730152,
+      "delta": -0.0744998,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/llama-4-maverick/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/llama-4-maverick/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/llama-4-maverick/current-normalized.png"
     },
     {
       "slug": "longcat-2-5-1-6t-a48b",
-      "referenceVsOriginal": 0.7859039999999999,
+      "referenceVsOriginal": 0.785906,
       "currentVsOriginal": 0.713214,
-      "currentVsReference": 0.724566,
-      "delta": -0.07268999999999992,
+      "delta": -0.07269199999999998,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/longcat-2-5-1-6t-a48b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/longcat-2-5-1-6t-a48b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/longcat-2-5-1-6t-a48b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/longcat-2-5-1-6t-a48b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/longcat-2-5-1-6t-a48b/current-normalized.png"
+    },
+    {
+      "slug": "longcat-flash-lite-68-5b-a3b",
+      "referenceVsOriginal": 0.78372,
+      "currentVsOriginal": 0.697946,
+      "delta": -0.08577400000000002,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/longcat-flash-lite-68-5b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/longcat-flash-lite-68-5b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/longcat-flash-lite-68-5b-a3b/current-normalized.png"
     },
     {
       "slug": "marin-mochi-535b-a23b",
       "referenceVsOriginal": 0.731144,
       "currentVsOriginal": 0.704034,
-      "currentVsReference": 0.724896,
       "delta": -0.027109999999999967,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/marin-mochi-535b-a23b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/marin-mochi-535b-a23b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/marin-mochi-535b-a23b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/marin-mochi-535b-a23b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/marin-mochi-535b-a23b/current-normalized.png"
+    },
+    {
+      "slug": "minimax-m2-230b",
+      "referenceVsOriginal": 0.78519,
+      "currentVsOriginal": 0.743342,
+      "delta": -0.04184800000000011,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m2-230b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/minimax-m2-230b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/minimax-m2-230b/current-normalized.png"
+    },
+    {
+      "slug": "minimax-m2-5-230b",
+      "referenceVsOriginal": 0.795682,
+      "currentVsOriginal": 0.737506,
+      "delta": -0.058176000000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m2-5-230b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/minimax-m2-5-230b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/minimax-m2-5-230b/current-normalized.png"
+    },
+    {
+      "slug": "minimax-m2-7-230b",
+      "referenceVsOriginal": 0.779674,
+      "currentVsOriginal": 0.7213419999999999,
+      "delta": -0.05833200000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m2-7-230b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/minimax-m2-7-230b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/minimax-m2-7-230b/current-normalized.png"
+    },
+    {
+      "slug": "minimax-m3-1-flash-428b",
+      "referenceVsOriginal": 0.771914,
+      "currentVsOriginal": 0.728842,
+      "delta": -0.043072,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m3-1-flash-428b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/minimax-m3-1-flash-428b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/minimax-m3-1-flash-428b/current-normalized.png"
+    },
+    {
+      "slug": "minimax-m3-428b",
+      "referenceVsOriginal": 0.8141510000000001,
+      "currentVsOriginal": 0.7175560000000001,
+      "delta": -0.09659499999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m3-428b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/minimax-m3-428b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/minimax-m3-428b/current-normalized.png"
+    },
+    {
+      "slug": "mistral-large-3",
+      "referenceVsOriginal": 0.778366,
+      "currentVsOriginal": 0.7343040000000001,
+      "delta": -0.044061999999999935,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/mistral-large-3/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/mistral-large-3/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/mistral-large-3/current-normalized.png"
+    },
+    {
+      "slug": "mistral-large-4",
+      "referenceVsOriginal": 0.8005186,
+      "currentVsOriginal": 0.71504,
+      "delta": -0.08547859999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/mistral-large-4/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/mistral-large-4/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/mistral-large-4/current-normalized.png"
+    },
+    {
+      "slug": "mistral-small-3-1-24b",
+      "referenceVsOriginal": 0.8611184000000001,
+      "currentVsOriginal": 0.8056032,
+      "delta": -0.0555152000000001,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/mistral-small-3-1-24b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/mistral-small-3-1-24b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/mistral-small-3-1-24b/current-normalized.png"
+    },
+    {
+      "slug": "mistral-small-4",
+      "referenceVsOriginal": 0.789858,
+      "currentVsOriginal": 0.7388060000000001,
+      "delta": -0.051051999999999875,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/mistral-small-4/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/mistral-small-4/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/mistral-small-4/current-normalized.png"
+    },
+    {
+      "slug": "motif-3-beta",
+      "referenceVsOriginal": 0.763732,
+      "currentVsOriginal": 0.7258279999999999,
+      "delta": -0.03790400000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/motif-3-beta/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/motif-3-beta/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/motif-3-beta/current-normalized.png"
+    },
+    {
+      "slug": "muse-glimmer-30b",
+      "referenceVsOriginal": 0.8111366,
+      "currentVsOriginal": 0.7577039999999999,
+      "delta": -0.05343260000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/muse-glimmer-30b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/muse-glimmer-30b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/muse-glimmer-30b/current-normalized.png"
+    },
+    {
+      "slug": "muse-spark-open-816b-a42b",
+      "referenceVsOriginal": 0.7519979999999999,
+      "currentVsOriginal": 0.675672,
+      "delta": -0.0763259999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/muse-spark-open-816b-a42b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/muse-spark-open-816b-a42b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/muse-spark-open-816b-a42b/current-normalized.png"
+    },
+    {
+      "slug": "naive-n0-5-flash-309b",
+      "referenceVsOriginal": 0.78954,
+      "currentVsOriginal": 0.725678,
+      "delta": -0.06386199999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/naive-n0-5-flash-309b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/naive-n0-5-flash-309b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/naive-n0-5-flash-309b/current-normalized.png"
+    },
+    {
+      "slug": "nanbeige-4-1-3b",
+      "referenceVsOriginal": 0.8436222,
+      "currentVsOriginal": 0.8178544,
+      "delta": -0.025767800000000007,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nanbeige-4-1-3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nanbeige-4-1-3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nanbeige-4-1-3b/current-normalized.png"
+    },
+    {
+      "slug": "nanbeige-4-2-3b",
+      "referenceVsOriginal": 0.8465526,
+      "currentVsOriginal": 0.772532,
+      "delta": -0.07402059999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nanbeige-4-2-3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nanbeige-4-2-3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nanbeige-4-2-3b/current-normalized.png"
+    },
+    {
+      "slug": "nanbeige-4-3-33b",
+      "referenceVsOriginal": 0.8255228,
+      "currentVsOriginal": 0.7885679999999999,
+      "delta": -0.036954800000000065,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nanbeige-4-3-33b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nanbeige-4-3-33b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nanbeige-4-3-33b/current-normalized.png"
+    },
+    {
+      "slug": "nemotron-3-5-lightning-30b-a3b",
+      "referenceVsOriginal": 0.8015344,
+      "currentVsOriginal": 0.738212,
+      "delta": -0.0633224,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-5-lightning-30b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nemotron-3-5-lightning-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nemotron-3-5-lightning-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "nemotron-3-5-super-vl-120b-a12b",
+      "referenceVsOriginal": 0.779934,
+      "currentVsOriginal": 0.7331,
+      "delta": -0.04683400000000004,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-5-super-vl-120b-a12b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nemotron-3-5-super-vl-120b-a12b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nemotron-3-5-super-vl-120b-a12b/current-normalized.png"
+    },
+    {
+      "slug": "nemotron-3-nano-30b-a3b",
+      "referenceVsOriginal": 0.763556,
+      "currentVsOriginal": 0.754018,
+      "delta": -0.009538000000000046,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-nano-30b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nemotron-3-nano-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nemotron-3-nano-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "nemotron-3-nano-4b",
+      "referenceVsOriginal": 0.735446,
+      "currentVsOriginal": 0.715356,
+      "delta": -0.020090000000000052,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-nano-4b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nemotron-3-nano-4b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nemotron-3-nano-4b/current-normalized.png"
+    },
+    {
+      "slug": "nemotron-3-super-120b-a12b",
+      "referenceVsOriginal": 0.745206,
+      "currentVsOriginal": 0.7303200000000001,
+      "delta": -0.014885999999999955,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-super-120b-a12b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nemotron-3-super-120b-a12b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nemotron-3-super-120b-a12b/current-normalized.png"
     },
     {
       "slug": "nemotron-3-ultra-550b-a55b",
-      "referenceVsOriginal": 0.778848,
+      "referenceVsOriginal": 0.77885,
       "currentVsOriginal": 0.713418,
-      "currentVsReference": 0.732766,
-      "delta": -0.06542999999999999,
+      "delta": -0.06543200000000005,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/nemotron-3-ultra-550b-a55b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/nemotron-3-ultra-550b-a55b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/nemotron-3-ultra-550b-a55b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/nemotron-3-ultra-550b-a55b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nemotron-3-ultra-550b-a55b/current-normalized.png"
     },
     {
       "slug": "north-mini-code-30b-a3b",
       "referenceVsOriginal": 0.767774,
       "currentVsOriginal": 0.723562,
-      "currentVsReference": 0.7308060000000001,
       "delta": -0.04421199999999992,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/north-mini-code-30b-a3b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/north-mini-code-30b-a3b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/north-mini-code-30b-a3b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/north-mini-code-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/north-mini-code-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "nous-research-arete-27b",
+      "referenceVsOriginal": 0.8003122,
+      "currentVsOriginal": 0.730916,
+      "delta": -0.06939620000000002,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/nous-research-arete-27b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/nous-research-arete-27b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/nous-research-arete-27b/current-normalized.png"
+    },
+    {
+      "slug": "olala-v1-0-mini-7a1b",
+      "referenceVsOriginal": 0.8095882,
+      "currentVsOriginal": 0.737322,
+      "delta": -0.07226619999999995,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/olala-v1-0-mini-7a1b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/olala-v1-0-mini-7a1b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/olala-v1-0-mini-7a1b/current-normalized.png"
+    },
+    {
+      "slug": "olmo-2-7b",
+      "referenceVsOriginal": 0.8748384,
+      "currentVsOriginal": 0.795234,
+      "delta": -0.07960440000000002,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/olmo-2-7b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/olmo-2-7b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/olmo-2-7b/current-normalized.png"
+    },
+    {
+      "slug": "olmo-3-32b",
+      "referenceVsOriginal": 0.8243206,
+      "currentVsOriginal": 0.782886,
+      "delta": -0.04143459999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/olmo-3-32b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/olmo-3-32b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/olmo-3-32b/current-normalized.png"
+    },
+    {
+      "slug": "olmo-3-7b",
+      "referenceVsOriginal": 0.8153274,
+      "currentVsOriginal": 0.78156,
+      "delta": -0.0337674,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/olmo-3-7b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/olmo-3-7b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/olmo-3-7b/current-normalized.png"
+    },
+    {
+      "slug": "ornith-1-5-35b-a3b",
+      "referenceVsOriginal": 0.771882,
+      "currentVsOriginal": 0.751378,
+      "delta": -0.020503999999999967,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ornith-1-5-35b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ornith-1-5-35b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ornith-1-5-35b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "ouro-thinking-2-6b",
+      "referenceVsOriginal": 0.79935,
+      "currentVsOriginal": 0.760522,
+      "delta": -0.038827999999999974,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/ouro-thinking-2-6b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/ouro-thinking-2-6b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/ouro-thinking-2-6b/current-normalized.png"
+    },
+    {
+      "slug": "phi-4",
+      "referenceVsOriginal": 0.8614014,
+      "currentVsOriginal": 0.8017786,
+      "delta": -0.059622799999999976,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/phi-4/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/phi-4/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/phi-4/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-0-6b",
+      "referenceVsOriginal": 0.8567705999999999,
+      "currentVsOriginal": 0.804362,
+      "delta": -0.052408599999999916,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-0-6b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-0-6b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-0-6b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-235b-a22b",
+      "referenceVsOriginal": 0.8003428,
+      "currentVsOriginal": 0.7491140000000001,
+      "delta": -0.05122879999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-235b-a22b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-235b-a22b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-235b-a22b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-30b-a3b",
+      "referenceVsOriginal": 0.8339398,
+      "currentVsOriginal": 0.767754,
+      "delta": -0.06618579999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-30b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-32b",
+      "referenceVsOriginal": 0.846777,
+      "currentVsOriginal": 0.794458,
+      "delta": -0.052319000000000004,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-32b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-32b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-32b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-4b",
+      "referenceVsOriginal": 0.8282696,
+      "currentVsOriginal": 0.77683,
+      "delta": -0.05143960000000003,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-4b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-4b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-4b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-5-397b",
+      "referenceVsOriginal": 0.7732559999999999,
+      "currentVsOriginal": 0.726836,
+      "delta": -0.046419999999999906,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-5-397b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-5-397b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-5-397b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-6-27b",
+      "referenceVsOriginal": 0.78203,
+      "currentVsOriginal": 0.740576,
+      "delta": -0.04145399999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-6-27b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-6-27b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-6-27b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-6-35b-a3b",
+      "referenceVsOriginal": 0.7719119999999999,
+      "currentVsOriginal": 0.713498,
+      "delta": -0.058413999999999966,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-6-35b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-6-35b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-6-35b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-8-27b",
+      "referenceVsOriginal": 0.787874,
+      "currentVsOriginal": 0.736092,
+      "delta": -0.051781999999999995,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-8-27b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-8-27b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-8-27b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-8-flash-next-125b-a6b",
+      "referenceVsOriginal": 0.758452,
+      "currentVsOriginal": 0.673338,
+      "delta": -0.08511400000000002,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-8-flash-next-125b-a6b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-8-flash-next-125b-a6b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-8-flash-next-125b-a6b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-8b",
+      "referenceVsOriginal": 0.8344864,
+      "currentVsOriginal": 0.78235,
+      "delta": -0.05213639999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-8b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-8b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-8b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-coder-flash-30b-a3b",
+      "referenceVsOriginal": 0.8030292,
+      "currentVsOriginal": 0.726002,
+      "delta": -0.07702719999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-coder-flash-30b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-coder-flash-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-coder-flash-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "qwen3-next-80b-a3b",
+      "referenceVsOriginal": 0.787358,
+      "currentVsOriginal": 0.7393799999999999,
+      "delta": -0.047978000000000076,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-next-80b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/qwen3-next-80b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/qwen3-next-80b-a3b/current-normalized.png"
     },
     {
       "slug": "recursive-flint-40b-a2-5b",
-      "referenceVsOriginal": 0.7710440000000001,
+      "referenceVsOriginal": 0.771034,
       "currentVsOriginal": 0.740872,
-      "currentVsReference": 0.7436860000000001,
-      "delta": -0.030172000000000088,
+      "delta": -0.030162000000000022,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/recursive-flint-40b-a2-5b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/recursive-flint-40b-a2-5b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/recursive-flint-40b-a2-5b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/recursive-flint-40b-a2-5b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/recursive-flint-40b-a2-5b/current-normalized.png"
+    },
+    {
+      "slug": "reflection-beam-501b",
+      "referenceVsOriginal": 0.754542,
+      "currentVsOriginal": 0.7036359999999999,
+      "delta": -0.05090600000000012,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/reflection-beam-501b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/reflection-beam-501b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/reflection-beam-501b/current-normalized.png"
+    },
+    {
+      "slug": "sarvam-105b",
+      "referenceVsOriginal": 0.778506,
+      "currentVsOriginal": 0.7435039999999999,
+      "delta": -0.03500200000000009,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/sarvam-105b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/sarvam-105b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/sarvam-105b/current-normalized.png"
+    },
+    {
+      "slug": "sarvam-30b",
+      "referenceVsOriginal": 0.7936300000000001,
+      "currentVsOriginal": 0.744548,
+      "delta": -0.04908200000000007,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/sarvam-30b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/sarvam-30b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/sarvam-30b/current-normalized.png"
+    },
+    {
+      "slug": "smollm3-3b",
+      "referenceVsOriginal": 0.8766512,
+      "currentVsOriginal": 0.782076,
+      "delta": -0.09457519999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/smollm3-3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/smollm3-3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/smollm3-3b/current-normalized.png"
     },
     {
       "slug": "solar-open-2",
-      "referenceVsOriginal": 0.795956,
+      "referenceVsOriginal": 0.7959579999999999,
       "currentVsOriginal": 0.731096,
-      "currentVsReference": 0.747728,
-      "delta": -0.06486000000000003,
+      "delta": -0.06486199999999998,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/solar-open-2/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/solar-open-2/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/solar-open-2/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/solar-open-2/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/solar-open-2/current-normalized.png"
+    },
+    {
+      "slug": "soofi-s-30b-a3b",
+      "referenceVsOriginal": 0.759246,
+      "currentVsOriginal": 0.742938,
+      "delta": -0.01630799999999999,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/soofi-s-30b-a3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/soofi-s-30b-a3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/soofi-s-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "step-3-5-flash-196b",
+      "referenceVsOriginal": 0.739038,
+      "currentVsOriginal": 0.7139679999999999,
+      "delta": -0.025070000000000037,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/step-3-5-flash-196b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/step-3-5-flash-196b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/step-3-5-flash-196b/current-normalized.png"
+    },
+    {
+      "slug": "step-5-preview-600b",
+      "referenceVsOriginal": 0.779558,
+      "currentVsOriginal": 0.710324,
+      "delta": -0.06923400000000002,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/step-5-preview-600b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/step-5-preview-600b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/step-5-preview-600b/current-normalized.png"
+    },
+    {
+      "slug": "tencent-hy3-preview-295b-a21b",
+      "referenceVsOriginal": 0.773942,
+      "currentVsOriginal": 0.710936,
+      "delta": -0.063006,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/tencent-hy3-preview-295b-a21b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/tencent-hy3-preview-295b-a21b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/tencent-hy3-preview-295b-a21b/current-normalized.png"
+    },
+    {
+      "slug": "tencent-hy4-770b-a49b",
+      "referenceVsOriginal": 0.7121580000000001,
+      "currentVsOriginal": 0.67679,
+      "delta": -0.035368000000000066,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/tencent-hy4-770b-a49b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/tencent-hy4-770b-a49b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/tencent-hy4-770b-a49b/current-normalized.png"
+    },
+    {
+      "slug": "tencent-hy4-preview-770b-a49b",
+      "referenceVsOriginal": 0.72794,
+      "currentVsOriginal": 0.659454,
+      "delta": -0.06848600000000005,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/tencent-hy4-preview-770b-a49b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/tencent-hy4-preview-770b-a49b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/tencent-hy4-preview-770b-a49b/current-normalized.png"
+    },
+    {
+      "slug": "tiny-aya-3-35b",
+      "referenceVsOriginal": 0.842708,
+      "currentVsOriginal": 0.781378,
+      "delta": -0.061329999999999996,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/tiny-aya-3-35b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/tiny-aya-3-35b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/tiny-aya-3-35b/current-normalized.png"
+    },
+    {
+      "slug": "vibethinker-3b",
+      "referenceVsOriginal": 0.8504948,
+      "currentVsOriginal": 0.7869619999999999,
+      "delta": -0.06353280000000006,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/vibethinker-3b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/vibethinker-3b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/vibethinker-3b/current-normalized.png"
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-310b",
+      "referenceVsOriginal": 0.791724,
+      "currentVsOriginal": 0.705778,
+      "delta": -0.08594599999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-5-310b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-5-310b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-5-310b/current-normalized.png"
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-pro-1-02t",
+      "referenceVsOriginal": 0.794402,
+      "currentVsOriginal": 0.725214,
+      "delta": -0.06918800000000003,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-5-pro-1-02t/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-5-pro-1-02t/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-5-pro-1-02t/current-normalized.png"
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-flash-rl-309b",
+      "referenceVsOriginal": 0.788884,
+      "currentVsOriginal": 0.721708,
+      "delta": -0.06717600000000001,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-6-flash-rl-309b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-6-flash-rl-309b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-6-flash-rl-309b/current-normalized.png"
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-pro-rl-1-02t",
+      "referenceVsOriginal": 0.77777,
+      "currentVsOriginal": 0.76427,
+      "delta": -0.013499999999999956,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-6-pro-rl-1-02t/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-6-pro-rl-1-02t/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-6-pro-rl-1-02t/current-normalized.png"
+    },
+    {
+      "slug": "xiaomi-mimo-v2-flash-309b",
+      "referenceVsOriginal": 0.7824,
+      "currentVsOriginal": 0.7221420000000001,
+      "delta": -0.06025799999999992,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-flash-309b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-flash-309b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/xiaomi-mimo-v2-flash-309b/current-normalized.png"
+    },
+    {
+      "slug": "xlstm-7b",
+      "referenceVsOriginal": 0.8135302,
+      "currentVsOriginal": 0.763278,
+      "delta": -0.05025219999999997,
+      "pass": false,
+      "referencePng": ".pstack/corpus-noise-floor/xlstm-7b/reference.png",
+      "originalPng": ".pstack/atlas-visual-parity/full/xlstm-7b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/xlstm-7b/current-normalized.png"
     },
     {
       "slug": "zaya1-8b",
-      "referenceVsOriginal": 0.787088,
-      "currentVsOriginal": 0.73535,
-      "currentVsReference": 0.740382,
-      "delta": -0.05173800000000006,
+      "referenceVsOriginal": 0.78708,
+      "currentVsOriginal": 0.735352,
+      "delta": -0.051727999999999996,
       "pass": false,
       "referencePng": ".pstack/corpus-noise-floor/zaya1-8b/reference.png",
-      "originalPng": ".pstack/corpus-census/parity-reps/zaya1-8b/original.png",
-      "currentPng": ".pstack/corpus-census/parity-reps/zaya1-8b/current-normalized.png"
+      "originalPng": ".pstack/atlas-visual-parity/full/zaya1-8b/original.png",
+      "currentPng": ".pstack/atlas-visual-parity/full/zaya1-8b/current-normalized.png"
     }
   ]
 }

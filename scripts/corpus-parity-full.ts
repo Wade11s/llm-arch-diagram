@@ -75,6 +75,23 @@ if (!existsSync(artifacts)) throw new Error(`artifacts not found: ${artifacts}`)
 const noise = JSON.parse(readFileSync(noisePath, 'utf8')) as { rows: readonly NoiseRow[] };
 const noiseBySlug = new Map(noise.rows.map((row) => [row.slug, row]));
 
+async function ssimAsync(first: string, second: string): Promise<{ distortion: number; ssim: number; raw: string }> {
+  const proc = Bun.spawn(['magick', 'compare', '-metric', 'SSIM', first, second, 'null:'], { cwd: PACKAGE, stdout: 'pipe', stderr: 'pipe' });
+  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
+  const status = await proc.exited;
+  if (status !== 0 && status !== 1) throw new Error(`magick compare exited ${status}: ${stderr}`);
+  const raw = `${stdout}${stderr}`.trim();
+  const match = /^([0-9.eE+-]+)\s+\(([0-9.eE+-]+)\)/.exec(raw);
+  if (match === null) throw new Error(`cannot parse SSIM: ${raw}`);
+  const distortion = Number(match[2]);
+  if (!Number.isFinite(distortion)) throw new Error(`non-finite SSIM: ${raw}`);
+  return { distortion, ssim: 1 - 2 * distortion, raw };
+}
+
+const slugs = readdirSync(artifacts).sort().filter((slug) => {
+  const directory = join(artifacts, slug);
+  return ['current-normalized.png', 'original.png', 'reference.png'].every((name) => existsSync(join(directory, name)));
+});
 const rows: {
   slug: string;
   referenceVsOriginal: number;
@@ -85,27 +102,30 @@ const rows: {
   originalPng: string;
   currentPng: string;
 }[] = [];
-for (const slug of readdirSync(artifacts).sort()) {
-  const directory = join(artifacts, slug);
-  const current = join(directory, 'current-normalized.png');
-  const original = join(directory, 'original.png');
-  const reference = join(directory, 'reference.png');
-  if (![current, original, reference].every((path) => existsSync(path))) continue;
-  const known = noiseBySlug.get(slug);
-  if (known === undefined) throw new Error(`${slug}: no noise-floor row`);
-  const measured = ssim(current, original);
-  rows.push({
-    slug,
-    referenceVsOriginal: known.ssim,
-    currentVsOriginal: measured.ssim,
-    delta: measured.ssim - known.ssim,
-    pass: measured.ssim >= known.ssim - epsilon,
-    referencePng: relative(PACKAGE, join(PACKAGE, '.pstack', 'corpus-noise-floor', slug, 'reference.png')),
-    originalPng: relative(PACKAGE, original),
-    currentPng: relative(PACKAGE, current),
-  });
-  console.log(JSON.stringify({ slug, reference: Number(known.ssim.toFixed(4)), current: Number(measured.ssim.toFixed(4)), delta: Number((measured.ssim - known.ssim).toFixed(4)) }));
+const concurrency = Number(option('--concurrency', '4'));
+let cursor = 0;
+async function worker(): Promise<void> {
+  while (cursor < slugs.length) {
+    const slug = slugs[cursor++]!;
+    const directory = join(artifacts, slug);
+    const known = noiseBySlug.get(slug);
+    if (known === undefined) throw new Error(`${slug}: no noise-floor row`);
+    const measured = await ssimAsync(join(directory, 'current-normalized.png'), join(directory, 'original.png'));
+    rows.push({
+      slug,
+      referenceVsOriginal: known.ssim,
+      currentVsOriginal: measured.ssim,
+      delta: measured.ssim - known.ssim,
+      pass: measured.ssim >= known.ssim - epsilon,
+      referencePng: relative(PACKAGE, join(PACKAGE, '.pstack', 'corpus-noise-floor', slug, 'reference.png')),
+      originalPng: relative(PACKAGE, join(directory, 'original.png')),
+      currentPng: relative(PACKAGE, join(directory, 'current-normalized.png')),
+    });
+    console.log(JSON.stringify({ slug, reference: Number(known.ssim.toFixed(4)), current: Number(measured.ssim.toFixed(4)), delta: Number((measured.ssim - known.ssim).toFixed(4)) }));
+  }
 }
+await Promise.all(Array.from({ length: Math.max(1, concurrency) }, () => worker()));
+rows.sort((first, second) => first.slug.localeCompare(second.slug));
 if (rows.length === 0) throw new Error(`no complete samples under ${artifacts}`);
 
 const reference = summarize(rows.map((row) => row.referenceVsOriginal));

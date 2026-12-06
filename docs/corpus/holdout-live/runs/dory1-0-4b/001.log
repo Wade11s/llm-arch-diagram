@@ -1,0 +1,30 @@
+{
+  "n": 1,
+  "phase": "author",
+  "at": "2026-12-06T18:55:30.704Z",
+  "exit": 1,
+  "ms": 387,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "llm-arch-diagram: connection.crossing at notes[1]: note route crosses detail route at main[0].children[2].children[0].children[0]\nllm-arch-diagram: connection.crossing at notes[3]: note route crosses decoration repeat-20#brace\nllm-arch-diagram: connection.crossing at notes[4]: note route crosses note route at notes[3]\n",
+  "diagnostics": [
+    {
+      "code": "connection.crossing",
+      "path": "notes[1]",
+      "message": "note route crosses detail route at main[0].children[2].children[0].children[0]"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[3]",
+      "message": "note route crosses decoration repeat-20#brace"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[4]",
+      "message": "note route crosses note route at notes[3]"
+    }
+  ]
+}

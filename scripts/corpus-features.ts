@@ -1059,3 +1059,8 @@ export function sceneDebug(scene: SceneLike): unknown {
     })),
   };
 }
+
+/** The scene's operator list, shared with the image-oracle check. */
+export function sceneOperators(scene: SceneLike): { readonly op: 'add' | 'multiply'; readonly rect: Rect }[] {
+  return [...textOperators(scene), ...svgOperators(scene)].map((operator) => ({ op: operator.op, rect: operator.rect }));
+}

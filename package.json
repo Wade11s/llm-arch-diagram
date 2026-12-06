@@ -65,7 +65,12 @@
     "corpus:coverage": "bun scripts/corpus-coverage.ts",
     "corpus:parity": "bun scripts/corpus-parity.ts",
     "check": "bun run typecheck && bun run docs:check && bun run text-width:check && bun run brace:check && bun run python:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check",
-    "corpus:ledger:check": "bun scripts/corpus-ledger-check.ts"
+    "corpus:ledger:check": "bun scripts/corpus-ledger-check.ts",
+    "corpus:scene": "bun scripts/corpus-scene.ts",
+    "corpus:fidelity": "bun scripts/corpus-fidelity.ts",
+    "corpus:image": "./scripts/uv.sh scripts/image-oracle.py --corpus ../llm-arch-reproduction --output docs/corpus/image-oracle.json",
+    "corpus:image:check": "bun scripts/image-oracle-check.ts",
+    "corpus:parity:full": "bun scripts/corpus-parity-full.ts --artifacts .pstack/atlas-visual-parity/full"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",

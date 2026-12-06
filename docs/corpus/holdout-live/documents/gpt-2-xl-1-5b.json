@@ -1,0 +1,284 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "gpt-2-xl-1-5b",
+  "title": [
+    "GPT-2 XL (1.5B)"
+  ],
+  "palette": {
+    "title": "#0076ba",
+    "accent": "#0076ba",
+    "repeat": "#8eaec4"
+  },
+  "entrance": [
+    "Every effort moves you"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "output",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-norm",
+          "role": "norm",
+          "label": [
+            "Final LayerNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "48"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "ffn-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "dropout-2",
+                  "role": "generic",
+                  "label": [
+                    "Dropout"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "ffn",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm-2",
+              "role": "norm",
+              "label": [
+                "LayerNorm 2"
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "attention-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "dropout-1",
+                  "role": "generic",
+                  "label": [
+                    "Dropout"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "attention",
+                  "role": "attention",
+                  "label": [
+                    "Masked multi-head",
+                    {
+                      "br": true
+                    },
+                    "attention"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm-1",
+              "role": "norm",
+              "label": [
+                "LayerNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "dropout-0",
+          "role": "generic",
+          "label": [
+            "Dropout"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "positional-embedding",
+          "role": "embedding",
+          "label": [
+            "Positional embedding layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-detail",
+      "anchor": "ffn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-body",
+        "input": {
+          "id": "ffn-in",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "ffn-gelu",
+          "label": [
+            "GELU activation"
+          ]
+        },
+        "gate": {
+          "id": "ffn-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "ffn-out",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "vocab",
+      "anchor": "output",
+      "position": "above-right",
+      "align": "end",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "50k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "heads",
+      "anchor": "attention",
+      "position": "right",
+      "text": [
+        {
+          "em": "25"
+        },
+        " heads"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "hidden",
+      "anchor": "ffn-detail",
+      "position": "below",
+      "align": "end",
+      "text": [
+        "Hidden layer",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "6,400"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "positions",
+      "anchor": "positional-embedding",
+      "position": "right",
+      "text": [
+        "Learned absolute",
+        {
+          "br": true
+        },
+        "positions for ",
+        {
+          "br": true
+        },
+        {
+          "em": "1,024"
+        },
+        " tokens"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "context",
+      "anchor": "blocks",
+      "position": "left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "1,024"
+        },
+        " tokens"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "embedding-dim",
+      "anchor": "token-embedding",
+      "position": "right",
+      "text": [
+        "Embedding",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "1,600"
+        }
+      ]
+    }
+  ]
+}

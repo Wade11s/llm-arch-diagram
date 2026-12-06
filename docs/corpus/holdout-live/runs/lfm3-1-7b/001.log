@@ -1,0 +1,35 @@
+{
+  "n": 1,
+  "phase": "author",
+  "at": "2026-12-06T18:58:16.838Z",
+  "exit": 1,
+  "ms": 421,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "llm-arch-diagram: connection.crossing at main[3]: flow route crosses note ffn-size-note\nllm-arch-diagram: connection.crossing at notes[0]: note route crosses decoration lfm3-1-7b#title\nllm-arch-diagram: layout.overlap at notes[0]: note overlaps decoration at title\nllm-arch-diagram: connection.crossing at notes[4]: note route crosses note gqa-note\n",
+  "diagnostics": [
+    {
+      "code": "connection.crossing",
+      "path": "main[3]",
+      "message": "flow route crosses note ffn-size-note"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[0]",
+      "message": "note route crosses decoration lfm3-1-7b#title"
+    },
+    {
+      "code": "layout.overlap",
+      "path": "notes[0]",
+      "message": "note overlaps decoration at title"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[4]",
+      "message": "note route crosses note gqa-note"
+    }
+  ]
+}

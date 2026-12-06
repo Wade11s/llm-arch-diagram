@@ -1,0 +1,14 @@
+{
+  "n": 3,
+  "phase": "author",
+  "at": "2026-12-06T18:58:21.138Z",
+  "exit": 0,
+  "ms": 301,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "",
+  "diagnostics": []
+}

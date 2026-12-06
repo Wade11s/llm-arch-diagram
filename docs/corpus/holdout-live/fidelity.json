@@ -1,0 +1,1474 @@
+{
+  "schema": "llm-arch-diagram.corpus-fidelity/1",
+  "scene": "docs/corpus/scene",
+  "documents": "docs/corpus/documents",
+  "count": 5,
+  "clean": 4,
+  "withDiagnostics": 0,
+  "withFindings": 1,
+  "families": [
+    {
+      "family": "nesting",
+      "precision": 0.9444444444444444,
+      "recall": 0.8947368421052632,
+      "f1": 0.918918918918919,
+      "truePositive": 17,
+      "falsePositive": 1,
+      "falseNegative": 2,
+      "exactRows": 4
+    },
+    {
+      "family": "repeat",
+      "precision": 1,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "truePositive": 12,
+      "falsePositive": 0,
+      "falseNegative": 3,
+      "exactRows": 3
+    },
+    {
+      "family": "residual",
+      "precision": 0.75,
+      "recall": 1,
+      "f1": 0.8571428571428571,
+      "truePositive": 6,
+      "falsePositive": 2,
+      "falseNegative": 0,
+      "exactRows": 4
+    },
+    {
+      "family": "side",
+      "precision": 1,
+      "recall": 0.6,
+      "f1": 0.7499999999999999,
+      "truePositive": 3,
+      "falsePositive": 0,
+      "falseNegative": 2,
+      "exactRows": 3
+    },
+    {
+      "family": "body",
+      "precision": 0.8333333333333334,
+      "recall": 0.7142857142857143,
+      "f1": 0.7692307692307692,
+      "truePositive": 5,
+      "falsePositive": 1,
+      "falseNegative": 2,
+      "exactRows": 3
+    },
+    {
+      "family": "moe",
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "truePositive": 2,
+      "falsePositive": 0,
+      "falseNegative": 0,
+      "exactRows": 5
+    },
+    {
+      "family": "note",
+      "precision": 0.8823529411764706,
+      "recall": 0.6818181818181818,
+      "f1": 0.7692307692307693,
+      "truePositive": 15,
+      "falsePositive": 2,
+      "falseNegative": 7,
+      "exactRows": 0
+    },
+    {
+      "family": "crossrow",
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "truePositive": 0,
+      "falsePositive": 0,
+      "falseNegative": 0,
+      "exactRows": 5
+    },
+    {
+      "family": "operator",
+      "precision": 0.7857142857142857,
+      "recall": 1,
+      "f1": 0.88,
+      "truePositive": 11,
+      "falsePositive": 3,
+      "falseNegative": 0,
+      "exactRows": 3
+    }
+  ],
+  "meanFeatureF1": 0.8715055315055314,
+  "exactRows": 0,
+  "rows": [
+    {
+      "slug": "dory1-0-4b",
+      "document": "present",
+      "diagnostics": 0,
+      "diagnosticsByCode": {},
+      "findings": 0,
+      "findingsByCode": {},
+      "families": [
+        {
+          "family": "nesting",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 3,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "repeat",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "residual",
+          "precision": 0,
+          "recall": 1,
+          "f1": 0,
+          "truePositive": 0,
+          "falsePositive": 2,
+          "falseNegative": 0,
+          "exact": 0
+        },
+        {
+          "family": "side",
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "body",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "moe",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "note",
+          "precision": 1,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "truePositive": 4,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "crossrow",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "operator",
+          "precision": 0.3333333333333333,
+          "recall": 1,
+          "f1": 0.5,
+          "truePositive": 1,
+          "falsePositive": 2,
+          "falseNegative": 0,
+          "exact": 0
+        }
+      ],
+      "exactFamilies": [
+        "nesting",
+        "repeat",
+        "body",
+        "moe",
+        "crossrow"
+      ],
+      "featureF1": 0.7839506172839505,
+      "reference": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 1
+          }
+        ],
+        "repeat": {
+          "counts": [
+            20
+          ],
+          "braces": 1
+        },
+        "residuals": 0,
+        "sides": {
+          "count": 2,
+          "labels": [
+            "QK-Norm",
+            "RoPE"
+          ]
+        },
+        "bodies": [
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": "Embedding 2,560 dimension of"
+          },
+          {
+            "lane": "footer",
+            "text": "Sample input text"
+          },
+          {
+            "lane": "header",
+            "text": "131k Vocabulary size of"
+          },
+          {
+            "lane": "inside",
+            "text": "Input reinjection"
+          },
+          {
+            "lane": "left",
+            "text": "36 distinct blocks 56 block applications 2 at L ="
+          },
+          {
+            "lane": "left",
+            "text": "Native context 262,144 tokens"
+          },
+          {
+            "lane": "right",
+            "text": "16"
+          },
+          {
+            "lane": "right",
+            "text": "3:1 sliding-window/full attention 1,024 Window size of tokens"
+          },
+          {
+            "lane": "right",
+            "text": "4"
+          },
+          {
+            "lane": "right",
+            "text": "Intermediate 7,168 projection size of 4 Q heads, KV heads (group size ) 256 head dim"
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      },
+      "candidate": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          }
+        ],
+        "repeat": {
+          "counts": [
+            20
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 1,
+          "labels": [
+            "RoPE"
+          ]
+        },
+        "bodies": [
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "header",
+            "text": ""
+          },
+          {
+            "lane": "left",
+            "text": ""
+          },
+          {
+            "lane": "left",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "gemma-4-12b",
+      "document": "present",
+      "diagnostics": 0,
+      "diagnosticsByCode": {},
+      "findings": 0,
+      "findingsByCode": {},
+      "families": [
+        {
+          "family": "nesting",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 3,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "repeat",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "residual",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "side",
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "body",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "moe",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "note",
+          "precision": 1,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "truePositive": 3,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "crossrow",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "operator",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 3,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        }
+      ],
+      "exactFamilies": [
+        "nesting",
+        "repeat",
+        "residual",
+        "body",
+        "moe",
+        "crossrow",
+        "operator"
+      ],
+      "featureF1": 0.9470899470899469,
+      "reference": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 1
+          }
+        ],
+        "repeat": {
+          "counts": [
+            48
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 2,
+          "labels": [
+            "Partial RoPE (global) Full RoPE (local)",
+            "QK-Norm"
+          ]
+        },
+        "bodies": [
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": "Sample input text"
+          },
+          {
+            "lane": "header",
+            "text": "262k Vocabulary size of"
+          },
+          {
+            "lane": "left",
+            "text": "Native context tokens 262,144"
+          },
+          {
+            "lane": "right",
+            "text": "3,840 Input dim.: Intermediate dim.: 15,360"
+          },
+          {
+            "lane": "right",
+            "text": "5:1 Local (sliding) toglobal (full attention) ratio"
+          },
+          {
+            "lane": "right",
+            "text": "Embeddingdimension of 3,840"
+          },
+          {
+            "lane": "right",
+            "text": "Global: attention heads key & value head 16 1"
+          },
+          {
+            "lane": "right",
+            "text": "Local: attention heads key & value heads 16 8"
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      },
+      "candidate": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          }
+        ],
+        "repeat": {
+          "counts": [
+            48
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 1,
+          "labels": [
+            "QK-Norm"
+          ]
+        },
+        "bodies": [
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "header",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "gpt-2-xl-1-5b",
+      "document": "present",
+      "diagnostics": 0,
+      "diagnosticsByCode": {},
+      "findings": 0,
+      "findingsByCode": {},
+      "families": [
+        {
+          "family": "nesting",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 3,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "repeat",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "residual",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "side",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "body",
+          "precision": 0,
+          "recall": 1,
+          "f1": 0,
+          "truePositive": 0,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "exact": 0
+        },
+        {
+          "family": "moe",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "note",
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1": 0.6666666666666666,
+          "truePositive": 2,
+          "falsePositive": 1,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "crossrow",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "operator",
+          "precision": 0.6666666666666666,
+          "recall": 1,
+          "f1": 0.8,
+          "truePositive": 2,
+          "falsePositive": 1,
+          "falseNegative": 0,
+          "exact": 0
+        }
+      ],
+      "exactFamilies": [
+        "nesting",
+        "repeat",
+        "residual",
+        "side",
+        "moe",
+        "crossrow"
+      ],
+      "featureF1": 0.8296296296296296,
+      "reference": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 1
+          }
+        ],
+        "repeat": {
+          "counts": [
+            48
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 0,
+          "labels": []
+        },
+        "bodies": [],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": "Embedding 1,600 dimension of"
+          },
+          {
+            "lane": "footer",
+            "text": "Native context 1,024 tokens Every effort moves you"
+          },
+          {
+            "lane": "header",
+            "text": "50k Vocabulary size of"
+          },
+          {
+            "lane": "right",
+            "text": "25 heads"
+          },
+          {
+            "lane": "right",
+            "text": "Hidden layer 6,400 dimension of"
+          },
+          {
+            "lane": "right",
+            "text": "Learned absolute positions for 1,024 tokens"
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          }
+        ]
+      },
+      "candidate": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          }
+        ],
+        "repeat": {
+          "counts": [
+            48
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 0,
+          "labels": []
+        },
+        "bodies": [
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "header",
+            "text": ""
+          },
+          {
+            "lane": "left",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "lfm3-1-7b",
+      "document": "present",
+      "diagnostics": 0,
+      "diagnosticsByCode": {},
+      "findings": 0,
+      "findingsByCode": {},
+      "families": [
+        {
+          "family": "nesting",
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727272,
+          "truePositive": 4,
+          "falsePositive": 1,
+          "falseNegative": 2,
+          "exact": 0
+        },
+        {
+          "family": "repeat",
+          "precision": 1,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "truePositive": 4,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "residual",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "side",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "body",
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 2,
+          "exact": 0
+        },
+        {
+          "family": "moe",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "note",
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "f1": 0.5,
+          "truePositive": 2,
+          "falsePositive": 1,
+          "falseNegative": 3,
+          "exact": 0
+        },
+        {
+          "family": "crossrow",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "operator",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        }
+      ],
+      "exactFamilies": [
+        "residual",
+        "side",
+        "moe",
+        "crossrow",
+        "operator"
+      ],
+      "featureF1": 0.8462401795735128,
+      "reference": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 3
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 1
+          }
+        ],
+        "repeat": {
+          "counts": [
+            1,
+            1,
+            5,
+            24
+          ],
+          "braces": 1
+        },
+        "residuals": 0,
+        "sides": {
+          "count": 0,
+          "labels": []
+        },
+        "bodies": [
+          "attention",
+          "swiglu",
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "detail",
+            "text": "GQA + QK-NormRMSNorm before RoPEPartial RoPE (global)16 Q / 4 K/V heads"
+          },
+          {
+            "lane": "detail",
+            "text": "Head 1 Head 2 Head 3 Head 4"
+          },
+          {
+            "lane": "header",
+            "text": "128k Vocabulary size of"
+          },
+          {
+            "lane": "inside",
+            "text": "Layers"
+          },
+          {
+            "lane": "inside",
+            "text": "ShortConv + FFN Global GQA + FFN"
+          },
+          {
+            "lane": "inside",
+            "text": "ShortConv + FFN ShortConv + FFN"
+          },
+          {
+            "lane": "inside",
+            "text": "ShortConv + FFN SWA GQA + FFN ShortConv + FFN Global GQA + FFN"
+          },
+          {
+            "lane": "left",
+            "text": "Native context tokens 262,144"
+          },
+          {
+            "lane": "right",
+            "text": "2048 Input size: Intermediate projection size: 7680"
+          },
+          {
+            "lane": "right",
+            "text": "Embeddingdimension of 2048"
+          },
+          {
+            "lane": "right",
+            "text": "FFN (SwiGLU) module"
+          },
+          {
+            "lane": "right",
+            "text": "Sample input text"
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      },
+      "candidate": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 2
+          }
+        ],
+        "repeat": {
+          "counts": [
+            1,
+            1,
+            5
+          ],
+          "braces": 1
+        },
+        "residuals": 0,
+        "sides": {
+          "count": 0,
+          "labels": []
+        },
+        "bodies": [
+          "swiglu"
+        ],
+        "moe": [],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "header",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mistral-large-4",
+      "document": "present",
+      "diagnostics": 0,
+      "diagnosticsByCode": {},
+      "findings": 1,
+      "findingsByCode": {
+        "text.contrast": 1
+      },
+      "families": [
+        {
+          "family": "nesting",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 4,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "repeat",
+          "precision": 1,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 2,
+          "exact": 0
+        },
+        {
+          "family": "residual",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "side",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 1,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "body",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "moe",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 2,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "note",
+          "precision": 1,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "truePositive": 4,
+          "falsePositive": 0,
+          "falseNegative": 1,
+          "exact": 0
+        },
+        {
+          "family": "crossrow",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 0,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        },
+        {
+          "family": "operator",
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "truePositive": 4,
+          "falsePositive": 0,
+          "falseNegative": 0,
+          "exact": 1
+        }
+      ],
+      "exactFamilies": [
+        "nesting",
+        "residual",
+        "side",
+        "body",
+        "moe",
+        "crossrow",
+        "operator"
+      ],
+      "featureF1": 0.9506172839506173,
+      "reference": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          }
+        ],
+        "repeat": {
+          "counts": [
+            1,
+            3,
+            72
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 1,
+          "labels": [
+            "LeRoPE / NoPE"
+          ]
+        },
+        "bodies": [
+          "moe",
+          "swiglu"
+        ],
+        "moe": [
+          {
+            "shared": 1,
+            "routed": 128,
+            "experts": 2
+          }
+        ],
+        "notes": [
+          {
+            "lane": "detail",
+            "text": "MoE layer"
+          },
+          {
+            "lane": "footer",
+            "text": "Embeddingdimension of 6,144"
+          },
+          {
+            "lane": "footer",
+            "text": "First block uses a denseFFN with intermediate size instead of MoE 24,576"
+          },
+          {
+            "lane": "footer",
+            "text": "heads 64"
+          },
+          {
+            "lane": "footer",
+            "text": "Sample input text"
+          },
+          {
+            "lane": "header",
+            "text": "(Vision encoder and DSpark drafthead not shown) Vocabulary size of 205k"
+          },
+          {
+            "lane": "left",
+            "text": "2,048 Top- token selectionCross-layer index reuseCross-layer KV sharing"
+          },
+          {
+            "lane": "left",
+            "text": "partial RoPE, NoPELearned frequency scaling"
+          },
+          {
+            "lane": "left",
+            "text": "YaRN context tokens RoPE base 1M 512"
+          },
+          {
+            "lane": "right",
+            "text": "Input dim.: Intermediate dim.: 6,144 6,144"
+          },
+          {
+            "lane": "right",
+            "text": "MoE expert (SwiGLU) module"
+          },
+          {
+            "lane": "right",
+            "text": "Resource savings: • Model size is ~1T • + 4 routed 1 shared expert active per token • parameters active per token ~52B"
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "moe"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      },
+      "candidate": {
+        "panels": [
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 1
+          },
+          {
+            "tier": 2
+          }
+        ],
+        "repeat": {
+          "counts": [
+            72
+          ],
+          "braces": 1
+        },
+        "residuals": 2,
+        "sides": {
+          "count": 1,
+          "labels": [
+            "LeRoPE / NoPE"
+          ]
+        },
+        "bodies": [
+          "moe",
+          "swiglu"
+        ],
+        "moe": [
+          {
+            "shared": 1,
+            "routed": 128,
+            "experts": 2
+          }
+        ],
+        "notes": [
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "footer",
+            "text": ""
+          },
+          {
+            "lane": "header",
+            "text": ""
+          },
+          {
+            "lane": "header",
+            "text": ""
+          },
+          {
+            "lane": "left",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          },
+          {
+            "lane": "right",
+            "text": ""
+          }
+        ],
+        "crossRow": 0,
+        "operators": [
+          {
+            "op": "add",
+            "owner": "moe"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "add",
+            "owner": "residual"
+          },
+          {
+            "op": "multiply",
+            "owner": "swiglu"
+          }
+        ]
+      }
+    }
+  ]
+}

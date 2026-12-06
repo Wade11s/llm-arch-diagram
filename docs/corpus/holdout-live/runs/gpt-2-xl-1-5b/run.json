@@ -1,0 +1,8 @@
+{
+  "schema": "llm-arch-diagram.authoring-run/1",
+  "model": "mistral-vibe/deepseek-v4-1-flash-1017",
+  "variant": { "id": "holdout-live-gpt-2-xl-1-5b", "source": "document" },
+  "agent": "rex holdout-author, fresh, package only",
+  "skill": "draw-llm-architecture",
+  "gateway": "magpie"
+}

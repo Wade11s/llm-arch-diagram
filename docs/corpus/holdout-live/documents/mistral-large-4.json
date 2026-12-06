@@ -1,0 +1,399 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "mistral-large-4",
+  "title": [
+    "Mistral Large 4 (1T-A52B)"
+  ],
+  "palette": {
+    "title": "#f27200",
+    "accent": "#f27200",
+    "repeat": "#e4a166"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "outer",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "out-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-norm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              "72 ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "moe-branch",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "norm2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "attn-branch",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "attn",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head ",
+                    {
+                      "em": "latent"
+                    },
+                    {
+                      "br": true
+                    },
+                    "attention (MLA)",
+                    {
+                      "br": true
+                    },
+                    "+",
+                    {
+                      "br": true
+                    },
+                    "Modified DeepSeek",
+                    {
+                      "br": true
+                    },
+                    {
+                      "em": "Sparse"
+                    },
+                    " ",
+                    {
+                      "em": "Attention (DSA)"
+                    }
+                  ],
+                  "side": {
+                    "id": "lerope",
+                    "label": [
+                      "LeRoPE / NoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "norm1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "embedding",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokens",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "swiglu-panel",
+      "anchor": "moe-panel",
+      "title": [
+        "MoE expert (SwiGLU) module"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "swiglu-body",
+        "input": {
+          "id": "sw-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "sw-activation",
+          "label": [
+            "SiLU activation"
+          ]
+        },
+        "gate": {
+          "id": "sw-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "sw-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "moe-panel",
+      "anchor": "moe",
+      "title": [
+        "MoE layer"
+      ],
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "moe-body",
+        "router": {
+          "id": "moe-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "moe-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "moe-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "128"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "n-vision",
+      "anchor": "out-layer",
+      "position": "above-right",
+      "text": [
+        "(Vision encoder and DSpark draft head not shown)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-vocab",
+      "anchor": "out-layer",
+      "position": "above-left",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "205k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-topk",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        "Top-",
+        {
+          "em": "2,048"
+        },
+        " token selection",
+        {
+          "br": true
+        },
+        "Cross-layer index reuse",
+        {
+          "br": true
+        },
+        "Cross-layer KV sharing"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-rope",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        {
+          "em": "3×"
+        },
+        " partial RoPE, ",
+        {
+          "em": "1×"
+        },
+        " NoPE",
+        {
+          "br": true
+        },
+        "Learned frequency scaling"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-yarn",
+      "anchor": "blocks",
+      "position": "left",
+      "text": [
+        "YaRN context",
+        {
+          "br": true
+        },
+        {
+          "em": "1M tokens"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "512"
+        },
+        " RoPE base"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-dense",
+      "anchor": "blocks",
+      "position": "below-left",
+      "text": [
+        "First block uses a dense",
+        {
+          "br": true
+        },
+        "FFN with intermediate size",
+        {
+          "br": true
+        },
+        {
+          "em": "24,576"
+        },
+        " instead of MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-dims",
+      "anchor": "swiglu-panel",
+      "position": "below",
+      "text": [
+        "Input dim.: ",
+        {
+          "em": "6,144"
+        },
+        {
+          "br": true
+        },
+        "Intermediate dim.: ",
+        {
+          "em": "6,144"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-savings",
+      "anchor": "moe-panel",
+      "position": "below",
+      "text": [
+        "Resource savings:"
+      ],
+      "bullets": [
+        [
+          "Model size is ",
+          {
+            "em": "~1T"
+          }
+        ],
+        [
+          {
+            "em": "4"
+          },
+          " routed + ",
+          {
+            "em": "1"
+          },
+          " shared expert active per token"
+        ],
+        [
+          {
+            "em": "~52B"
+          },
+          " parameters active per token"
+        ]
+      ],
+      "align": "end"
+    },
+    {
+      "kind": "note",
+      "id": "n-heads",
+      "anchor": "attn",
+      "position": "right",
+      "text": [
+        "64 heads"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-emb-dim",
+      "anchor": "embedding",
+      "position": "below-right",
+      "text": [
+        "Embedding dimension of",
+        {
+          "br": true
+        },
+        {
+          "em": "6,144"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "llm-arch-diagram.authoring-scorecard/1",
+  "run": {
+    "schema": "llm-arch-diagram.authoring-run/1",
+    "model": "mistral-vibe/deepseek-v4-1-flash-1017",
+    "variant": {
+      "id": "holdout-live-lfm3-1-7b",
+      "source": "document"
+    },
+    "agent": "rex holdout-author, fresh, package only",
+    "skill": "draw-llm-architecture"
+  },
+  "rounds": {
+    "recorded": 2,
+    "recordedWithEdit": 2,
+    "toZeroDiagnostics": 2,
+    "logMismatches": 0
+  },
+  "transcript": null,
+  "diagnostics": {
+    "connection.crossing": 3,
+    "layout.overlap": 1
+  },
+  "authoredGeometryNumbers": {
+    "total": 0,
+    "keys": {}
+  },
+  "escapeHatches": {
+    "attempted": 0,
+    "accepted": 0,
+    "kinds": {}
+  },
+  "deterministic": {
+    "rerenderIdentical": true,
+    "matchesRecordedHtml": true
+  },
+  "finalZero": true,
+  "edit": {
+    "present": false,
+    "rounds": 0,
+    "changedLeaves": 0,
+    "changedPaths": [],
+    "changedLabels": [],
+    "isSingleLabel": false,
+    "zeroAfter": false,
+    "survived": null,
+    "lastZero": null,
+    "diagnostics": {}
+  },
+  "unmeasurable": [
+    "edit: no edit phase"
+  ]
+}

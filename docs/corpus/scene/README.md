@@ -1,7 +1,7 @@
 # Scene oracle
 
 One measured scene per reference, taken from the reference HTML with a real
-browser. This is the raw oracle for the corpus. `census.json` and `ledger.json`
+browser. This is the raw oracle for the corpus. `docs/corpus/census.json` and `docs/corpus/ledger.json`
 are hypotheses built on top of it; this directory is the measurement itself.
 
 ## Run
@@ -22,7 +22,7 @@ It writes two things.
   classification. It is not committed and lets the normalizer be rerun without
   a browser.
 
-The script reuses `raw.json` when it exists. Delete the artifact directory to
+The script reuses `.pstack/corpus-scene/<slug>/raw.json` when it exists. Delete the artifact directory to
 remeasure. A full run takes about 15 seconds.
 
 ## Method
@@ -121,7 +121,7 @@ tier. A repeat panel inside an outer panel has `depth: 1`.
 ## Determinism
 
 The scene bytes are a pure function of the corpus and the normalizer. A second
-run over the committed `raw.json` files produces identical bytes; the only
+run over the committed `.pstack/corpus-scene/<slug>/raw.json` files produces identical bytes; the only
 non-deterministic step is Chromium layout, which is stable for these static
 pages on one machine. The regression check for this run is
 `git status --short docs/corpus/scene` after `bun run corpus:scene`.
