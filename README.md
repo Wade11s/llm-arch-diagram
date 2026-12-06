@@ -186,7 +186,11 @@ The scorecard re-derives diagnostics through the package API, so a log that
 disagrees is reported instead of trusted. It writes `scorecard.json` with the
 rounds, diagnostics, authored geometry numbers, escape hatches, determinism,
 the final state, and the edit result, and lists every metric the directory
-cannot support. `--api <module>` points it at another module exporting
+cannot support. Recorded rounds see only what went through the recorder; an
+author that checks through the library before rendering leaves no record. When
+the run directory holds a `transcript.json` with `invocationCount`,
+`withDiagnostics`, `firstCleanInvocation`, and `exampleRuns`, the scorecard
+reports it beside the recorded rounds as inferred. `--api <module>` points it at another module exporting
 `parseDiagram`, `checkDiagram`, and `renderDiagram`. With several run
 directories it prints one comparison table.
 

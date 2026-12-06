@@ -63,6 +63,12 @@ interface Scorecard {
     readonly matchesRecordedHtml: boolean | null;
   };
   readonly finalZero: boolean;
+  readonly transcript: {
+    readonly invocationCount: number;
+    readonly withDiagnostics: number;
+    readonly firstCleanInvocation: number | null;
+    readonly exampleRuns: number;
+  } | null;
   readonly edit: {
     readonly present: boolean;
     readonly changedLeaves: number;
@@ -537,10 +543,24 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     edit.diagnostics = tally(editDiagnostics);
   }
 
+  const transcriptPath = join(runDir, 'transcript.json');
+  const transcriptRaw: unknown = existsSync(transcriptPath) ? JSON.parse(readFileSync(transcriptPath, 'utf8')) : null;
+  const transcript = isRecord(transcriptRaw)
+    && typeof transcriptRaw.invocationCount === 'number'
+    && typeof transcriptRaw.withDiagnostics === 'number'
+    ? {
+        invocationCount: transcriptRaw.invocationCount,
+        withDiagnostics: transcriptRaw.withDiagnostics,
+        firstCleanInvocation: typeof transcriptRaw.firstCleanInvocation === 'number' ? transcriptRaw.firstCleanInvocation : null,
+        exampleRuns: typeof transcriptRaw.exampleRuns === 'number' ? transcriptRaw.exampleRuns : 0,
+      }
+    : null;
+
   return {
     schema: SCORECARD_SCHEMA,
     run,
     rounds: { recorded: allRounds.length, toZeroDiagnostics, logMismatches },
+    transcript,
     diagnostics,
     authoredGeometryNumbers: geometry,
     escapeHatches: {
@@ -575,6 +595,8 @@ function summaryLine(runDir: string, scorecard: Scorecard): string {
     `model=${run.model}`,
     `variant=${run.variant.id}`,
     `toZero=${rounds.toZeroDiagnostics ?? '-'}`,
+    `inferred.toZero=${scorecard.transcript?.firstCleanInvocation ?? '-'}`,
+    `invocations=${scorecard.transcript?.invocationCount ?? '-'}`,
     `diagnostics=${diagnosticsTotal(scorecard)}`,
     `geometry=${scorecard.authoredGeometryNumbers.total}`,
     `escapes=${scorecard.unmeasurable.some((entry) => entry.startsWith('escapeHatches'))
@@ -586,11 +608,12 @@ function summaryLine(runDir: string, scorecard: Scorecard): string {
 }
 
 function summaryTable(rows: readonly { runDir: string; scorecard: Scorecard }[]): string {
-  const header = ['model', 'variant', 'toZero', 'diagnostics', 'geometry', 'escapes', 'deterministic', 'edit.survived'];
+  const header = ['model', 'variant', 'toZero', 'inferred.toZero', 'diagnostics', 'geometry', 'escapes', 'deterministic', 'edit.survived'];
   const lines = rows.map(({ scorecard }) => [
     scorecard.run.model,
     scorecard.run.variant.id,
     String(scorecard.rounds.toZeroDiagnostics ?? '-'),
+    String(scorecard.transcript?.firstCleanInvocation ?? '-'),
     String(diagnosticsTotal(scorecard)),
     String(scorecard.authoredGeometryNumbers.total),
     scorecard.unmeasurable.some((entry) => entry.startsWith('escapeHatches'))
