@@ -65,7 +65,9 @@ recall is 0.00 to 0.80. The submitted documents contain almost nothing the
 references do not, and they leave out a large share of what the references do.
 The 132 valid documents are valid, not faithful.
 
-`docs/corpus/fidelity.md` lists the mismatched families per slug.
+`docs/corpus/fidelity.md` lists the per-row F1 distribution and the mismatched
+families per slug. Six of the nine families have a per-row median of 100 because
+most rows have no items of that family; the pooled table is the honest aggregate.
 `docs/corpus/coverage.md` keeps the older census-key comparison for history; its
 "31 of 132 feature-faithful" is a census-key count, not this measure.
 
@@ -164,6 +166,10 @@ P6.
 No construct adds a diagnostic code. P5's 11 diagnostics are boxes and wires the
 layout never reserved room for. P9's 2 are a note-on-note overlap, because the
 note engine treats every panel as a blocker and `beside` must skip it.
+
+The full nine-row table is in `docs/pstack/corpus-oracle/report.md`. P2 is
+absorbed by the P1 prototype, P3 and P7 were not built, P4 has little headroom
+(arity already matches 95/132), and P8 is a pixel change with no feature signal.
 
 ## 6. Parity
 

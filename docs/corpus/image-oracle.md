@@ -10,7 +10,7 @@ bun scripts/image-oracle-check.ts                 # agreement against the scene
 ```
 
 The extractor is deterministic: fixed thresholds, no seed, no model call, no
-network. `--debug` prints one line per slug and does not write.
+network. Two runs on three slugs produce identical bytes. `--debug` prints one line per slug and does not write.
 
 ## Detectors
 
@@ -50,6 +50,14 @@ plain shapes, so `arcee-ai-trinity-large-400b`, `gpt-oss-20b` and
 `qwen3-6-35b-a3b` had zero operators in the scene. The image showed 3, 3 and 2.
 `sceneOperators` now pairs the circle with its glyph path or text, and the same
 three rows agree. On operator existence the raster is the oracle of record.
+
+## Tuning disclosure
+
+The detector was tuned after reading the census summaries for eight slugs. The
+census is a hypothesis, not the oracle. The scene rows for those slugs were read
+only after the extractor ran, and the agreement table is the full 132, not the
+eight. The tuning changed panel, operator, badge, brace, text and wire rules;
+the list is in the run transcript.
 
 ## What the raster cannot see
 

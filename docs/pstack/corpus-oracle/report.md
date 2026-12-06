@@ -99,6 +99,11 @@ Free placement produces 341 `layout.overlap`, 505 `connection.crossing`, 10
 `layout.outside-canvas` and 277 `connection.direction`. Grid is worse. Anchored
 is the least destructive and still fails 128 of 132. None buys feature fidelity.
 
+`paint.order`: 0 findings on the 57 free-placement documents that rendered, 0 on
+the grid and anchored documents that rendered, 0 on the semantic control. The
+75 blocked free documents have no `verifyHtml` evidence, so for them paint order
+is unproven, not passed.
+
 Recommendation: keep the semantic model. The package owns the axis, row y and
 gaps, stack extents, the detail band, note lanes, and routing. The author owns
 identity, role, label, order, nesting, residual grouping, detail anchor, and the
@@ -139,6 +144,22 @@ No construct adds a diagnostic code. P5's 11 are boxes and wires the layout
 never reserved room for. P9's 2 are a note-on-note overlap because the note
 engine treats every panel as a blocker and `beside` must skip it.
 
+The ledger proposes nine constructs. Four were built; the other five were not,
+and this is the full table the budget decision needs. Requester counts are the
+ledger's; the ledger lists three rejected alternatives per proposal.
+
+| Proposal | Requesters | Measured here | Finding |
+| --- | ---: | --- | --- |
+| P1 body.lanes | 31 | +0.02, 1/132 | too rare to pay 446 lines |
+| P2 body.sequence | 8 | absorbed by the P1 prototype | mamba bodies are a lane row in the P1 prototype; no separate measure |
+| P3 body.streams | 9 | not built | 6 hyper bodies in the scene; four parallel rails are outside P1 |
+| P4 moe.experts | 4 | not built | arity already matches 95/132; the two-badge body carries the value |
+| P5 side.list | 31 | +0.72, 53/132 | 29 lines, 11 diagnostics |
+| P6 panel.group | 9 | 0.00, 0/132 | unmeasurable without a group node; 245 frames, best stack IoU 0.30 |
+| P7 column.second | 8 | not built | crossrow F1 0, 49 items; needs a new layout node, not a field |
+| P8 palette.roleFills | 16 | not built | a pixel change; no feature family moves |
+| P9 note.beside | 4 | +1.26, 70/132 | 28 lines, 2 diagnostics |
+
 ## Full parity
 
 132 references, device pixel ratio 1, reference canvas. SSIM is
@@ -175,10 +196,23 @@ multiply. `mistral-large-4` put routed badge text at 2.92:1 with accent
 `#f27200`; `renderDiagram` accepts it, `verifyHtml` reports it, and the CLI does
 not run `verify`.
 
-Authoring cost is unchanged because the surface is unchanged: 461 to 673
-pretty-printed tokens, mean 532, against 545 in the previous run. Scorecards
-report 2 to 4 rounds, 2 to 9 diagnostics over the run, 0 authored geometry
-numbers, 0 escape hatches, deterministic rerender.
+Authoring cost did not change because the surface did not. The live documents
+are 461 to 673 pretty-printed tokens, mean 532. The previous run's documents
+were 394 to 670, mean 545. Split by tier, where the tier is the number of body
+drawings in the reference:
+
+| Tier | Before (previous holdout) | After (live holdout) |
+| --- | --- | --- |
+| S, no body | 541, 670 tokens; 2 docs | 461 tokens; 1 doc |
+| M, one or two bodies | 444 to 601 tokens, mean 528; 4 docs | 510, 525, 673 tokens, mean 569; 3 docs |
+| L, three or more | none | 490 tokens; 1 doc |
+
+Minutes are not comparable. The previous run's five minutes per document was
+inferred from file stamps and its round count was reconstructed after the fact.
+The live render spans are 0.07 to 5.87 minutes and exclude the thinking before
+the first submission, so they are a lower bound. The comparable numbers are the
+scorecard rounds: 2 to 4 per live document, 2 to 9 diagnostics over the run, 0
+authored geometry numbers, 0 escape hatches, deterministic rerender.
 
 ## Decisions for the operator
 

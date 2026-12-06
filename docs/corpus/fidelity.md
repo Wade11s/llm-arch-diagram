@@ -16,6 +16,20 @@
 
 Mean per-row F1 across the nine families: 70.3.
 
+Per-row F1 distribution over the corpus:
+
+| Family | min | p25 | median | p75 | max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| nesting | 42.9 | 80.0 | 100.0 | 100.0 | 100.0 |
+| repeat | 20.0 | 80.0 | 100.0 | 100.0 | 100.0 |
+| residual | 0.0 | 0.0 | 100.0 | 100.0 | 100.0 |
+| side | 0.0 | 16.7 | 66.7 | 100.0 | 100.0 |
+| body | 0.0 | 50.0 | 100.0 | 100.0 | 100.0 |
+| moe | 0.0 | 50.0 | 100.0 | 100.0 | 100.0 |
+| note | 0.0 | 0.0 | 36.7 | 59.5 | 85.7 |
+| crossrow | 0.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| operator | 0.0 | 50.0 | 77.5 | 100.0 | 100.0 |
+
 | Slug | Diagnostics | verifyHtml | Mismatched families |
 | --- | ---: | ---: | --- |
 | antares-1b | 0 | 0 | note |

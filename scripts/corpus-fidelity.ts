@@ -61,6 +61,7 @@ interface Report {
   readonly withDiagnostics: number;
   readonly withFindings: number;
   readonly families: ReturnType<typeof aggregate>;
+  readonly distributions: Readonly<Record<FeatureFamily, { min: number; p25: number; median: number; p75: number; max: number }>>;
   readonly meanFeatureF1: number;
   readonly exactRows: number;
   readonly rows: readonly FidelityRow[];
@@ -178,6 +179,27 @@ for (const slug of slugs) {
 }
 
 const families = aggregate(rows.map((row) => row.families));
+const quantile = (sorted: readonly number[], fraction: number): number => {
+  if (sorted.length === 0) return 0;
+  const position = (sorted.length - 1) * fraction;
+  const lower = Math.floor(position);
+  const upper = Math.ceil(position);
+  const first = sorted[lower] ?? 0;
+  const second = sorted[upper] ?? first;
+  return first + (second - first) * (position - lower);
+};
+const distributions = Object.fromEntries(
+  FEATURE_FAMILIES.map((family) => {
+    const values = rows.map((row) => row.families.find((entry) => entry.family === family)?.f1 ?? 0).sort((first, second) => first - second);
+    return [family, {
+      min: values[0] ?? 0,
+      p25: quantile(values, 0.25),
+      median: quantile(values, 0.5),
+      p75: quantile(values, 0.75),
+      max: values.at(-1) ?? 0,
+    }];
+  }),
+) as Report['distributions'];
 const report: Report = {
   schema: SCHEMA,
   scene: 'docs/corpus/scene',
@@ -187,6 +209,7 @@ const report: Report = {
   withDiagnostics: rows.filter((row) => row.diagnostics > 0).length,
   withFindings: rows.filter((row) => row.findings > 0).length,
   families,
+  distributions,
   meanFeatureF1: rows.reduce((sum, row) => sum + row.featureF1, 0) / Math.max(1, rows.length),
   exactRows: rows.filter((row) => row.exactFamilies.length === FEATURE_FAMILIES.length).length,
   rows,
@@ -207,6 +230,15 @@ const lines: string[] = [
   }),
   '',
   `Mean per-row F1 across the nine families: ${percent(report.meanFeatureF1)}.`,
+  '',
+  'Per-row F1 distribution over the corpus:',
+  '',
+  '| Family | min | p25 | median | p75 | max |',
+  '| --- | ---: | ---: | ---: | ---: | ---: |',
+  ...FEATURE_FAMILIES.map((family) => {
+    const distribution = distributions[family];
+    return `| ${family} | ${percent(distribution.min)} | ${percent(distribution.p25)} | ${percent(distribution.median)} | ${percent(distribution.p75)} | ${percent(distribution.max)} |`;
+  }),
   '',
   '| Slug | Diagnostics | verifyHtml | Mismatched families |',
   '| --- | ---: | ---: | --- |',
