@@ -26,6 +26,7 @@ interface Scorecard {
     readonly present: boolean;
     readonly changedLeaves: number;
     readonly changedPaths: readonly string[];
+    readonly changedLabels: readonly string[];
     readonly isSingleLabel: boolean;
     readonly zeroAfter: boolean;
     readonly survived: boolean | null;
@@ -187,10 +188,41 @@ describe('authoring scorecard', () => {
     expect(card.edit.present).toBe(true);
     expect(card.edit.changedLeaves).toBe(1);
     expect(card.edit.changedPaths).toEqual(['details[0].title[0]']);
+    expect(card.edit.changedLabels).toEqual(['details[0].title']);
     expect(card.edit.isSingleLabel).toBe(true);
     expect(card.edit.zeroAfter).toBe(false);
     expect(card.edit.survived).toBe(false);
     expect(card.edit.diagnostics).toEqual({ 'text.overflow': 1 });
+  });
+
+  test('a replaced label array is one label and two changed labels are not a single edit', () => {
+    const dir = runDir('labels');
+    const base = detailedDocument('MoE layer');
+    record(dir, base);
+    const one = detailedDocument('MoE layer');
+    one.main = [{ kind: 'operation', id: 'out', role: 'io', label: ['Output', 'projection', 'layer'] }];
+    record(dir, one, 'edit');
+    const card = score(dir);
+    expect(card.edit.changedLeaves).toBe(2);
+    expect(card.edit.changedLabels).toEqual(['main[0].label']);
+    expect(card.edit.isSingleLabel).toBe(true);
+    const two = detailedDocument('MoE layer');
+    two.main = [{ kind: 'operation', id: 'out', role: 'io', label: ['Output', 'projection', 'layer'] }];
+    two.details = [{
+      kind: 'detail', id: 'detail', anchor: 'out', tone: 'accent', title: ['MoE', 'layer'],
+      body: {
+        kind: 'swiglu',
+        id: 'body',
+        input: { id: 'body-in', label: ['In'] },
+        activation: { id: 'body-activation', label: ['Activation'] },
+        gate: { id: 'body-gate', label: ['Gate'] },
+        output: { id: 'body-out', label: ['Out'] },
+      },
+    }];
+    record(dir, two, 'edit');
+    const both = score(dir);
+    expect(both.edit.changedLabels).toEqual(['details[0].title', 'main[0].label']);
+    expect(both.edit.isSingleLabel).toBe(false);
   });
 
   test('a script variant cannot re-derive diagnostics and counts script geometry', () => {

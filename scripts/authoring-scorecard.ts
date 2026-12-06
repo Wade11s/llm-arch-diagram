@@ -73,6 +73,7 @@ interface Scorecard {
     readonly present: boolean;
     readonly changedLeaves: number;
     readonly changedPaths: readonly string[];
+    readonly changedLabels: readonly string[];
     readonly isSingleLabel: boolean;
     readonly zeroAfter: boolean;
     readonly survived: boolean | null;
@@ -95,7 +96,7 @@ const GEOMETRIC_KEYS = new Set([
 ]);
 
 const SCRIPT_KEYS = ['x', 'y', 'width', 'height', 'left', 'top'] as const;
-const LABEL_PATH = /(?:^|\.)(label|text|bullets|title)\[\d+\](?:\[\d+\])*$/;
+const LABEL_GROUP = /(?:^|\.)(?:label|text|title|bullets\[\d+\])(?=(?:\[\d+\]|\.(?:em|br))*$)/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -510,6 +511,7 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     present: boolean;
     changedLeaves: number;
     changedPaths: readonly string[];
+    changedLabels: readonly string[];
     isSingleLabel: boolean;
     zeroAfter: boolean;
     survived: boolean | null;
@@ -518,6 +520,7 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     present: lastAuthor !== undefined && lastEdit !== undefined,
     changedLeaves: 0,
     changedPaths: [],
+    changedLabels: [],
     isSingleLabel: false,
     zeroAfter: false,
     survived: null,
@@ -531,12 +534,13 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     missing('edit: a submitted document is not readable JSON');
   } else {
     const paths = diffLeaves(lastAuthor.input, lastEdit.input);
-    const path = paths[0] ?? '';
-    const changed = paths.length === 1 && isSingleLabelLeaf(lastAuthor.input, lastEdit.input, path);
+    const groups = new Set(paths.map(labelGroup));
+    const changed = paths.length > 0 && groups.size === 1 && !groups.has(null);
     const editDiagnostics = lastEditDerived?.diagnostics ?? [];
     const zeroAfter = lastEditDerived !== undefined && lastEditDerived.doc !== null && editDiagnostics.length === 0;
     edit.changedLeaves = paths.length;
     edit.changedPaths = paths;
+    edit.changedLabels = [...groups].filter((group): group is string => group !== null).sort();
     edit.isSingleLabel = changed;
     edit.zeroAfter = zeroAfter;
     edit.survived = changed && zeroAfter;
@@ -575,13 +579,9 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   };
 }
 
-function isSingleLabelLeaf(before: unknown, after: unknown, path: string): boolean {
-  const left = new Map<string, unknown>();
-  const right = new Map<string, unknown>();
-  leaves(before, '', left);
-  leaves(after, '', right);
-  const value = right.has(path) ? right.get(path) : left.get(path);
-  return typeof value === 'string' && LABEL_PATH.test(path);
+function labelGroup(path: string): string | null {
+  const match = LABEL_GROUP.exec(path);
+  return match === null ? null : path.slice(0, match.index + match[0].length);
 }
 
 function diagnosticsTotal(scorecard: Scorecard): number {
