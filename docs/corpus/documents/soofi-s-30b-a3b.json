@@ -1,0 +1,216 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "soofi-s-30b-a3b",
+  "title": [
+    "Soofi S (30B-A3B)"
+  ],
+  "palette": {
+    "title": "#006c65",
+    "accent": "#2a739d",
+    "repeat": "#ff968d"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "1"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-2",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention",
+              "role": "attention",
+              "label": [
+                "Attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-2",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-3",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-3",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-4",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-2",
+              "role": "attention",
+              "label": [
+                "Attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-4",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-5",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-5",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-6",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-6",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "mamba-2-7",
+      "role": "generic",
+      "label": [
+        "Mamba-2"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "moe-layer",
+      "anchor": "mamba-2-6",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "moe-layer-body",
+        "router": {
+          "id": "moe-layer-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "moe-layer-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "moe-layer-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "128"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "moe",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Soofi S ",
+        {
+          "em": "(30B-A3B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "mamba-2-5",
+      "position": "right",
+      "text": [
+        "128"
+      ]
+    }
+  ]
+}

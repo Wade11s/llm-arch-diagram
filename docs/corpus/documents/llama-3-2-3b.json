@@ -1,0 +1,200 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "llama-3-2-3b",
+  "title": [
+    "Llama 3.2 (3B)"
+  ],
+  "palette": {
+    "title": "#d31876",
+    "accent": "#d31876",
+    "repeat": "#d4acc0"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "28"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "feed-forward",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "masked-grouped-queryatte",
+                  "role": "attention",
+                  "label": [
+                    "Masked grouped-queryattention"
+                  ],
+                  "side": {
+                    "id": "masked-grouped-queryatte-2",
+                    "label": [
+                      "RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "rmsnorm-2",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Llama ",
+        {
+          "em": "3.2"
+        },
+        " ",
+        {
+          "em": "(3B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Vocabulary size of 1",
+        {
+          "em": "28"
+        },
+        "k"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "rmsnorm-2",
+      "position": "right",
+      "text": [
+        "RMSNorm 2"
+      ]
+    }
+  ]
+}

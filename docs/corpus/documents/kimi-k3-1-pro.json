@@ -1,0 +1,242 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "kimi-k3-1-pro",
+  "title": [
+    "Kimi K3.1 Pro (2.8T)"
+  ],
+  "palette": {
+    "title": "#148070",
+    "accent": "#148070",
+    "repeat": "#ff95ca"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-block-attnres",
+          "role": "generic",
+          "label": [
+            "Final Block AttnRes"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "93"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "ffn-latentmoe",
+                  "role": "moe",
+                  "label": [
+                    "FFN / LatentMoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "kimi-delta-attn-orgated",
+                  "role": "generic",
+                  "label": [
+                    "Kimi Delta Attn orGated sparse…"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "8-attnres-blocks7-12",
+          "role": "generic",
+          "label": [
+            "8 AttnRes blocks7 × 12 layers +…"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "gated-deepseek-sparse",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "gated-deepseek-sparse-bo",
+        "input": {
+          "id": "gated-deepseek-sparse-in",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "gated-deepseek-sparse-ac",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "gated-deepseek-sparse-ga",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "gated-deepseek-sparse-ou",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "kimi-delta-attention",
+      "anchor": "ffn-latentmoe",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "kimi-delta-attention-bod",
+        "input": {
+          "id": "kimi-delta-attention-inp",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "kimi-delta-attention-act",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "kimi-delta-attention-gat",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "kimi-delta-attention-out",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Kimi ",
+        {
+          "em": "K3.1"
+        },
+        " Pro ",
+        {
+          "em": "(2.8T)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "ffn-latentmoe",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "FFN / MoE sublayer"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "rmsnorm-2",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Currentgroup sum"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "kimi-delta-attn-orgated",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Attn sublayer"
+      ]
+    }
+  ]
+}

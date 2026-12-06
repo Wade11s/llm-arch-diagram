@@ -1,0 +1,160 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "gpt-2-xl-1-5b",
+  "title": [
+    "GPT-2 XL (1.5B)"
+  ],
+  "palette": {
+    "title": "#0476ba",
+    "accent": "#0476ba",
+    "repeat": "#96b4ca"
+  },
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-layernorm",
+          "role": "norm",
+          "label": [
+            "Final LayerNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "48"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "dropout",
+                  "role": "generic",
+                  "label": [
+                    "Dropout"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "feed-forward",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "layernorm-2",
+                  "role": "norm",
+                  "label": [
+                    "LayerNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "dropout-2",
+                  "role": "generic",
+                  "label": [
+                    "Dropout"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "masked-multi-headattenti",
+                  "role": "attention",
+                  "label": [
+                    "Masked multi-headattention"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "layernorm-1",
+                  "role": "norm",
+                  "label": [
+                    "LayerNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "dropout-3",
+          "role": "generic",
+          "label": [
+            "Dropout"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "positional-embedding",
+          "role": "embedding",
+          "label": [
+            "Positional embedding layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "layernorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "48×"
+        }
+      ]
+    }
+  ]
+}

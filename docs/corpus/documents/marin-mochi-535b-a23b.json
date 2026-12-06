@@ -1,0 +1,114 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "marin-mochi-535b-a23b",
+  "title": [
+    "Marin Mochi (535B-A23B…"
+  ],
+  "palette": {
+    "title": "#006c65",
+    "accent": "#006c65",
+    "repeat": "#d5d5d5"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "grugmoe-base-model",
+      "role": "moe",
+      "label": [
+        "GrugMoE base model"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "rmsnorm-gate",
+          "role": "norm",
+          "label": [
+            "RMSNorm + gate"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "48"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "shortconv",
+              "role": "generic",
+              "label": [
+                "ShortConv"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latent-moe",
+              "role": "moe",
+              "label": [
+                "Latent MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "shortconv-2",
+              "role": "generic",
+              "label": [
+                "ShortConv"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "3-1-local-global",
+              "role": "generic",
+              "label": [
+                "3:1 local / global"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gqa-xsa",
+              "role": "attention",
+              "label": [
+                "GQA + XSA"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "rmsnorm-gate-2",
+          "role": "norm",
+          "label": [
+            "RMSNorm + gate"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [],
+  "notes": []
+}

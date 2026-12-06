@@ -1,0 +1,183 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "antares-1b",
+  "title": [
+    "Antares-1B"
+  ],
+  "palette": {
+    "title": "#0f5ef7",
+    "accent": "#0f5ef7",
+    "repeat": "#6390e8"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "antares-1b-2",
+      "role": "generic",
+      "label": [
+        {
+          "em": "Antares-1B"
+        }
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "40"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "feed-forward",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "grouped-queryattention",
+                  "role": "attention",
+                  "label": [
+                    "Grouped-queryattention"
+                  ],
+                  "side": {
+                    "id": "grouped-queryattention-s",
+                    "label": [
+                      "RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "feed-forward",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "pre-rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "40"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

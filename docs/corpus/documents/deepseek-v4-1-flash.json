@@ -1,0 +1,238 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "deepseek-v4-1-flash",
+  "title": [
+    "DeepSeek-V4.1-Flash…"
+  ],
+  "palette": {
+    "title": "#2795ff",
+    "accent": "#111111",
+    "repeat": "#71a3d5"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-pre-mix-4-to-1",
+          "role": "generic",
+          "label": [
+            "Final pre-mix (4 to 1)"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              "×2"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "decoder-2",
+              "role": "generic",
+              "label": [
+                "Decoder"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "csa2-1-reuse",
+              "role": "generic",
+              "label": [
+                "CSA2(1, Reuse)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-2",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "csa2-1-reindex",
+              "role": "generic",
+              "label": [
+                "CSA2(1, Reindex)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-3",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "csa2-1-reuse-2",
+              "role": "generic",
+              "label": [
+                "CSA2(1, Reuse)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe-4",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "csa2-1-full",
+              "role": "generic",
+              "label": [
+                "CSA2(1, Full)"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "hierarchical-sparse",
+          "role": "generic",
+          "label": [
+            "Hierarchical sparse indexer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "candidate-pool",
+          "role": "generic",
+          "label": [
+            "Candidate pool"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-pre-mix-4-to-1",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "moe-layer",
+      "anchor": "decoder-2",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "moe-layer-body",
+        "router": {
+          "id": "moe-layer-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "moe-layer-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "moe-layer-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "384"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "final-pre-mix-4-to-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "CSA2(ratio,"
+        },
+        " mode)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "csa2-1-full",
+      "position": "right",
+      "text": [
+        "Single-Pass mHC"
+      ]
+    }
+  ]
+}

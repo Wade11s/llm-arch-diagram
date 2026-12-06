@@ -1,0 +1,193 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "kimi-linear-48b-a3b",
+  "title": [
+    "Kimi Linear (48B-A3B)"
+  ],
+  "palette": {
+    "title": "#0690ee",
+    "accent": "#111111",
+    "repeat": "#f57870"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "27"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "kimi-delta-attn",
+              "role": "attention",
+              "label": [
+                "Kimi Delta Attn orMulti-head…"
+              ],
+              "side": {
+                "id": "kimi-delta-attn-2",
+                "label": [
+                  "NoPE(in MLA layers…"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "tokenized-text",
+          "role": "io",
+          "label": [
+            "Tokenized text"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "kimi-delta-attention",
+      "anchor": "kimi-delta-attn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "kimi-delta-attention-bod",
+        "input": {
+          "id": "kimi-delta-attention-inp",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "kimi-delta-attention-act",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "kimi-delta-attention-gat",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "kimi-delta-attention-out",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Kimi Linear ",
+        {
+          "em": "(48B-A3B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Native context"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "27"
+        },
+        " ×"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "token-embedding-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "1M tokens"
+      ]
+    }
+  ]
+}

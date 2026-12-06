@@ -1,0 +1,218 @@
+{
+  "schema": "llm-arch-diagram.corpus-parity/1",
+  "method": "Both images are compared at the reference canvas size. referenceVsOriginal is the reference HTML against the webp ground truth. currentVsOriginal is this library against the same webp. pass means current is within epsilon of the reference reconstruction.",
+  "epsilon": 0,
+  "count": 19,
+  "passing": 0,
+  "samples": [
+    {
+      "slug": "deepseek-v4-1-flash",
+      "referenceVsOriginal": 0.847537,
+      "currentVsOriginal": 0.808582,
+      "currentVsReference": 0.818658,
+      "delta": -0.03895499999999996,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/deepseek-v4-1-flash/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/deepseek-v4-1-flash/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/deepseek-v4-1-flash/current-normalized.png"
+    },
+    {
+      "slug": "ernie-5-5-flash-base",
+      "referenceVsOriginal": 0.865701,
+      "currentVsOriginal": 0.84941,
+      "currentVsReference": 0.86086,
+      "delta": -0.016291000000000055,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/ernie-5-5-flash-base/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/ernie-5-5-flash-base/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/ernie-5-5-flash-base/current-normalized.png"
+    },
+    {
+      "slug": "gemma-3-270m",
+      "referenceVsOriginal": 0.9227216,
+      "currentVsOriginal": 0.89622,
+      "currentVsReference": 0.899302,
+      "delta": -0.026501600000000014,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/gemma-3-270m/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/gemma-3-270m/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/gemma-3-270m/current-normalized.png"
+    },
+    {
+      "slug": "gemma-4-26b-a4b",
+      "referenceVsOriginal": 0.897938,
+      "currentVsOriginal": 0.879556,
+      "currentVsReference": 0.885382,
+      "delta": -0.01838200000000001,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/gemma-4-26b-a4b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/gemma-4-26b-a4b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/gemma-4-26b-a4b/current-normalized.png"
+    },
+    {
+      "slug": "glm-4-5-355b",
+      "referenceVsOriginal": 0.888669,
+      "currentVsOriginal": 0.869602,
+      "currentVsReference": 0.877968,
+      "delta": -0.019067000000000056,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/glm-4-5-355b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/glm-4-5-355b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/glm-4-5-355b/current-normalized.png"
+    },
+    {
+      "slug": "glm-5-3-flash",
+      "referenceVsOriginal": 0.876526,
+      "currentVsOriginal": 0.853721,
+      "currentVsReference": 0.860026,
+      "delta": -0.022805000000000075,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/glm-5-3-flash/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/glm-5-3-flash/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/glm-5-3-flash/current-normalized.png"
+    },
+    {
+      "slug": "gpt-oss-20b",
+      "referenceVsOriginal": 0.9061842,
+      "currentVsOriginal": 0.880229,
+      "currentVsReference": 0.88405,
+      "delta": -0.025955199999999956,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/gpt-oss-20b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/gpt-oss-20b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/gpt-oss-20b/current-normalized.png"
+    },
+    {
+      "slug": "inkling",
+      "referenceVsOriginal": 0.877189,
+      "currentVsOriginal": 0.853082,
+      "currentVsReference": 0.859904,
+      "delta": -0.02410699999999999,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/inkling/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/inkling/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/inkling/current-normalized.png"
+    },
+    {
+      "slug": "inkling-2-small",
+      "referenceVsOriginal": 0.868311,
+      "currentVsOriginal": 0.8439570000000001,
+      "currentVsReference": 0.855478,
+      "delta": -0.024353999999999987,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/inkling-2-small/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/inkling-2-small/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/inkling-2-small/current-normalized.png"
+    },
+    {
+      "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
+      "referenceVsOriginal": 0.9150567000000001,
+      "currentVsOriginal": 0.8631139999999999,
+      "currentVsReference": 0.865247,
+      "delta": -0.05194270000000012,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/jetbrains-mellum2-thinking-12b-a2-5b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/jetbrains-mellum2-thinking-12b-a2-5b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/jetbrains-mellum2-thinking-12b-a2-5b/current-normalized.png"
+    },
+    {
+      "slug": "laguna-xs-2",
+      "referenceVsOriginal": 0.887409,
+      "currentVsOriginal": 0.851523,
+      "currentVsReference": 0.861775,
+      "delta": -0.035885999999999973,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/laguna-xs-2/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/laguna-xs-2/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/laguna-xs-2/current-normalized.png"
+    },
+    {
+      "slug": "lfm2-5-8b-a1b",
+      "referenceVsOriginal": 0.9097834,
+      "currentVsOriginal": 0.86423,
+      "currentVsReference": 0.870599,
+      "delta": -0.045553399999999966,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/lfm2-5-8b-a1b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/lfm2-5-8b-a1b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/lfm2-5-8b-a1b/current-normalized.png"
+    },
+    {
+      "slug": "longcat-2-5-1-6t-a48b",
+      "referenceVsOriginal": 0.892952,
+      "currentVsOriginal": 0.856607,
+      "currentVsReference": 0.862283,
+      "delta": -0.03634499999999996,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/longcat-2-5-1-6t-a48b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/longcat-2-5-1-6t-a48b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/longcat-2-5-1-6t-a48b/current-normalized.png"
+    },
+    {
+      "slug": "marin-mochi-535b-a23b",
+      "referenceVsOriginal": 0.865572,
+      "currentVsOriginal": 0.852017,
+      "currentVsReference": 0.862448,
+      "delta": -0.013554999999999984,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/marin-mochi-535b-a23b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/marin-mochi-535b-a23b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/marin-mochi-535b-a23b/current-normalized.png"
+    },
+    {
+      "slug": "nemotron-3-ultra-550b-a55b",
+      "referenceVsOriginal": 0.889424,
+      "currentVsOriginal": 0.8567089999999999,
+      "currentVsReference": 0.866383,
+      "delta": -0.03271500000000005,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/nemotron-3-ultra-550b-a55b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/nemotron-3-ultra-550b-a55b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/nemotron-3-ultra-550b-a55b/current-normalized.png"
+    },
+    {
+      "slug": "north-mini-code-30b-a3b",
+      "referenceVsOriginal": 0.883887,
+      "currentVsOriginal": 0.861781,
+      "currentVsReference": 0.865403,
+      "delta": -0.02210599999999996,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/north-mini-code-30b-a3b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/north-mini-code-30b-a3b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/north-mini-code-30b-a3b/current-normalized.png"
+    },
+    {
+      "slug": "recursive-flint-40b-a2-5b",
+      "referenceVsOriginal": 0.885522,
+      "currentVsOriginal": 0.870436,
+      "currentVsReference": 0.871843,
+      "delta": -0.015086000000000044,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/recursive-flint-40b-a2-5b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/recursive-flint-40b-a2-5b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/recursive-flint-40b-a2-5b/current-normalized.png"
+    },
+    {
+      "slug": "solar-open-2",
+      "referenceVsOriginal": 0.8979779999999999,
+      "currentVsOriginal": 0.865548,
+      "currentVsReference": 0.873864,
+      "delta": -0.03242999999999996,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/solar-open-2/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/solar-open-2/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/solar-open-2/current-normalized.png"
+    },
+    {
+      "slug": "zaya1-8b",
+      "referenceVsOriginal": 0.893544,
+      "currentVsOriginal": 0.867675,
+      "currentVsReference": 0.8701909999999999,
+      "delta": -0.02586900000000003,
+      "pass": false,
+      "referencePng": "../corpus-noise-floor/zaya1-8b/reference.png",
+      "originalPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/zaya1-8b/reference.png",
+      "currentPng": "/Users/hwj/Desktop/SI/llm-arch-diagram/.pstack/corpus-census/parity-reps/zaya1-8b/current-normalized.png"
+    }
+  ]
+}

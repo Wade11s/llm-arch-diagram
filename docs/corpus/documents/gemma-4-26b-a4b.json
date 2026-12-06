@@ -1,0 +1,177 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "gemma-4-26b-a4b",
+  "title": [
+    "Gemma 4 (26B-A4B)"
+  ],
+  "palette": {
+    "title": "#3b77f4",
+    "accent": "#3b77f4",
+    "repeat": "#3b77f4"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "gemma-4-26b-a4b-2",
+      "role": "generic",
+      "label": [
+        "Gemma 4 (26B-A4B)"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "30"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "5-1-local-global",
+              "role": "generic",
+              "label": [
+                "5:1 (local:global)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "sliding-window-and",
+              "role": "generic",
+              "label": [
+                "sliding window and"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gqa",
+              "role": "attention",
+              "label": [
+                "GQA"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "704",
+      "anchor": "pre-rmsnorm-1",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "704-body",
+        "router": {
+          "id": "704-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "704-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "704"
+        },
+        "routed": {
+          "id": "704-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "128"
+        }
+      }
+    }
+  ],
+  "notes": []
+}

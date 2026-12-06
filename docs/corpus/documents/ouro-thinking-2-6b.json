@@ -1,0 +1,190 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "ouro-thinking-2-6b",
+  "title": [
+    "Ouro-Thinking (2.6B)"
+  ],
+  "palette": {
+    "title": "#007f00",
+    "accent": "#007f00",
+    "repeat": "#d5d5d5"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "48"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "feed-forward",
+              "role": "ffn",
+              "label": [
+                "Feed forward"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "multi-head-attention",
+              "role": "attention",
+              "label": [
+                "Multi-head attention"
+              ],
+              "side": {
+                "id": "multi-head-attention-sid",
+                "label": [
+                  "RoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "pre-rmsnorm-2",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Ouro-Thinking ",
+        {
+          "em": "(2.6B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "pre-rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "48"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

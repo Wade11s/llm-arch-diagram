@@ -1,0 +1,240 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "tencent-hy4-preview-770b-a49b",
+  "title": [
+    "Tencent Hy4-preview…"
+  ],
+  "palette": {
+    "title": "#1a89fe",
+    "accent": "#b51800",
+    "repeat": "#00a1ff"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "mtp-prediction-layer-2",
+      "role": "generic",
+      "label": [
+        "(MTP prediction layer omitted)"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "linear-output-layer-2",
+      "role": "generic",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "78"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "mtp-prediction-layer",
+              "role": "generic",
+              "label": [
+                "(MTP prediction layer omitted)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "linear-output-layer",
+              "role": "generic",
+              "label": [
+                "Linear output layer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "final-rmsnorm",
+              "role": "norm",
+              "label": [
+                "Final RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "final-ihc-head",
+              "role": "generic",
+              "label": [
+                "Final iHC Head"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ihc-write",
+              "role": "generic",
+              "label": [
+                "iHC Write"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ihc-read",
+              "role": "generic",
+              "label": [
+                "iHC Read"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ihc-write-2",
+              "role": "generic",
+              "label": [
+                "iHC Write"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-multi-head",
+              "role": "attention",
+              "label": [
+                "Gated multi-head latentattention…"
+              ],
+              "side": {
+                "id": "gated-multi-head-2",
+                "label": [
+                  "Partial RoPE(RoPE…"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ihc-read-2",
+              "role": "generic",
+              "label": [
+                "iHC Read"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "token-embedding-layer",
+              "role": "embedding",
+              "label": [
+                "Token embedding layer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "tokenized-text",
+              "role": "io",
+              "label": [
+                "Tokenized text"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "sample-input-text",
+              "role": "io",
+              "label": [
+                "Sample input text"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "ihc-read-3",
+      "role": "generic",
+      "label": [
+        "iHC Read"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "token-embedding-layer-2",
+      "role": "embedding",
+      "label": [
+        "Token embedding layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text-2",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "sample-input-text-2",
+      "role": "io",
+      "label": [
+        "Sample input text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Tencent Hy4-preview (770B)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "ihc-read-2",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "78"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

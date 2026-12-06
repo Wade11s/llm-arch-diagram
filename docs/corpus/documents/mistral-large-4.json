@@ -1,0 +1,212 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "mistral-large-4",
+  "title": [
+    "Mistral Large 4…"
+  ],
+  "palette": {
+    "title": "#f27200",
+    "accent": "#000000",
+    "repeat": "#e4a166"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "vision-encoder-and",
+      "role": "generic",
+      "label": [
+        "(Vision encoder and DSpark…"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "72"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "moe-expert-swiglu",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "moe-expert-swiglu-body",
+        "router": {
+          "id": "moe-expert-swiglu-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "moe-expert-swiglu-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "moe-expert-swiglu-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "128"
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "detail-2",
+      "anchor": "token-embedding-layer",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "detail-2-body",
+        "router": {
+          "id": "detail-2-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "detail-2-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "detail-2-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "128"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "rmsnorm-1",
+      "position": "right",
+      "text": [
+        "128"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "72"
+        },
+        " ×"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "token-embedding-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Resource savings:"
+      ]
+    }
+  ]
+}

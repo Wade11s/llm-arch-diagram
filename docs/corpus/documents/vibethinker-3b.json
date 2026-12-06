@@ -1,0 +1,170 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "vibethinker-3b",
+  "title": [
+    "VibeThinker-3B"
+  ],
+  "palette": {
+    "title": "#00a2ff",
+    "accent": "#000000",
+    "repeat": "#56c1ff"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "36"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "feed-forward",
+              "role": "ffn",
+              "label": [
+                "Feed forward"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "grouped-queryattention",
+              "role": "attention",
+              "label": [
+                "Grouped-queryattention (GQA)"
+              ],
+              "side": {
+                "id": "grouped-queryattention-2",
+                "label": [
+                  "RoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "feed-forward",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "grouped-queryattention",
+      "position": "right",
+      "text": [
+        "Grouped-queryattention (GQA)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "36"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

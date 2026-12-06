@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Laguna S 2.1 (118B-A8B)</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --atlas-doc-title: #4BB000;
+        --atlas-doc-accent: #3F9800;
+        --atlas-doc-repeat: #9DCC74;
+        --atlas-ink: #000000;
+        --atlas-surface: #ffffff;
+        --atlas-muted: #F1F4F7;
+        --atlas-on-fill: #FFFFFF;
+        --atlas-panel: #D5D5D5;
+        --atlas-dark: #5E5E5E;
+        --atlas-stroke: 5px;
+        --atlas-font: -apple-system, "Helvetica Neue", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--atlas-surface); }
+      body { color: var(--atlas-ink); font-family: var(--atlas-font); }
+      .atlas {
+        position: relative;
+        background: var(--atlas-surface);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .atlas-wires {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        overflow: visible;
+      }
+      .atlas-node {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+      }
+      .atlas-runs { display: block; white-space: nowrap; }
+      .atlas-node em { font-style: normal; font-weight: inherit; color: var(--atlas-doc-accent); }
+      .atlas-box {
+        justify-content: center;
+        text-align: center;
+        border: var(--atlas-stroke) solid var(--atlas-ink);
+      }
+      .atlas-box--plain { background: var(--atlas-surface); color: var(--atlas-ink); }
+      .atlas-box--muted { background: var(--atlas-panel); color: var(--atlas-ink); }
+      .atlas-box--dark { background: var(--atlas-dark); color: var(--atlas-on-fill); }
+      .atlas-box--accent {
+        background: var(--atlas-surface);
+        color: var(--atlas-doc-accent);
+        border-color: var(--atlas-doc-accent);
+      }
+      .atlas-panel {
+        z-index: 0;
+        border-style: solid;
+        border-color: var(--atlas-ink);
+      }
+      .atlas-panel--outer { background: var(--atlas-panel); }
+      .atlas-panel--repeat { background: var(--atlas-doc-repeat); }
+      .atlas-operator {
+        justify-content: center;
+        line-height: 1;
+        border: var(--atlas-stroke) solid var(--atlas-ink);
+        border-radius: 999px;
+        background: var(--atlas-surface);
+        color: var(--atlas-ink);
+      }
+      .atlas-badge {
+        justify-content: center;
+        border-radius: var(--atlas-radius-badge);
+        color: var(--atlas-on-fill);
+        line-height: 1;
+      }
+      .atlas-badge--ink { background: var(--atlas-ink); }
+      .atlas-badge--accent { background: var(--atlas-doc-accent); }
+      .atlas-text { display: block; }
+      .atlas-text--ink { color: var(--atlas-ink); }
+      .atlas-text--muted { color: var(--atlas-muted); }
+      .atlas-text--accent { color: var(--atlas-doc-accent); }
+      .atlas-text--accent em { color: inherit; }
+      .atlas-text--title { color: var(--atlas-doc-title); }
+      .atlas-text--title em { color: inherit; }
+      .atlas-note { display: block; white-space: nowrap; }
+      .atlas-bullet { display: block; white-space: nowrap; }
+      .atlas-ellipsis { justify-content: flex-start; }
+      .atlas-ellipsis i { display: block; background: var(--atlas-ink); }
+      .atlas-brace { align-items: flex-start; justify-content: flex-start; color: var(--atlas-ink); }
+      .atlas-brace svg { display: block; }
+      .atlas-wire { fill: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-width: var(--atlas-stroke); }
+      .atlas-wire--flow,
+      .atlas-wire--residual,
+      .atlas-wire--side { stroke: var(--atlas-ink); }
+      .atlas-wire--detail,
+      .atlas-wire--note { stroke: var(--atlas-ink); stroke-dasharray: 8 10; }
+      .atlas-wire--accent { stroke: var(--atlas-doc-accent); }
+    </style>
+  </head>
+  <body>
+    <main class="atlas" style="width: 2000px; height: 1950px" data-spec="llm-arch-diagram/2">
+      <svg class="atlas-wires" xmlns="http://www.w3.org/2000/svg" width="2000" height="1950" viewBox="0 0 2000 1950" role="presentation" aria-hidden="true"><defs><marker id="atlas-arrow-ink" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="21" markerHeight="21" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 0 L 20 10 L 0 20 Z" fill="#000000" /></marker></defs><rect data-key="ffn-detail" data-id="ffn-detail" data-kind="detail" x="1406" y="250" width="574" height="450" rx="40" fill="#D5D5D5" stroke="#000000" stroke-width="5" stroke-dasharray="13 10" stroke-linecap="butt" stroke-linejoin="miter" /><rect data-key="moe-detail" data-id="moe-detail" data-kind="detail" x="1328" y="760" width="652" height="698" rx="40" fill="none" stroke="#3F9800" stroke-width="5" stroke-dasharray="13 11" stroke-linecap="butt" stroke-linejoin="miter" /><path class="atlas-wire atlas-wire--flow" data-from="norm-final" data-to="out" d="M 760 373 L 760 313" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="moe" data-to="ffn-res#plus" d="M 760 649 L 760 589" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="norm2" data-to="moe" d="M 760 770 L 760 710" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--side" data-from="qk-norm" data-to="attn" d="M 416 1141 L 480 1141" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="attn" data-to="attn-res#plus" d="M 760 1056 L 760 996" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="norm1" data-to="attn" d="M 760 1286 L 760 1226" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="attn-res" data-to="ffn-res" d="M 760 935 L 760 835" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="layers" data-to="norm-final" d="M 760 528 L 760 438" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="embed" data-to="layers" d="M 760 1591 L 760 1351" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="tokenized" data-to="embed" d="M 760 1719 L 760 1659" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="out" data-to="laguna-s-2-1#output" d="M 760 250 L 760 180" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="laguna-s-2-1#entrance" data-to="tokenized" d="M 760 1870 L 760 1782" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="ffn-in" data-to="ffn-activation" d="M 1574 592 L 1574 508" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="ffn-activation" data-to="ffn-out" d="M 1574 442 L 1574 358" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="ffn-gate" data-to="ffn-body#multiply" d="M 1835 442 L 1835 400 L 1732 400" /><path class="atlas-wire atlas-wire--flow" data-from="ffn-body#multiply" data-to="ffn-activation" d="M 1678 400 L 1574 400" /><path class="atlas-wire atlas-wire--flow" data-from="router" data-to="shared-expert" d="M 1654 1264 L 1472 1090" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="shared-expert" data-to="moe-body#sum" d="M 1472 1030 L 1654 921" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="router" data-to="routed-expert" d="M 1654 1264 L 1836 1090" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="routed-expert" data-to="moe-body#sum" d="M 1836 1030 L 1654 921" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="moe-body#sum" data-to="moe-body#output" d="M 1654 860 L 1654 790" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--flow" data-from="moe-body#input" data-to="router" d="M 1654 1400 L 1654 1330" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--detail" data-from="moe" data-to="ffn-detail" d="M 887 679 L 1406 475" /><path class="atlas-wire atlas-wire--detail atlas-wire--accent" data-from="layers" data-to="moe-detail" d="M 1151 959 L 1328 1109" /><path class="atlas-wire atlas-wire--note" data-from="n-expert" data-to="moe-detail" d="M 1654 1498 L 1654 1458" /><path class="atlas-wire atlas-wire--note" data-from="n-savings" data-to="moe-detail" d="M 1856 1662 L 1856 1458" /><path class="atlas-wire atlas-wire--note" data-from="n-vocab" data-to="out" d="M 951 361 L 911 313" /><path class="atlas-wire atlas-wire--note" data-from="n-yarn" data-to="attn" d="M 329 1274 L 480 1226" /><path class="atlas-wire atlas-wire--note" data-from="n-dense" data-to="norm1" d="M 365 1526 L 633 1351" /><path class="atlas-wire atlas-wire--note" data-from="n-embed" data-to="embed" d="M 527 1707 L 567 1659" /><path class="atlas-wire atlas-wire--residual" data-from="ffn-res" data-to="ffn-res#plus" d="M 760 885 L 1106 885 L 1106 558 L 791 558" marker-end="url(#atlas-arrow-ink)" /><path class="atlas-wire atlas-wire--residual" data-from="attn-res" data-to="attn-res#plus" d="M 760 1396 L 1106 1396 L 1106 965 L 791 965" marker-end="url(#atlas-arrow-ink)" /></svg>
+      <div class="atlas-node atlas-panel atlas-panel--repeat" data-key="layers" data-id="layers" data-kind="stack" style="left: 369px; top: 478px; width: 782px; height: 963px; border-width: 5px; border-radius: 65px"></div>
+      <div class="atlas-node atlas-text atlas-text--title atlas-align--center" data-key="laguna-s-2-1#title" data-id="laguna-s-2-1" data-kind="decoration" style="left: 128px; top: 0px; width: 1264px; height: 134px; font-size: 105px; font-weight: 700; line-height: 134px; text-align: center"><span class="atlas-runs">Laguna S 2.1 (<em>118B-A8B</em>)</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="out" data-id="out" data-kind="operation" style="left: 609px; top: 250px; width: 302px; height: 63px; font-size: 34px; font-weight: 400; line-height: 34px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">Linear output layer</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="norm-final" data-id="norm-final" data-kind="operation" style="left: 631px; top: 373px; width: 259px; height: 65px; font-size: 34px; font-weight: 400; line-height: 34px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">Final RMSNorm</span></div>
+      <div class="atlas-node atlas-operator" data-key="ffn-res#plus" data-id="ffn-res" data-kind="residual" style="left: 730px; top: 528px; width: 61px; height: 61px; font-size: 44px; font-weight: 400"><span class="atlas-operator-glyph" style="transform: translate(0px, -5px)">+</span></div>
+      <div class="atlas-node atlas-box atlas-box--muted" data-key="moe" data-id="moe" data-kind="operation" style="left: 633px; top: 649px; width: 254px; height: 61px; font-size: 32px; font-weight: 400; line-height: 32px; padding-inline: 20px; border-radius: 30px"><span class="atlas-runs">MoE</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="norm2" data-id="norm2" data-kind="operation" style="left: 633px; top: 770px; width: 254px; height: 65px; font-size: 34px; font-weight: 400; line-height: 34px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">RMSNorm 2</span></div>
+      <div class="atlas-node atlas-operator" data-key="attn-res#plus" data-id="attn-res" data-kind="residual" style="left: 730px; top: 935px; width: 61px; height: 61px; font-size: 44px; font-weight: 400"><span class="atlas-operator-glyph" style="transform: translate(0px, -5px)">+</span></div>
+      <div class="atlas-node atlas-box atlas-box--dark" data-key="attn" data-id="attn" data-kind="operation" style="left: 480px; top: 1056px; width: 561px; height: 170px; font-size: 34px; font-weight: 400; line-height: 40px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">Grouped-query attention (GQA)<br>+<br>Sliding window attention (SWA), 3:1</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="qk-norm" data-id="qk-norm" data-kind="operation" style="left: 191px; top: 1108px; width: 225px; height: 65px; font-size: 34px; font-weight: 400; line-height: 34px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">QK-Norm</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="norm1" data-id="norm1" data-kind="operation" style="left: 633px; top: 1286px; width: 254px; height: 65px; font-size: 34px; font-weight: 400; line-height: 34px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">RMSNorm 1</span></div>
+      <div class="atlas-node atlas-text atlas-text--ink atlas-align--start" data-key="layers#count" data-id="layers" data-kind="decoration" style="left: 256px; top: 1425px; width: 100px; height: 53px; font-size: 44px; font-weight: 700; line-height: 53px"><span class="atlas-runs"><em>48 ×</em></span></div>
+      <div class="atlas-node atlas-brace" data-key="layers#brace" data-id="layers" data-kind="decoration" style="left: 339px; top: 1366px; width: 75px; height: 102px"><svg xmlns="http://www.w3.org/2000/svg" width="74.8" height="102.3" viewBox="0 0 98 134" aria-hidden="true"><path d="M 84.17 133.17 C 89.26 131.88 98.00 127.17 98.00 125.73 C 98.00 124.72 97.07 124.57 94.72 125.23 C 88.50 126.96 83.30 126.08 79.11 122.59 C 76.03 120.03 75.33 119.07 64.70 102.64 C 53.25 84.96 52.19 83.52 48.54 80.93 C 45.06 78.45 39.72 77.85 34.77 79.38 C 32.33 80.13 31.83 79.38 33.43 77.38 C 37.67 72.07 38.82 66.79 36.90 61.44 C 35.58 57.77 34.59 56.11 24.62 40.70 C 20.53 34.38 16.58 28.22 15.85 27.03 C 9.86 17.28 9.98 11.24 16.29 3.30 C 18.75 0.21 17.41 -0.71 13.97 1.71 C 1.23 10.66 -1.97 18.14 2.37 28.83 C 3.79 32.31 3.54 31.90 14.30 48.54 C 23.49 62.74 24.63 64.57 25.58 66.60 C 28.51 72.87 28.12 76.79 23.93 83.02 C 21.96 85.94 22.15 86.17 26.07 85.54 C 33.90 84.27 38.26 86.31 43.38 93.63 C 44.06 94.60 48.15 100.86 52.48 107.55 C 63.62 124.77 63.38 124.43 66.23 127.37 C 71.88 133.21 77.21 134.94 84.17 133.17 Z" fill="currentColor" /></svg></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="embed" data-id="embed" data-kind="operation" style="left: 567px; top: 1591px; width: 386px; height: 68px; font-size: 35px; font-weight: 400; line-height: 35px; padding-inline: 0px; border-radius: 30px"><span class="atlas-runs">Token embedding layer</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="tokenized" data-id="tokenized" data-kind="operation" style="left: 622px; top: 1719px; width: 276px; height: 63px; font-size: 32px; font-weight: 400; line-height: 32px; padding-inline: 24px; border-radius: 30px"><span class="atlas-runs">Tokenized text</span></div>
+      <div class="atlas-node atlas-text atlas-text--ink atlas-align--center" data-key="laguna-s-2-1#entrance" data-id="laguna-s-2-1" data-kind="decoration" style="left: 598px; top: 1870px; width: 324px; height: 44px; font-size: 38px; font-weight: 400; line-height: 40px; text-align: center"><span class="atlas-runs">Sample input text</span></div>
+      <div class="atlas-node atlas-text atlas-text--ink atlas-align--start" data-key="ffn-detail#title" data-id="ffn-detail" data-kind="decoration" style="left: 1406px; top: 198px; width: 574px; height: 46px; font-size: 38px; font-weight: 700; line-height: 46px"><span class="atlas-runs">Feed forward (SwiGLU) module</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="ffn-out" data-id="ffn-out" data-kind="operation" style="left: 1444px; top: 292px; width: 261px; height: 66px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 20px; border-radius: 30px"><span class="atlas-runs">Linear layer</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="ffn-activation" data-id="ffn-activation" data-kind="operation" style="left: 1444px; top: 442px; width: 261px; height: 66px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 20px; border-radius: 30px"><span class="atlas-runs">SiLU activation</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="ffn-in" data-id="ffn-in" data-kind="operation" style="left: 1444px; top: 592px; width: 261px; height: 66px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 20px; border-radius: 30px"><span class="atlas-runs">Linear layer</span></div>
+      <div class="atlas-node atlas-box atlas-box--plain" data-key="ffn-gate" data-id="ffn-gate" data-kind="operation" style="left: 1729px; top: 442px; width: 213px; height: 66px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 20px; border-radius: 30px"><span class="atlas-runs">Linear layer</span></div>
+      <div class="atlas-node atlas-operator" data-key="ffn-body#multiply" data-id="ffn-body" data-kind="decoration" style="left: 1678px; top: 373px; width: 54px; height: 54px; font-size: 34px; font-weight: 400"><span class="atlas-operator-glyph" style="transform: translate(0px, -4px)">×</span></div>
+      <div class="atlas-node atlas-operator" data-key="moe-body#sum" data-id="moe-body" data-kind="decoration" style="left: 1624px; top: 860px; width: 61px; height: 61px; font-size: 44px; font-weight: 400"><span class="atlas-operator-glyph" style="transform: translate(0px, -5px)">+</span></div>
+      <div class="atlas-node atlas-box atlas-box--accent" data-key="router" data-id="router" data-kind="operation" style="left: 1580px; top: 1264px; width: 148px; height: 66px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 18px; border-radius: 18px"><span class="atlas-runs">Router</span></div>
+      <div class="atlas-node atlas-box atlas-box--muted" data-key="shared-expert" data-id="shared-expert" data-kind="operation" style="left: 1346px; top: 1030px; width: 252px; height: 60px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 18px; border-radius: 18px"><span class="atlas-runs">Feed forward</span></div>
+      <div class="atlas-node atlas-badge atlas-badge--ink" data-key="shared-expert#badge" data-id="shared-expert" data-kind="decoration" style="left: 1544px; top: 1086px; width: 54px; height: 52px; font-size: 31px; font-weight: 700; border-radius: 8px">1</div>
+      <div class="atlas-node atlas-box atlas-box--muted" data-key="routed-expert" data-id="routed-expert" data-kind="operation" style="left: 1710px; top: 1030px; width: 252px; height: 60px; font-size: 30px; font-weight: 400; line-height: 30px; padding-inline: 18px; border-radius: 18px"><span class="atlas-runs">Feed forward</span></div>
+      <div class="atlas-node atlas-badge atlas-badge--accent" data-key="routed-expert#badge" data-id="routed-expert" data-kind="decoration" style="left: 1896px; top: 1086px; width: 54px; height: 52px; font-size: 31px; font-weight: 700; border-radius: 8px">256</div>
+      <div class="atlas-node atlas-ellipsis" data-key="moe-body#ellipsis" data-id="moe-body" data-kind="decoration" style="left: 1619px; top: 1140px; width: 71px; height: 11px; gap: 19px"><i style="width: 11px; height: 11px"></i><i style="width: 11px; height: 11px"></i><i style="width: 11px; height: 11px"></i></div>
+      <div class="atlas-node atlas-text atlas-text--ink atlas-align--end" data-key="moe-detail#title" data-id="moe-detail" data-kind="decoration" style="left: 1480px; top: 800px; width: 480px; height: 46px; font-size: 38px; font-weight: 700; line-height: 46px; text-align: right"><span class="atlas-runs">MoE layer</span></div>
+      <div class="atlas-node atlas-text atlas-text--ink" data-key="n-expert" data-id="n-expert" data-kind="note" style="left: 1328px; top: 1498px; width: 530px; height: 124px; font-size: 38px; font-weight: 700; display: block; line-height: 40px"><span class="atlas-note">Input expert size: <em>3,072</em><br>Intermediate projection size:<br><em>1,024</em></span></div>
+      <div class="atlas-node atlas-text atlas-text--ink" data-key="n-savings" data-id="n-savings" data-kind="note" style="left: 1493px; top: 1662px; width: 487px; height: 264px; font-size: 38px; font-weight: 700; display: block; line-height: 40px"><span class="atlas-note"><em>Resource savings:</em></span><span class="atlas-bullet" style="font-size: 34px; font-weight: 400">• Model size is <em>118B</em></span><span class="atlas-bullet" style="font-size: 34px; font-weight: 400">• but only <em>10 routed</em> +1 shared</span><span class="atlas-bullet" style="font-size: 34px; font-weight: 400">• experts active per token</span><span class="atlas-bullet" style="font-size: 34px; font-weight: 400">• only <em>8B</em> parameters are active</span><span class="atlas-bullet" style="font-size: 34px; font-weight: 400">• per inference step</span></div>
+      <div class="atlas-node atlas-text atlas-text--ink" data-key="n-vocab" data-id="n-vocab" data-kind="note" style="left: 951px; top: 353px; width: 440px; height: 44px; font-size: 38px; font-weight: 700; display: block; line-height: 40px"><span class="atlas-note">Vocabulary size of <em>100k</em></span></div>
+      <div class="atlas-node atlas-text atlas-text--ink" data-key="n-yarn" data-id="n-yarn" data-kind="note" style="left: 65px; top: 1266px; width: 264px; height: 124px; font-size: 38px; font-weight: 700; display: block; line-height: 40px"><span class="atlas-note">YaRN context<br><em>1M tokens</em><br><em>8k RoPE base</em></span></div>
+      <div class="atlas-node atlas-text atlas-text--ink" data-key="n-dense" data-id="n-dense" data-kind="note" style="left: 20px; top: 1518px; width: 345px; height: 164px; font-size: 38px; font-weight: 700; display: block; line-height: 40px"><span class="atlas-note">First layer uses<br>dense FFN with<br>hidden size <em>12,288</em><br>instead of MoE</span></div>
+      <div class="atlas-node atlas-text atlas-text--ink" data-key="n-embed" data-id="n-embed" data-kind="note" style="left: 175px; top: 1699px; width: 352px; height: 84px; font-size: 38px; font-weight: 700; display: block; line-height: 40px"><span class="atlas-note">Embedding<br>dimension of <em>3,072</em></span></div>
+    </main>
+  </body>
+</html>

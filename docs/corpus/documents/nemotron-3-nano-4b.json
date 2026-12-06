@@ -1,0 +1,311 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "nemotron-3-nano-4b",
+  "title": [
+    "Nemotron 3 Nano (4B)"
+  ],
+  "palette": {
+    "title": "#2a739d",
+    "accent": "#2a739d",
+    "repeat": "#b1ca85"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "ffn-8",
+      "role": "ffn",
+      "label": [
+        "FFN"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "mamba-2-12",
+      "role": "generic",
+      "label": [
+        "Mamba-2"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "2"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "ffn",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-2",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-3",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-2",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention",
+              "role": "attention",
+              "label": [
+                "Attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-4",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-5",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-3",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-2",
+              "role": "attention",
+              "label": [
+                "Attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-6",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-4",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-3",
+              "role": "attention",
+              "label": [
+                "Attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-7",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-5",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-4",
+              "role": "attention",
+              "label": [
+                "Attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-8",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-6",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-9",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-10",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-7",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-2-11",
+              "role": "generic",
+              "label": [
+                "Mamba-2"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "ffn-9",
+      "role": "ffn",
+      "label": [
+        "FFN"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "mamba-2-13",
+      "role": "generic",
+      "label": [
+        "Mamba-2"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "ffn-2",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "ffn",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Nemotron ",
+        {
+          "em": "3"
+        },
+        " Nano"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "ffn",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "(4B)"
+        }
+      ]
+    }
+  ]
+}

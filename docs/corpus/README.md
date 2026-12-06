@@ -1,0 +1,172 @@
+# Corpus census
+
+This directory treats the 132 reference diagrams as one design space. It answers three questions with data.
+
+1. What structures do the references use?
+2. Which of them can `llm-arch-diagram/2` express today?
+3. When it renders one, how far is it from the ground truth?
+
+The ground truth is `images/<slug>.webp`. The recreation under `reproduction/<slug>/workbuddy__*.html` is a second agent's reconstruction, so its own error is measured first and used as the tolerance band. The library output is the third artifact.
+
+## Run
+
+```sh
+bun run corpus:census      # docs/corpus/census.json, .pstack/corpus-census/elements.json
+bun run corpus:noise       # docs/corpus/noise-floor.json, .pstack/corpus-noise-floor/
+bun run corpus:documents   # docs/corpus/documents/, .pstack/corpus-census/html/
+bun run corpus:coverage    # docs/corpus/coverage.json, docs/corpus/coverage.md
+bun run corpus:parity      # docs/corpus/parity.json, docs/corpus/parity.md
+```
+
+`corpus:noise` renders all 132 reference HTML files at their `repro-canvas` size in ego-browser and writes one screenshot per slug. It takes several minutes. `corpus:parity` reads the artifacts of `bun run visual:parity -- --current-dir .pstack/corpus-census/html --samples <slugs>` and takes about six minutes for the 19 representatives.
+
+The corpus is not in this repository. Point `LLM_ARCH_CORPUS` or `--corpus` at `../llm-arch-reproduction`.
+
+## Noise floor
+
+`SSIM` here is `1 - normalized distortion` from `magick compare -metric SSIM`, so higher is better. Both images are compared at the reference canvas size. The WebP is a uniform scale of that canvas, so the resize does not change its aspect.
+
+| Statistic | Reference HTML vs WebP |
+| --- | ---: |
+| min | 0.8475 |
+| p25 | 0.8840 |
+| median | 0.8932 |
+| p75 | 0.9068 |
+| max | 0.9411 |
+
+The reconstruction itself is 6 to 15 SSIM points below the image. Any library parity claim below `0.89` is inside the reconstruction's own error and cannot be read as a content difference.
+
+## Feature matrix and representatives
+
+`docs/corpus/census.json` holds one row per slug with the canvas size, DOM and panel depth, repeat decoration, residual count, side inputs, detail bodies, MoE badges, note lanes, branch counts, paint fills, plus and multiply ownership, and the measured style values. `style.requested` records support for the requested border 4, radii 26 and 22, font sizes 110, 42, 36, and 30, colours `#f27200`, `#5e5e5e`, and `#d5d5d5`, plus 52, and multiply 36.
+
+Measured support across 132 references.
+
+| Value | References with it |
+| --- | ---: |
+| border 4 | 69 |
+| radius 26 | 20 |
+| radius 22 | 34 |
+| font 110 | 5 |
+| font 42 | 38 |
+| font 36 | 70 |
+| font 30 | 89 |
+| `#f27200` | 9 |
+| `#5e5e5e` | 118 |
+| `#d5d5d5` | 129 |
+| plus height 52 | 7 |
+| multiply height 36 | 13 |
+
+The requested radius and operator sizes are minority values. The dominant radius in the corpus is 18 and the dominant node font is 30.
+
+Greedy set cover over the feature keys selects 19 representatives. Five holdout slugs are reserved outside that set and never used for tuning: `kimi-k3`, `laguna-s-2-1`, `qwen3-6-35b-a3b`, `tencent-hy4-770b-a49b`, `xlstm-7b`.
+
+## Coverage
+
+All 132 slugs have a semantic document under `documents/`. Every one parses, checks, renders, and verifies with zero diagnostics and zero `verifyHtml` codes.
+
+That proves validity, not fidelity. Each document is derived mechanically from the reference geometry and labels, then `scripts/corpus-coverage.ts` re-derives its feature set and compares it with the census row. 31 of 132 match every compared feature.
+
+| Feature | Rows that differ |
+| --- | ---: |
+| detail bodies | 48 |
+| multiply | 73 |
+| notes | 35 |
+| MoE presence | 21 |
+| MoE routed badge | 7 |
+| MoE shared badge | 4 |
+| residuals | 6 |
+| plus | 6 |
+| side input | 3 |
+
+The 48 detail-body rows are the vocabulary gap, not a translator failure: the census asks for attention, linear-attention, mamba, and conv bodies and `detail.body` is `swiglu | moe`. The multiply count follows the missing SwiGLU bodies. MoE and note differences mix a real vocabulary gap with the translator's heuristic limit; `docs/corpus/coverage.md` lists them per slug.
+
+Read the coverage as two numbers. 132 of 132 are structurally valid. 31 of 132 are feature-faithful. The second number is the one a reproduction claim needs.
+
+## Capability ledger
+
+`docs/corpus/ledger.json` and `docs/corpus/ledger.md` judge all 132 rows against the current model. A gap is recorded only when the row can name the census key, the reference file, and the library symbol that fails.
+
+| Verdict | Rows |
+| --- | ---: |
+| expressible | 57 |
+| syntax gap | 74 |
+| layout gap | 1 |
+| authoring ergonomics gap | 0 |
+
+Gap families with at least three requesting slugs.
+
+| Gap | Slugs | Proposal | Kind |
+| --- | ---: | --- | --- |
+| side.multiple | 31 | P4 side list | operation field |
+| body.attention | 29 | P1 lanes body | detail body |
+| paint.fill | 16 | P8 tone table | style field |
+| body.linear-attention | 11 | P1 lanes body | detail body |
+| panel.dash | 9 | P5 group panel | stack field |
+| body.hyper | 9 | P1 lanes body | detail body |
+| body.mamba | 8 | P2 sequence body | detail body |
+| column.second | 8 | P6 second column | node kind |
+| moe.arity | 4 | P3 expert list | body field |
+| note.beside | 4 | P7 beside note | note position |
+| panel.title | 3 | P5 group panel | stack field |
+
+`detail.band-left` and `side.sum` request one slug each and stay excluded by the three-slug budget.
+
+## Prototypes
+
+Two throwaway harnesses compare the API forks on diagnostics, `verifyHtml` codes, and authored cost. Both are under `.pstack/api-forks/` and neither ships.
+
+| Fork | Variants | Result |
+| --- | --- | --- |
+| residual owns the plus | derived, first-class plus, sibling plus | keep derived. First-class costs 236 to 323 bytes and 2 to 3 nodes per document, and no reference anchors a plus. |
+| detail body | closed union, free flow body, open union | open union `swiglu | moe | flow`. It renders all five evidence documents, keeps the two common composites byte-identical, and covers the 48 rows the closed union rejects. |
+| note placement | position plus align, lane, port | keep the hybrid. Lane rejects 4 of 4 evidence documents with 5 `connection.crossing` findings. Port rejects 1 of 4. |
+| repeat decoration | coupled times, separate brace and label | separate. Coupled silently misplaced 3 of 4 census patterns and rejected a count of 1. Separate is clean on 8 of 8 for about 9 extra tokens per repeat. |
+
+The repeat change landed. The open union is the measured recommendation for the vocabulary decision and is not landed.
+
+## Parity
+
+19 representatives, device pixel ratio 1, reference canvas size, SSIM against the WebP ground truth.
+
+| Statistic | Value |
+| --- | ---: |
+| samples | 19 |
+| pass at epsilon 0 | 0 |
+| best delta | -0.0136 |
+| median delta | -0.0259 |
+| worst delta | -0.0519 |
+| epsilon needed for 19 of 19 | 0.0519 |
+
+The library is consistently 1.4 to 5.2 SSIM points below the reference reconstruction. An epsilon of 0.052 would make every representative pass. Whether that band is acceptable is a product decision.
+
+`component:parity` covers only the two slugs with component targets, `llama-3-8b` and `deepseek-v3`. It matched 24 of 25 and 36 of 37 targets. The missing target is `repeat-brace`, whose reference landmark needs an accepted brace measurement that only some slugs have.
+
+## Holdout
+
+A fresh agent read only the README, the shipped skill, the five images, and the source types. It never opened the recreations or the tuned documents.
+
+| Slug | Diagnostics | verifyHtml | Features matched |
+| --- | ---: | ---: | --- |
+| kimi-k3 | 0 | 0 | detail body gap |
+| laguna-s-2-1 | 0 | 0 | residuals, plus, multiply |
+| qwen3-6-35b-a3b | 0 | 0 | detail body, multiply |
+| tencent-hy4-770b-a49b | 0 | 0 | residuals, side, detail body, multiply, plus |
+| xlstm-7b | 0 | 0 | all |
+
+All five are valid. One is feature-exact. Every mismatch is named in `docs/corpus/holdout/NOTES.md` against the symbol that blocked it, and the detail-body gap accounts for three of the four imperfect rows.
+
+## Authoring cost
+
+The repeat prototype measured the only landed before and after. Coupled to separate costs 120 to 144 bytes and 9 tokens per document, with no change in authored node count.
+
+The five holdout documents cost 394 to 670 tokens each, mean 534, and 3,260 to 7,220 bytes. Their wall-clock stamps span 26 minutes, about 5 minutes per document, but that number is inferred from file times, not instrumented.
+
+`bun scripts/authoring-scorecard.ts docs/corpus/holdout-run --summary` reads the five holdout documents in a reconstructed recorder layout. It reports 5 rounds, first clean round 1, 0 diagnostics, 0 geometry numbers, 0 escape hatches, and deterministic rerender. The run was reconstructed after the fact, so it is not a live authoring transcript.
+
+## Decisions for the operator
+
+1. Pixel fidelity. The library sits 1.4 to 5.2 SSIM points below the reference recreation. Accept an epsilon near 0.05, or spend the next change on layout parity.
+2. Public vocabulary. The measured recommendation is to add `flow` as a third detail body and keep the composites. The ledger instead proposes two constrained bodies. The decision fixes which one the coverage report measures.
+3. Component budget. The smallest proposal set is one body kind plus the `multiply` node. The full ledger set is seven proposals. Both are in `docs/corpus/ledger.md`.
+4. CI. A full coverage run needs the external corpus and about 10 minutes. A gate could run the census and the 31 feature-exact rows, or only the five holdouts.

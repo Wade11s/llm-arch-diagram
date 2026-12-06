@@ -1,0 +1,2534 @@
+{
+  "schema": "llm-arch-diagram.corpus-noise-floor/1",
+  "corpus": "/Users/hwj/Desktop/SI/llm-arch-reproduction",
+  "count": 132,
+  "method": "Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick SSIM reports normalized distortion; ssim is 1 minus that value, so higher is better.",
+  "rows": [
+    {
+      "slug": "antares-1b",
+      "canvas": {
+        "width": 2000,
+        "height": 2081
+      },
+      "original": {
+        "width": 2000,
+        "height": 2081,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/antares-1b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/antares-1b/original.png",
+      "metric": "SSIM",
+      "raw": "3860.57 (0.0589086)",
+      "distortion": 3860.57,
+      "normalizedDistortion": 0.0589086,
+      "ssim": 0.9410914
+    },
+    {
+      "slug": "arcee-ai-trinity-large-400b",
+      "canvas": {
+        "width": 2000,
+        "height": 2034
+      },
+      "original": {
+        "width": 2000,
+        "height": 2034,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/arcee-ai-trinity-large-400b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/arcee-ai-trinity-large-400b/original.png",
+      "metric": "SSIM",
+      "raw": "7576.04 (0.115603)",
+      "distortion": 7576.04,
+      "normalizedDistortion": 0.115603,
+      "ssim": 0.884397
+    },
+    {
+      "slug": "btl-3-27b",
+      "canvas": {
+        "width": 2000,
+        "height": 1875
+      },
+      "original": {
+        "width": 2000,
+        "height": 1875,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/btl-3-27b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/btl-3-27b/original.png",
+      "metric": "SSIM",
+      "raw": "6843.07 (0.104418)",
+      "distortion": 6843.07,
+      "normalizedDistortion": 0.104418,
+      "ssim": 0.895582
+    },
+    {
+      "slug": "command-a-218b-a25b",
+      "canvas": {
+        "width": 2000,
+        "height": 1950
+      },
+      "original": {
+        "width": 2000,
+        "height": 1950,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/command-a-218b-a25b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/command-a-218b-a25b/original.png",
+      "metric": "SSIM",
+      "raw": "6977.62 (0.106472)",
+      "distortion": 6977.62,
+      "normalizedDistortion": 0.106472,
+      "ssim": 0.893528
+    },
+    {
+      "slug": "datology-xl-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1916
+      },
+      "original": {
+        "width": 2000,
+        "height": 1916,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/datology-xl-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/datology-xl-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "4924.54 (0.0751437)",
+      "distortion": 4924.54,
+      "normalizedDistortion": 0.0751437,
+      "ssim": 0.9248563
+    },
+    {
+      "slug": "deepseek-r1",
+      "canvas": {
+        "width": 2000,
+        "height": 1956
+      },
+      "original": {
+        "width": 2000,
+        "height": 1956,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-r1/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/deepseek-r1/original.png",
+      "metric": "SSIM",
+      "raw": "7763.4 (0.118462)",
+      "distortion": 7763.4,
+      "normalizedDistortion": 0.118462,
+      "ssim": 0.881538
+    },
+    {
+      "slug": "deepseek-v3",
+      "canvas": {
+        "width": 2000,
+        "height": 1956
+      },
+      "original": {
+        "width": 2000,
+        "height": 1956,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v3/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/deepseek-v3/original.png",
+      "metric": "SSIM",
+      "raw": "7368.65 (0.112438)",
+      "distortion": 7368.65,
+      "normalizedDistortion": 0.112438,
+      "ssim": 0.887562
+    },
+    {
+      "slug": "deepseek-v3-2",
+      "canvas": {
+        "width": 2000,
+        "height": 1958
+      },
+      "original": {
+        "width": 2000,
+        "height": 1958,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v3-2/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/deepseek-v3-2/original.png",
+      "metric": "SSIM",
+      "raw": "7044.01 (0.107485)",
+      "distortion": 7044.01,
+      "normalizedDistortion": 0.107485,
+      "ssim": 0.892515
+    },
+    {
+      "slug": "deepseek-v4-1-flash",
+      "canvas": {
+        "width": 2000,
+        "height": 1422
+      },
+      "original": {
+        "width": 2000,
+        "height": 1422,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v4-1-flash/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/deepseek-v4-1-flash/original.png",
+      "metric": "SSIM",
+      "raw": "9991.63 (0.152462)",
+      "distortion": 9991.63,
+      "normalizedDistortion": 0.152462,
+      "ssim": 0.847538
+    },
+    {
+      "slug": "deepseek-v4-flash",
+      "canvas": {
+        "width": 2000,
+        "height": 1612
+      },
+      "original": {
+        "width": 2000,
+        "height": 1612,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v4-flash/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/deepseek-v4-flash/original.png",
+      "metric": "SSIM",
+      "raw": "8312.84 (0.126846)",
+      "distortion": 8312.84,
+      "normalizedDistortion": 0.126846,
+      "ssim": 0.873154
+    },
+    {
+      "slug": "deepseek-v4-pro",
+      "canvas": {
+        "width": 2000,
+        "height": 1612
+      },
+      "original": {
+        "width": 2000,
+        "height": 1612,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/deepseek-v4-pro/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/deepseek-v4-pro/original.png",
+      "metric": "SSIM",
+      "raw": "8655.79 (0.132079)",
+      "distortion": 8655.79,
+      "normalizedDistortion": 0.132079,
+      "ssim": 0.8679209999999999
+    },
+    {
+      "slug": "domyn-edge-3-93b",
+      "canvas": {
+        "width": 2000,
+        "height": 2136
+      },
+      "original": {
+        "width": 2000,
+        "height": 2136,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/domyn-edge-3-93b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/domyn-edge-3-93b/original.png",
+      "metric": "SSIM",
+      "raw": "5656.69 (0.0863156)",
+      "distortion": 5656.69,
+      "normalizedDistortion": 0.0863156,
+      "ssim": 0.9136844
+    },
+    {
+      "slug": "dory1-0-4b",
+      "canvas": {
+        "width": 2000,
+        "height": 1914
+      },
+      "original": {
+        "width": 2000,
+        "height": 1914,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/dory1-0-4b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/dory1-0-4b/original.png",
+      "metric": "SSIM",
+      "raw": "7362.67 (0.112347)",
+      "distortion": 7362.67,
+      "normalizedDistortion": 0.112347,
+      "ssim": 0.887653
+    },
+    {
+      "slug": "ember-1",
+      "canvas": {
+        "width": 2000,
+        "height": 1843
+      },
+      "original": {
+        "width": 2000,
+        "height": 1843,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ember-1/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ember-1/original.png",
+      "metric": "SSIM",
+      "raw": "8805.41 (0.134362)",
+      "distortion": 8805.41,
+      "normalizedDistortion": 0.134362,
+      "ssim": 0.865638
+    },
+    {
+      "slug": "ernie-5-5-flash-base",
+      "canvas": {
+        "width": 2000,
+        "height": 1585
+      },
+      "original": {
+        "width": 2000,
+        "height": 1585,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ernie-5-5-flash-base/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ernie-5-5-flash-base/original.png",
+      "metric": "SSIM",
+      "raw": "8801.28 (0.134299)",
+      "distortion": 8801.28,
+      "normalizedDistortion": 0.134299,
+      "ssim": 0.865701
+    },
+    {
+      "slug": "gemma-3-270m",
+      "canvas": {
+        "width": 2000,
+        "height": 1981
+      },
+      "original": {
+        "width": 2000,
+        "height": 1981,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-3-270m/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-3-270m/original.png",
+      "metric": "SSIM",
+      "raw": "5064.5 (0.0772793)",
+      "distortion": 5064.5,
+      "normalizedDistortion": 0.0772793,
+      "ssim": 0.9227207
+    },
+    {
+      "slug": "gemma-3-27b",
+      "canvas": {
+        "width": 2000,
+        "height": 2072
+      },
+      "original": {
+        "width": 2000,
+        "height": 2072,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-3-27b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-3-27b/original.png",
+      "metric": "SSIM",
+      "raw": "5187.78 (0.0791605)",
+      "distortion": 5187.78,
+      "normalizedDistortion": 0.0791605,
+      "ssim": 0.9208395
+    },
+    {
+      "slug": "gemma-4-12b",
+      "canvas": {
+        "width": 2000,
+        "height": 2081
+      },
+      "original": {
+        "width": 2000,
+        "height": 2081,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-12b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-4-12b/original.png",
+      "metric": "SSIM",
+      "raw": "5730.16 (0.0874367)",
+      "distortion": 5730.16,
+      "normalizedDistortion": 0.0874367,
+      "ssim": 0.9125633
+    },
+    {
+      "slug": "gemma-4-26b-a4b",
+      "canvas": {
+        "width": 2000,
+        "height": 1976
+      },
+      "original": {
+        "width": 2000,
+        "height": 1976,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-26b-a4b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-4-26b-a4b/original.png",
+      "metric": "SSIM",
+      "raw": "6689.2 (0.102071)",
+      "distortion": 6689.2,
+      "normalizedDistortion": 0.102071,
+      "ssim": 0.897929
+    },
+    {
+      "slug": "gemma-4-31b",
+      "canvas": {
+        "width": 2000,
+        "height": 2081
+      },
+      "original": {
+        "width": 2000,
+        "height": 2081,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-31b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-4-31b/original.png",
+      "metric": "SSIM",
+      "raw": "6592.51 (0.100595)",
+      "distortion": 6592.51,
+      "normalizedDistortion": 0.100595,
+      "ssim": 0.899405
+    },
+    {
+      "slug": "gemma-4-e2b",
+      "canvas": {
+        "width": 2000,
+        "height": 1947
+      },
+      "original": {
+        "width": 2000,
+        "height": 1947,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-e2b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-4-e2b/original.png",
+      "metric": "SSIM",
+      "raw": "6234.61 (0.095134)",
+      "distortion": 6234.61,
+      "normalizedDistortion": 0.095134,
+      "ssim": 0.904866
+    },
+    {
+      "slug": "gemma-4-e4b",
+      "canvas": {
+        "width": 2000,
+        "height": 2082
+      },
+      "original": {
+        "width": 2000,
+        "height": 2082,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gemma-4-e4b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gemma-4-e4b/original.png",
+      "metric": "SSIM",
+      "raw": "5746.32 (0.0876833)",
+      "distortion": 5746.32,
+      "normalizedDistortion": 0.0876833,
+      "ssim": 0.9123167
+    },
+    {
+      "slug": "glm-4-5-355b",
+      "canvas": {
+        "width": 2000,
+        "height": 1950
+      },
+      "original": {
+        "width": 2000,
+        "height": 1950,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-4-5-355b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-4-5-355b/original.png",
+      "metric": "SSIM",
+      "raw": "7296.49 (0.111337)",
+      "distortion": 7296.49,
+      "normalizedDistortion": 0.111337,
+      "ssim": 0.888663
+    },
+    {
+      "slug": "glm-4-5-air",
+      "canvas": {
+        "width": 2000,
+        "height": 1950
+      },
+      "original": {
+        "width": 2000,
+        "height": 1950,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-4-5-air/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-4-5-air/original.png",
+      "metric": "SSIM",
+      "raw": "7223.7 (0.110227)",
+      "distortion": 7223.7,
+      "normalizedDistortion": 0.110227,
+      "ssim": 0.889773
+    },
+    {
+      "slug": "glm-4-7-355b",
+      "canvas": {
+        "width": 2000,
+        "height": 1930
+      },
+      "original": {
+        "width": 2000,
+        "height": 1930,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-4-7-355b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-4-7-355b/original.png",
+      "metric": "SSIM",
+      "raw": "7600.45 (0.115975)",
+      "distortion": 7600.45,
+      "normalizedDistortion": 0.115975,
+      "ssim": 0.8840250000000001
+    },
+    {
+      "slug": "glm-5-1",
+      "canvas": {
+        "width": 2000,
+        "height": 1947
+      },
+      "original": {
+        "width": 2000,
+        "height": 1947,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-1/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-5-1/original.png",
+      "metric": "SSIM",
+      "raw": "7272.28 (0.110968)",
+      "distortion": 7272.28,
+      "normalizedDistortion": 0.110968,
+      "ssim": 0.889032
+    },
+    {
+      "slug": "glm-5-2",
+      "canvas": {
+        "width": 2000,
+        "height": 1947
+      },
+      "original": {
+        "width": 2000,
+        "height": 1947,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-2/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-5-2/original.png",
+      "metric": "SSIM",
+      "raw": "7058 (0.107698)",
+      "distortion": 7058,
+      "normalizedDistortion": 0.107698,
+      "ssim": 0.892302
+    },
+    {
+      "slug": "glm-5-3-flash",
+      "canvas": {
+        "width": 2000,
+        "height": 1675
+      },
+      "original": {
+        "width": 2000,
+        "height": 1675,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-3-flash/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-5-3-flash/original.png",
+      "metric": "SSIM",
+      "raw": "8092.45 (0.123483)",
+      "distortion": 8092.45,
+      "normalizedDistortion": 0.123483,
+      "ssim": 0.876517
+    },
+    {
+      "slug": "glm-5-4",
+      "canvas": {
+        "width": 2000,
+        "height": 1707
+      },
+      "original": {
+        "width": 2000,
+        "height": 1707,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-4/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-5-4/original.png",
+      "metric": "SSIM",
+      "raw": "8558.05 (0.130587)",
+      "distortion": 8558.05,
+      "normalizedDistortion": 0.130587,
+      "ssim": 0.869413
+    },
+    {
+      "slug": "glm-5-744b",
+      "canvas": {
+        "width": 2000,
+        "height": 1947
+      },
+      "original": {
+        "width": 2000,
+        "height": 1947,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/glm-5-744b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/glm-5-744b/original.png",
+      "metric": "SSIM",
+      "raw": "6945.07 (0.105975)",
+      "distortion": 6945.07,
+      "normalizedDistortion": 0.105975,
+      "ssim": 0.894025
+    },
+    {
+      "slug": "gpt-2-xl-1-5b",
+      "canvas": {
+        "width": 2000,
+        "height": 2169
+      },
+      "original": {
+        "width": 2000,
+        "height": 2169,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gpt-2-xl-1-5b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gpt-2-xl-1-5b/original.png",
+      "metric": "SSIM",
+      "raw": "5697.95 (0.0869451)",
+      "distortion": 5697.95,
+      "normalizedDistortion": 0.0869451,
+      "ssim": 0.9130549
+    },
+    {
+      "slug": "gpt-oss-120b",
+      "canvas": {
+        "width": 2000,
+        "height": 1859
+      },
+      "original": {
+        "width": 2000,
+        "height": 1859,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gpt-oss-120b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gpt-oss-120b/original.png",
+      "metric": "SSIM",
+      "raw": "6244.78 (0.0952893)",
+      "distortion": 6244.78,
+      "normalizedDistortion": 0.0952893,
+      "ssim": 0.9047107
+    },
+    {
+      "slug": "gpt-oss-20b",
+      "canvas": {
+        "width": 2000,
+        "height": 1879
+      },
+      "original": {
+        "width": 2000,
+        "height": 1879,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/gpt-oss-20b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/gpt-oss-20b/original.png",
+      "metric": "SSIM",
+      "raw": "6147.96 (0.0938119)",
+      "distortion": 6147.96,
+      "normalizedDistortion": 0.0938119,
+      "ssim": 0.9061881
+    },
+    {
+      "slug": "granite-4-1-30b",
+      "canvas": {
+        "width": 2000,
+        "height": 2082
+      },
+      "original": {
+        "width": 2000,
+        "height": 2082,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/granite-4-1-30b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/granite-4-1-30b/original.png",
+      "metric": "SSIM",
+      "raw": "4618.29 (0.0704706)",
+      "distortion": 4618.29,
+      "normalizedDistortion": 0.0704706,
+      "ssim": 0.9295294000000001
+    },
+    {
+      "slug": "grok-2-5-270b",
+      "canvas": {
+        "width": 2000,
+        "height": 1830
+      },
+      "original": {
+        "width": 2000,
+        "height": 1830,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/grok-2-5-270b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/grok-2-5-270b/original.png",
+      "metric": "SSIM",
+      "raw": "6687.6 (0.102046)",
+      "distortion": 6687.6,
+      "normalizedDistortion": 0.102046,
+      "ssim": 0.897954
+    },
+    {
+      "slug": "inkling",
+      "canvas": {
+        "width": 2000,
+        "height": 2065
+      },
+      "original": {
+        "width": 2000,
+        "height": 2065,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/inkling/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/inkling/original.png",
+      "metric": "SSIM",
+      "raw": "8048.42 (0.122811)",
+      "distortion": 8048.42,
+      "normalizedDistortion": 0.122811,
+      "ssim": 0.877189
+    },
+    {
+      "slug": "inkling-2-mini",
+      "canvas": {
+        "width": 2000,
+        "height": 1858
+      },
+      "original": {
+        "width": 2000,
+        "height": 1858,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/inkling-2-mini/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/inkling-2-mini/original.png",
+      "metric": "SSIM",
+      "raw": "9537.92 (0.145539)",
+      "distortion": 9537.92,
+      "normalizedDistortion": 0.145539,
+      "ssim": 0.854461
+    },
+    {
+      "slug": "inkling-2-small",
+      "canvas": {
+        "width": 2000,
+        "height": 1965
+      },
+      "original": {
+        "width": 2000,
+        "height": 1965,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/inkling-2-small/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/inkling-2-small/original.png",
+      "metric": "SSIM",
+      "raw": "8630.18 (0.131688)",
+      "distortion": 8630.18,
+      "normalizedDistortion": 0.131688,
+      "ssim": 0.868312
+    },
+    {
+      "slug": "instella-moe-16b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1928
+      },
+      "original": {
+        "width": 2000,
+        "height": 1928,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/instella-moe-16b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/instella-moe-16b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7899.92 (0.120545)",
+      "distortion": 7899.92,
+      "normalizedDistortion": 0.120545,
+      "ssim": 0.879455
+    },
+    {
+      "slug": "intellect-3",
+      "canvas": {
+        "width": 2000,
+        "height": 1950
+      },
+      "original": {
+        "width": 2000,
+        "height": 1950,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/intellect-3/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/intellect-3/original.png",
+      "metric": "SSIM",
+      "raw": "7633.39 (0.116478)",
+      "distortion": 7633.39,
+      "normalizedDistortion": 0.116478,
+      "ssim": 0.883522
+    },
+    {
+      "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
+      "canvas": {
+        "width": 2000,
+        "height": 1926
+      },
+      "original": {
+        "width": 2000,
+        "height": 1926,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/jetbrains-mellum2-thinking-12b-a2-5b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/jetbrains-mellum2-thinking-12b-a2-5b/original.png",
+      "metric": "SSIM",
+      "raw": "5566.91 (0.0849456)",
+      "distortion": 5566.91,
+      "normalizedDistortion": 0.0849456,
+      "ssim": 0.9150544
+    },
+    {
+      "slug": "kimi-k2",
+      "canvas": {
+        "width": 2000,
+        "height": 1916
+      },
+      "original": {
+        "width": 2000,
+        "height": 1916,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-k2/original.png",
+      "metric": "SSIM",
+      "raw": "7031.53 (0.107294)",
+      "distortion": 7031.53,
+      "normalizedDistortion": 0.107294,
+      "ssim": 0.892706
+    },
+    {
+      "slug": "kimi-k2-5",
+      "canvas": {
+        "width": 2000,
+        "height": 1939
+      },
+      "original": {
+        "width": 2000,
+        "height": 1939,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2-5/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-k2-5/original.png",
+      "metric": "SSIM",
+      "raw": "7456.06 (0.113772)",
+      "distortion": 7456.06,
+      "normalizedDistortion": 0.113772,
+      "ssim": 0.886228
+    },
+    {
+      "slug": "kimi-k2-6",
+      "canvas": {
+        "width": 2000,
+        "height": 1939
+      },
+      "original": {
+        "width": 2000,
+        "height": 1939,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2-6/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-k2-6/original.png",
+      "metric": "SSIM",
+      "raw": "6664.13 (0.101688)",
+      "distortion": 6664.13,
+      "normalizedDistortion": 0.101688,
+      "ssim": 0.898312
+    },
+    {
+      "slug": "kimi-k2-7-code",
+      "canvas": {
+        "width": 2000,
+        "height": 1939
+      },
+      "original": {
+        "width": 2000,
+        "height": 1939,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k2-7-code/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-k2-7-code/original.png",
+      "metric": "SSIM",
+      "raw": "6931.28 (0.105765)",
+      "distortion": 6931.28,
+      "normalizedDistortion": 0.105765,
+      "ssim": 0.894235
+    },
+    {
+      "slug": "kimi-k3",
+      "canvas": {
+        "width": 2000,
+        "height": 1843
+      },
+      "original": {
+        "width": 2000,
+        "height": 1843,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k3/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-k3/original.png",
+      "metric": "SSIM",
+      "raw": "8522.68 (0.130048)",
+      "distortion": 8522.68,
+      "normalizedDistortion": 0.130048,
+      "ssim": 0.8699520000000001
+    },
+    {
+      "slug": "kimi-k3-1-pro",
+      "canvas": {
+        "width": 2000,
+        "height": 1903
+      },
+      "original": {
+        "width": 2000,
+        "height": 1903,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-k3-1-pro/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-k3-1-pro/original.png",
+      "metric": "SSIM",
+      "raw": "8744.56 (0.133433)",
+      "distortion": 8744.56,
+      "normalizedDistortion": 0.133433,
+      "ssim": 0.866567
+    },
+    {
+      "slug": "kimi-linear-48b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1877
+      },
+      "original": {
+        "width": 2000,
+        "height": 1877,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kimi-linear-48b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kimi-linear-48b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7058.13 (0.1077)",
+      "distortion": 7058.13,
+      "normalizedDistortion": 0.1077,
+      "ssim": 0.8923
+    },
+    {
+      "slug": "kolibri-1-78b",
+      "canvas": {
+        "width": 2000,
+        "height": 1980
+      },
+      "original": {
+        "width": 2000,
+        "height": 1980,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/kolibri-1-78b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/kolibri-1-78b/original.png",
+      "metric": "SSIM",
+      "raw": "7720.84 (0.117812)",
+      "distortion": 7720.84,
+      "normalizedDistortion": 0.117812,
+      "ssim": 0.882188
+    },
+    {
+      "slug": "laguna-s-2-1",
+      "canvas": {
+        "width": 2000,
+        "height": 1904
+      },
+      "original": {
+        "width": 2000,
+        "height": 1904,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/laguna-s-2-1/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/laguna-s-2-1/original.png",
+      "metric": "SSIM",
+      "raw": "7056.37 (0.107673)",
+      "distortion": 7056.37,
+      "normalizedDistortion": 0.107673,
+      "ssim": 0.892327
+    },
+    {
+      "slug": "laguna-xs-2",
+      "canvas": {
+        "width": 2000,
+        "height": 1904
+      },
+      "original": {
+        "width": 2000,
+        "height": 1904,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/laguna-xs-2/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/laguna-xs-2/original.png",
+      "metric": "SSIM",
+      "raw": "7378.61 (0.11259)",
+      "distortion": 7378.61,
+      "normalizedDistortion": 0.11259,
+      "ssim": 0.88741
+    },
+    {
+      "slug": "laguna-xs-2-1",
+      "canvas": {
+        "width": 2000,
+        "height": 1904
+      },
+      "original": {
+        "width": 2000,
+        "height": 1904,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/laguna-xs-2-1/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/laguna-xs-2-1/original.png",
+      "metric": "SSIM",
+      "raw": "8452.58 (0.128978)",
+      "distortion": 8452.58,
+      "normalizedDistortion": 0.128978,
+      "ssim": 0.871022
+    },
+    {
+      "slug": "lfm2-5-1-2b",
+      "canvas": {
+        "width": 2000,
+        "height": 2301
+      },
+      "original": {
+        "width": 2000,
+        "height": 2301,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/lfm2-5-1-2b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/lfm2-5-1-2b/original.png",
+      "metric": "SSIM",
+      "raw": "6512.32 (0.0993716)",
+      "distortion": 6512.32,
+      "normalizedDistortion": 0.0993716,
+      "ssim": 0.9006284
+    },
+    {
+      "slug": "lfm2-5-350m",
+      "canvas": {
+        "width": 2000,
+        "height": 2301
+      },
+      "original": {
+        "width": 2000,
+        "height": 2301,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/lfm2-5-350m/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/lfm2-5-350m/original.png",
+      "metric": "SSIM",
+      "raw": "5123.58 (0.0781809)",
+      "distortion": 5123.58,
+      "normalizedDistortion": 0.0781809,
+      "ssim": 0.9218191
+    },
+    {
+      "slug": "lfm2-5-8b-a1b",
+      "canvas": {
+        "width": 2000,
+        "height": 2227
+      },
+      "original": {
+        "width": 2000,
+        "height": 2227,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/lfm2-5-8b-a1b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/lfm2-5-8b-a1b/original.png",
+      "metric": "SSIM",
+      "raw": "5912.34 (0.0902165)",
+      "distortion": 5912.34,
+      "normalizedDistortion": 0.0902165,
+      "ssim": 0.9097835
+    },
+    {
+      "slug": "lfm3-1-7b",
+      "canvas": {
+        "width": 2000,
+        "height": 2292
+      },
+      "original": {
+        "width": 2000,
+        "height": 2292,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/lfm3-1-7b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/lfm3-1-7b/original.png",
+      "metric": "SSIM",
+      "raw": "6004.33 (0.0916201)",
+      "distortion": 6004.33,
+      "normalizedDistortion": 0.0916201,
+      "ssim": 0.9083799
+    },
+    {
+      "slug": "ling-2-5-1t",
+      "canvas": {
+        "width": 2000,
+        "height": 1923
+      },
+      "original": {
+        "width": 2000,
+        "height": 1923,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ling-2-5-1t/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ling-2-5-1t/original.png",
+      "metric": "SSIM",
+      "raw": "7567.65 (0.115475)",
+      "distortion": 7567.65,
+      "normalizedDistortion": 0.115475,
+      "ssim": 0.884525
+    },
+    {
+      "slug": "ling-2-6-1t",
+      "canvas": {
+        "width": 2000,
+        "height": 1966
+      },
+      "original": {
+        "width": 2000,
+        "height": 1966,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ling-2-6-1t/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ling-2-6-1t/original.png",
+      "metric": "SSIM",
+      "raw": "7615.8 (0.11621)",
+      "distortion": 7615.8,
+      "normalizedDistortion": 0.11621,
+      "ssim": 0.88379
+    },
+    {
+      "slug": "ling-3-0-flash",
+      "canvas": {
+        "width": 2000,
+        "height": 1917
+      },
+      "original": {
+        "width": 2000,
+        "height": 1917,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ling-3-0-flash/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ling-3-0-flash/original.png",
+      "metric": "SSIM",
+      "raw": "8023.02 (0.122423)",
+      "distortion": 8023.02,
+      "normalizedDistortion": 0.122423,
+      "ssim": 0.877577
+    },
+    {
+      "slug": "ling-3-1-flash",
+      "canvas": {
+        "width": 2000,
+        "height": 1962
+      },
+      "original": {
+        "width": 2000,
+        "height": 1962,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ling-3-1-flash/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ling-3-1-flash/original.png",
+      "metric": "SSIM",
+      "raw": "8285.67 (0.126431)",
+      "distortion": 8285.67,
+      "normalizedDistortion": 0.126431,
+      "ssim": 0.873569
+    },
+    {
+      "slug": "llama-3-2-1b",
+      "canvas": {
+        "width": 2000,
+        "height": 2087
+      },
+      "original": {
+        "width": 2000,
+        "height": 2087,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/llama-3-2-1b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/llama-3-2-1b/original.png",
+      "metric": "SSIM",
+      "raw": "4847.36 (0.073966)",
+      "distortion": 4847.36,
+      "normalizedDistortion": 0.073966,
+      "ssim": 0.926034
+    },
+    {
+      "slug": "llama-3-2-3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2087
+      },
+      "original": {
+        "width": 2000,
+        "height": 2087,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/llama-3-2-3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/llama-3-2-3b/original.png",
+      "metric": "SSIM",
+      "raw": "4145.17 (0.0632512)",
+      "distortion": 4145.17,
+      "normalizedDistortion": 0.0632512,
+      "ssim": 0.9367488
+    },
+    {
+      "slug": "llama-3-8b",
+      "canvas": {
+        "width": 2000,
+        "height": 2091
+      },
+      "original": {
+        "width": 2000,
+        "height": 2091,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/llama-3-8b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/llama-3-8b/original.png",
+      "metric": "SSIM",
+      "raw": "4477.28 (0.0683189)",
+      "distortion": 4477.28,
+      "normalizedDistortion": 0.0683189,
+      "ssim": 0.9316811
+    },
+    {
+      "slug": "llama-4-maverick",
+      "canvas": {
+        "width": 2000,
+        "height": 1942
+      },
+      "original": {
+        "width": 2000,
+        "height": 1942,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/llama-4-maverick/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/llama-4-maverick/original.png",
+      "metric": "SSIM",
+      "raw": "6401.07 (0.0976741)",
+      "distortion": 6401.07,
+      "normalizedDistortion": 0.0976741,
+      "ssim": 0.9023259
+    },
+    {
+      "slug": "longcat-2-5-1-6t-a48b",
+      "canvas": {
+        "width": 2000,
+        "height": 2334
+      },
+      "original": {
+        "width": 2000,
+        "height": 2334,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/longcat-2-5-1-6t-a48b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/longcat-2-5-1-6t-a48b/original.png",
+      "metric": "SSIM",
+      "raw": "7015.33 (0.107047)",
+      "distortion": 7015.33,
+      "normalizedDistortion": 0.107047,
+      "ssim": 0.892953
+    },
+    {
+      "slug": "longcat-flash-lite-68-5b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2185
+      },
+      "original": {
+        "width": 2000,
+        "height": 2185,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/longcat-flash-lite-68-5b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/longcat-flash-lite-68-5b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7086.95 (0.10814)",
+      "distortion": 7086.95,
+      "normalizedDistortion": 0.10814,
+      "ssim": 0.89186
+    },
+    {
+      "slug": "marin-mochi-535b-a23b",
+      "canvas": {
+        "width": 2000,
+        "height": 1368
+      },
+      "original": {
+        "width": 2000,
+        "height": 1368,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/marin-mochi-535b-a23b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/marin-mochi-535b-a23b/original.png",
+      "metric": "SSIM",
+      "raw": "8809.74 (0.134428)",
+      "distortion": 8809.74,
+      "normalizedDistortion": 0.134428,
+      "ssim": 0.865572
+    },
+    {
+      "slug": "minimax-m2-230b",
+      "canvas": {
+        "width": 2000,
+        "height": 1969
+      },
+      "original": {
+        "width": 2000,
+        "height": 1969,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m2-230b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/minimax-m2-230b/original.png",
+      "metric": "SSIM",
+      "raw": "7038.76 (0.107405)",
+      "distortion": 7038.76,
+      "normalizedDistortion": 0.107405,
+      "ssim": 0.892595
+    },
+    {
+      "slug": "minimax-m2-5-230b",
+      "canvas": {
+        "width": 2000,
+        "height": 1985
+      },
+      "original": {
+        "width": 2000,
+        "height": 1985,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m2-5-230b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/minimax-m2-5-230b/original.png",
+      "metric": "SSIM",
+      "raw": "6694.96 (0.102159)",
+      "distortion": 6694.96,
+      "normalizedDistortion": 0.102159,
+      "ssim": 0.897841
+    },
+    {
+      "slug": "minimax-m2-7-230b",
+      "canvas": {
+        "width": 2000,
+        "height": 1985
+      },
+      "original": {
+        "width": 2000,
+        "height": 1985,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m2-7-230b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/minimax-m2-7-230b/original.png",
+      "metric": "SSIM",
+      "raw": "7219.51 (0.110163)",
+      "distortion": 7219.51,
+      "normalizedDistortion": 0.110163,
+      "ssim": 0.889837
+    },
+    {
+      "slug": "minimax-m3-1-flash-428b",
+      "canvas": {
+        "width": 2000,
+        "height": 2052
+      },
+      "original": {
+        "width": 2000,
+        "height": 2052,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m3-1-flash-428b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/minimax-m3-1-flash-428b/original.png",
+      "metric": "SSIM",
+      "raw": "7473.8 (0.114043)",
+      "distortion": 7473.8,
+      "normalizedDistortion": 0.114043,
+      "ssim": 0.885957
+    },
+    {
+      "slug": "minimax-m3-428b",
+      "canvas": {
+        "width": 2000,
+        "height": 1960
+      },
+      "original": {
+        "width": 2000,
+        "height": 1960,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/minimax-m3-428b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/minimax-m3-428b/original.png",
+      "metric": "SSIM",
+      "raw": "6089.81 (0.0929245)",
+      "distortion": 6089.81,
+      "normalizedDistortion": 0.0929245,
+      "ssim": 0.9070755
+    },
+    {
+      "slug": "mistral-large-3",
+      "canvas": {
+        "width": 2000,
+        "height": 1963
+      },
+      "original": {
+        "width": 2000,
+        "height": 1963,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/mistral-large-3/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/mistral-large-3/original.png",
+      "metric": "SSIM",
+      "raw": "7262.4 (0.110817)",
+      "distortion": 7262.4,
+      "normalizedDistortion": 0.110817,
+      "ssim": 0.8891830000000001
+    },
+    {
+      "slug": "mistral-large-4",
+      "canvas": {
+        "width": 2000,
+        "height": 1736
+      },
+      "original": {
+        "width": 2000,
+        "height": 1736,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/mistral-large-4/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/mistral-large-4/original.png",
+      "metric": "SSIM",
+      "raw": "6536.51 (0.0997407)",
+      "distortion": 6536.51,
+      "normalizedDistortion": 0.0997407,
+      "ssim": 0.9002593
+    },
+    {
+      "slug": "mistral-small-3-1-24b",
+      "canvas": {
+        "width": 2000,
+        "height": 2103
+      },
+      "original": {
+        "width": 2000,
+        "height": 2103,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/mistral-small-3-1-24b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/mistral-small-3-1-24b/original.png",
+      "metric": "SSIM",
+      "raw": "4550.8 (0.0694408)",
+      "distortion": 4550.8,
+      "normalizedDistortion": 0.0694408,
+      "ssim": 0.9305592
+    },
+    {
+      "slug": "mistral-small-4",
+      "canvas": {
+        "width": 2000,
+        "height": 1945
+      },
+      "original": {
+        "width": 2000,
+        "height": 1945,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/mistral-small-4/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/mistral-small-4/original.png",
+      "metric": "SSIM",
+      "raw": "6885.84 (0.105071)",
+      "distortion": 6885.84,
+      "normalizedDistortion": 0.105071,
+      "ssim": 0.894929
+    },
+    {
+      "slug": "motif-3-beta",
+      "canvas": {
+        "width": 2000,
+        "height": 1663
+      },
+      "original": {
+        "width": 2000,
+        "height": 1663,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/motif-3-beta/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/motif-3-beta/original.png",
+      "metric": "SSIM",
+      "raw": "7741.92 (0.118134)",
+      "distortion": 7741.92,
+      "normalizedDistortion": 0.118134,
+      "ssim": 0.881866
+    },
+    {
+      "slug": "muse-glimmer-30b",
+      "canvas": {
+        "width": 2000,
+        "height": 2149
+      },
+      "original": {
+        "width": 2000,
+        "height": 2149,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/muse-glimmer-30b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/muse-glimmer-30b/original.png",
+      "metric": "SSIM",
+      "raw": "6188.58 (0.0944317)",
+      "distortion": 6188.58,
+      "normalizedDistortion": 0.0944317,
+      "ssim": 0.9055683
+    },
+    {
+      "slug": "muse-spark-open-816b-a42b",
+      "canvas": {
+        "width": 2000,
+        "height": 1369
+      },
+      "original": {
+        "width": 2000,
+        "height": 1369,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/muse-spark-open-816b-a42b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/muse-spark-open-816b-a42b/original.png",
+      "metric": "SSIM",
+      "raw": "8126.41 (0.124001)",
+      "distortion": 8126.41,
+      "normalizedDistortion": 0.124001,
+      "ssim": 0.875999
+    },
+    {
+      "slug": "naive-n0-5-flash-309b",
+      "canvas": {
+        "width": 2000,
+        "height": 1948
+      },
+      "original": {
+        "width": 2000,
+        "height": 1948,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/naive-n0-5-flash-309b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/naive-n0-5-flash-309b/original.png",
+      "metric": "SSIM",
+      "raw": "6896.26 (0.10523)",
+      "distortion": 6896.26,
+      "normalizedDistortion": 0.10523,
+      "ssim": 0.89477
+    },
+    {
+      "slug": "nanbeige-4-1-3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2011
+      },
+      "original": {
+        "width": 2000,
+        "height": 2011,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nanbeige-4-1-3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nanbeige-4-1-3b/original.png",
+      "metric": "SSIM",
+      "raw": "5124.11 (0.0781889)",
+      "distortion": 5124.11,
+      "normalizedDistortion": 0.0781889,
+      "ssim": 0.9218111
+    },
+    {
+      "slug": "nanbeige-4-2-3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1986
+      },
+      "original": {
+        "width": 2000,
+        "height": 1986,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nanbeige-4-2-3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nanbeige-4-2-3b/original.png",
+      "metric": "SSIM",
+      "raw": "5028.09 (0.0767237)",
+      "distortion": 5028.09,
+      "normalizedDistortion": 0.0767237,
+      "ssim": 0.9232762999999999
+    },
+    {
+      "slug": "nanbeige-4-3-33b",
+      "canvas": {
+        "width": 2000,
+        "height": 2050
+      },
+      "original": {
+        "width": 2000,
+        "height": 2050,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nanbeige-4-3-33b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nanbeige-4-3-33b/original.png",
+      "metric": "SSIM",
+      "raw": "5717.18 (0.0872386)",
+      "distortion": 5717.18,
+      "normalizedDistortion": 0.0872386,
+      "ssim": 0.9127614
+    },
+    {
+      "slug": "nemotron-3-5-lightning-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1966
+      },
+      "original": {
+        "width": 2000,
+        "height": 1966,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-5-lightning-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nemotron-3-5-lightning-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "6503.22 (0.0992328)",
+      "distortion": 6503.22,
+      "normalizedDistortion": 0.0992328,
+      "ssim": 0.9007672
+    },
+    {
+      "slug": "nemotron-3-5-super-vl-120b-a12b",
+      "canvas": {
+        "width": 2000,
+        "height": 2012
+      },
+      "original": {
+        "width": 2000,
+        "height": 2012,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-5-super-vl-120b-a12b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nemotron-3-5-super-vl-120b-a12b/original.png",
+      "metric": "SSIM",
+      "raw": "7211 (0.110033)",
+      "distortion": 7211,
+      "normalizedDistortion": 0.110033,
+      "ssim": 0.889967
+    },
+    {
+      "slug": "nemotron-3-nano-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2035
+      },
+      "original": {
+        "width": 2000,
+        "height": 2035,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-nano-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nemotron-3-nano-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7747.69 (0.118222)",
+      "distortion": 7747.69,
+      "normalizedDistortion": 0.118222,
+      "ssim": 0.881778
+    },
+    {
+      "slug": "nemotron-3-nano-4b",
+      "canvas": {
+        "width": 2000,
+        "height": 2057
+      },
+      "original": {
+        "width": 2000,
+        "height": 2057,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-nano-4b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nemotron-3-nano-4b/original.png",
+      "metric": "SSIM",
+      "raw": "8668.79 (0.132277)",
+      "distortion": 8668.79,
+      "normalizedDistortion": 0.132277,
+      "ssim": 0.867723
+    },
+    {
+      "slug": "nemotron-3-super-120b-a12b",
+      "canvas": {
+        "width": 2000,
+        "height": 2040
+      },
+      "original": {
+        "width": 2000,
+        "height": 2040,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-super-120b-a12b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nemotron-3-super-120b-a12b/original.png",
+      "metric": "SSIM",
+      "raw": "8348.98 (0.127397)",
+      "distortion": 8348.98,
+      "normalizedDistortion": 0.127397,
+      "ssim": 0.872603
+    },
+    {
+      "slug": "nemotron-3-ultra-550b-a55b",
+      "canvas": {
+        "width": 2000,
+        "height": 1939
+      },
+      "original": {
+        "width": 2000,
+        "height": 1939,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nemotron-3-ultra-550b-a55b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nemotron-3-ultra-550b-a55b/original.png",
+      "metric": "SSIM",
+      "raw": "7246.56 (0.110575)",
+      "distortion": 7246.56,
+      "normalizedDistortion": 0.110575,
+      "ssim": 0.889425
+    },
+    {
+      "slug": "north-mini-code-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1811
+      },
+      "original": {
+        "width": 2000,
+        "height": 1811,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/north-mini-code-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/north-mini-code-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7609.45 (0.116113)",
+      "distortion": 7609.45,
+      "normalizedDistortion": 0.116113,
+      "ssim": 0.883887
+    },
+    {
+      "slug": "nous-research-arete-27b",
+      "canvas": {
+        "width": 2000,
+        "height": 1898
+      },
+      "original": {
+        "width": 2000,
+        "height": 1898,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/nous-research-arete-27b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/nous-research-arete-27b/original.png",
+      "metric": "SSIM",
+      "raw": "6543.27 (0.0998439)",
+      "distortion": 6543.27,
+      "normalizedDistortion": 0.0998439,
+      "ssim": 0.9001561
+    },
+    {
+      "slug": "olala-v1-0-mini-7a1b",
+      "canvas": {
+        "width": 2000,
+        "height": 2339
+      },
+      "original": {
+        "width": 2000,
+        "height": 2339,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/olala-v1-0-mini-7a1b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/olala-v1-0-mini-7a1b/original.png",
+      "metric": "SSIM",
+      "raw": "6239.32 (0.0952059)",
+      "distortion": 6239.32,
+      "normalizedDistortion": 0.0952059,
+      "ssim": 0.9047941
+    },
+    {
+      "slug": "olmo-2-7b",
+      "canvas": {
+        "width": 2000,
+        "height": 2065
+      },
+      "original": {
+        "width": 2000,
+        "height": 2065,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/olmo-2-7b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/olmo-2-7b/original.png",
+      "metric": "SSIM",
+      "raw": "4101.23 (0.0625808)",
+      "distortion": 4101.23,
+      "normalizedDistortion": 0.0625808,
+      "ssim": 0.9374192
+    },
+    {
+      "slug": "olmo-3-32b",
+      "canvas": {
+        "width": 2000,
+        "height": 2065
+      },
+      "original": {
+        "width": 2000,
+        "height": 2065,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/olmo-3-32b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/olmo-3-32b/original.png",
+      "metric": "SSIM",
+      "raw": "5756.57 (0.0878397)",
+      "distortion": 5756.57,
+      "normalizedDistortion": 0.0878397,
+      "ssim": 0.9121603
+    },
+    {
+      "slug": "olmo-3-7b",
+      "canvas": {
+        "width": 2000,
+        "height": 2068
+      },
+      "original": {
+        "width": 2000,
+        "height": 2068,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/olmo-3-7b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/olmo-3-7b/original.png",
+      "metric": "SSIM",
+      "raw": "6051.26 (0.0923363)",
+      "distortion": 6051.26,
+      "normalizedDistortion": 0.0923363,
+      "ssim": 0.9076637
+    },
+    {
+      "slug": "ornith-1-5-35b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1875
+      },
+      "original": {
+        "width": 2000,
+        "height": 1875,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ornith-1-5-35b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ornith-1-5-35b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7474.83 (0.114059)",
+      "distortion": 7474.83,
+      "normalizedDistortion": 0.114059,
+      "ssim": 0.885941
+    },
+    {
+      "slug": "ouro-thinking-2-6b",
+      "canvas": {
+        "width": 2000,
+        "height": 1828
+      },
+      "original": {
+        "width": 2000,
+        "height": 1828,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/ouro-thinking-2-6b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/ouro-thinking-2-6b/original.png",
+      "metric": "SSIM",
+      "raw": "6574.78 (0.100325)",
+      "distortion": 6574.78,
+      "normalizedDistortion": 0.100325,
+      "ssim": 0.899675
+    },
+    {
+      "slug": "phi-4",
+      "canvas": {
+        "width": 2000,
+        "height": 2084
+      },
+      "original": {
+        "width": 2000,
+        "height": 2084,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/phi-4/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/phi-4/original.png",
+      "metric": "SSIM",
+      "raw": "4541.53 (0.0692993)",
+      "distortion": 4541.53,
+      "normalizedDistortion": 0.0692993,
+      "ssim": 0.9307007
+    },
+    {
+      "slug": "qwen3-0-6b",
+      "canvas": {
+        "width": 2000,
+        "height": 2097
+      },
+      "original": {
+        "width": 2000,
+        "height": 2097,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-0-6b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-0-6b/original.png",
+      "metric": "SSIM",
+      "raw": "4693.27 (0.0716147)",
+      "distortion": 4693.27,
+      "normalizedDistortion": 0.0716147,
+      "ssim": 0.9283853
+    },
+    {
+      "slug": "qwen3-235b-a22b",
+      "canvas": {
+        "width": 2000,
+        "height": 1963
+      },
+      "original": {
+        "width": 2000,
+        "height": 1963,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-235b-a22b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-235b-a22b/original.png",
+      "metric": "SSIM",
+      "raw": "6542.27 (0.0998286)",
+      "distortion": 6542.27,
+      "normalizedDistortion": 0.0998286,
+      "ssim": 0.9001714
+    },
+    {
+      "slug": "qwen3-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1919
+      },
+      "original": {
+        "width": 2000,
+        "height": 1919,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "5441.38 (0.0830301)",
+      "distortion": 5441.38,
+      "normalizedDistortion": 0.0830301,
+      "ssim": 0.9169699
+    },
+    {
+      "slug": "qwen3-32b",
+      "canvas": {
+        "width": 2000,
+        "height": 2081
+      },
+      "original": {
+        "width": 2000,
+        "height": 2081,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-32b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-32b/original.png",
+      "metric": "SSIM",
+      "raw": "5020.73 (0.0766115)",
+      "distortion": 5020.73,
+      "normalizedDistortion": 0.0766115,
+      "ssim": 0.9233885
+    },
+    {
+      "slug": "qwen3-4b",
+      "canvas": {
+        "width": 2000,
+        "height": 2097
+      },
+      "original": {
+        "width": 2000,
+        "height": 2097,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-4b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-4b/original.png",
+      "metric": "SSIM",
+      "raw": "5627.18 (0.0858652)",
+      "distortion": 5627.18,
+      "normalizedDistortion": 0.0858652,
+      "ssim": 0.9141348
+    },
+    {
+      "slug": "qwen3-5-397b",
+      "canvas": {
+        "width": 2000,
+        "height": 1875
+      },
+      "original": {
+        "width": 2000,
+        "height": 1875,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-5-397b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-5-397b/original.png",
+      "metric": "SSIM",
+      "raw": "7429.86 (0.113372)",
+      "distortion": 7429.86,
+      "normalizedDistortion": 0.113372,
+      "ssim": 0.886628
+    },
+    {
+      "slug": "qwen3-6-27b",
+      "canvas": {
+        "width": 2000,
+        "height": 1875
+      },
+      "original": {
+        "width": 2000,
+        "height": 1875,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-6-27b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-6-27b/original.png",
+      "metric": "SSIM",
+      "raw": "7142.35 (0.108985)",
+      "distortion": 7142.35,
+      "normalizedDistortion": 0.108985,
+      "ssim": 0.891015
+    },
+    {
+      "slug": "qwen3-6-35b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1875
+      },
+      "original": {
+        "width": 2000,
+        "height": 1875,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-6-35b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-6-35b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7473.87 (0.114044)",
+      "distortion": 7473.87,
+      "normalizedDistortion": 0.114044,
+      "ssim": 0.885956
+    },
+    {
+      "slug": "qwen3-8-27b",
+      "canvas": {
+        "width": 2000,
+        "height": 1898
+      },
+      "original": {
+        "width": 2000,
+        "height": 1898,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-8-27b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-8-27b/original.png",
+      "metric": "SSIM",
+      "raw": "6950.86 (0.106063)",
+      "distortion": 6950.86,
+      "normalizedDistortion": 0.106063,
+      "ssim": 0.893937
+    },
+    {
+      "slug": "qwen3-8-flash-next-125b-a6b",
+      "canvas": {
+        "width": 2000,
+        "height": 1663
+      },
+      "original": {
+        "width": 2000,
+        "height": 1663,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-8-flash-next-125b-a6b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-8-flash-next-125b-a6b/original.png",
+      "metric": "SSIM",
+      "raw": "7914.89 (0.120774)",
+      "distortion": 7914.89,
+      "normalizedDistortion": 0.120774,
+      "ssim": 0.879226
+    },
+    {
+      "slug": "qwen3-8b",
+      "canvas": {
+        "width": 2000,
+        "height": 2086
+      },
+      "original": {
+        "width": 2000,
+        "height": 2086,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-8b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-8b/original.png",
+      "metric": "SSIM",
+      "raw": "5423.47 (0.0827568)",
+      "distortion": 5423.47,
+      "normalizedDistortion": 0.0827568,
+      "ssim": 0.9172432
+    },
+    {
+      "slug": "qwen3-coder-flash-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1936
+      },
+      "original": {
+        "width": 2000,
+        "height": 1936,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-coder-flash-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-coder-flash-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "6454.24 (0.0984854)",
+      "distortion": 6454.24,
+      "normalizedDistortion": 0.0984854,
+      "ssim": 0.9015146
+    },
+    {
+      "slug": "qwen3-next-80b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 1881
+      },
+      "original": {
+        "width": 2000,
+        "height": 1881,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/qwen3-next-80b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/qwen3-next-80b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "6967.77 (0.106321)",
+      "distortion": 6967.77,
+      "normalizedDistortion": 0.106321,
+      "ssim": 0.893679
+    },
+    {
+      "slug": "recursive-flint-40b-a2-5b",
+      "canvas": {
+        "width": 2000,
+        "height": 1999
+      },
+      "original": {
+        "width": 2000,
+        "height": 1999,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/recursive-flint-40b-a2-5b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/recursive-flint-40b-a2-5b/original.png",
+      "metric": "SSIM",
+      "raw": "7502.66 (0.114483)",
+      "distortion": 7502.66,
+      "normalizedDistortion": 0.114483,
+      "ssim": 0.885517
+    },
+    {
+      "slug": "reflection-beam-501b",
+      "canvas": {
+        "width": 2000,
+        "height": 2024
+      },
+      "original": {
+        "width": 2000,
+        "height": 2024,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/reflection-beam-501b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/reflection-beam-501b/original.png",
+      "metric": "SSIM",
+      "raw": "8043.02 (0.122729)",
+      "distortion": 8043.02,
+      "normalizedDistortion": 0.122729,
+      "ssim": 0.877271
+    },
+    {
+      "slug": "sarvam-105b",
+      "canvas": {
+        "width": 2000,
+        "height": 1894
+      },
+      "original": {
+        "width": 2000,
+        "height": 1894,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/sarvam-105b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/sarvam-105b/original.png",
+      "metric": "SSIM",
+      "raw": "7257.78 (0.110747)",
+      "distortion": 7257.78,
+      "normalizedDistortion": 0.110747,
+      "ssim": 0.889253
+    },
+    {
+      "slug": "sarvam-30b",
+      "canvas": {
+        "width": 2000,
+        "height": 1937
+      },
+      "original": {
+        "width": 2000,
+        "height": 1937,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/sarvam-30b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/sarvam-30b/original.png",
+      "metric": "SSIM",
+      "raw": "6762.23 (0.103185)",
+      "distortion": 6762.23,
+      "normalizedDistortion": 0.103185,
+      "ssim": 0.896815
+    },
+    {
+      "slug": "smollm3-3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2055
+      },
+      "original": {
+        "width": 2000,
+        "height": 2055,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/smollm3-3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/smollm3-3b/original.png",
+      "metric": "SSIM",
+      "raw": "4041.83 (0.0616744)",
+      "distortion": 4041.83,
+      "normalizedDistortion": 0.0616744,
+      "ssim": 0.9383256
+    },
+    {
+      "slug": "solar-open-2",
+      "canvas": {
+        "width": 2000,
+        "height": 1483
+      },
+      "original": {
+        "width": 2000,
+        "height": 1483,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/solar-open-2/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/solar-open-2/original.png",
+      "metric": "SSIM",
+      "raw": "6685.96 (0.102021)",
+      "distortion": 6685.96,
+      "normalizedDistortion": 0.102021,
+      "ssim": 0.897979
+    },
+    {
+      "slug": "soofi-s-30b-a3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2035
+      },
+      "original": {
+        "width": 2000,
+        "height": 2035,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/soofi-s-30b-a3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/soofi-s-30b-a3b/original.png",
+      "metric": "SSIM",
+      "raw": "7888.92 (0.120377)",
+      "distortion": 7888.92,
+      "normalizedDistortion": 0.120377,
+      "ssim": 0.879623
+    },
+    {
+      "slug": "step-3-5-flash-196b",
+      "canvas": {
+        "width": 2000,
+        "height": 1960
+      },
+      "original": {
+        "width": 2000,
+        "height": 1960,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/step-3-5-flash-196b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/step-3-5-flash-196b/original.png",
+      "metric": "SSIM",
+      "raw": "8551.09 (0.130481)",
+      "distortion": 8551.09,
+      "normalizedDistortion": 0.130481,
+      "ssim": 0.8695189999999999
+    },
+    {
+      "slug": "step-5-preview-600b",
+      "canvas": {
+        "width": 2000,
+        "height": 1960
+      },
+      "original": {
+        "width": 2000,
+        "height": 1960,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/step-5-preview-600b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/step-5-preview-600b/original.png",
+      "metric": "SSIM",
+      "raw": "7223.36 (0.110221)",
+      "distortion": 7223.36,
+      "normalizedDistortion": 0.110221,
+      "ssim": 0.889779
+    },
+    {
+      "slug": "tencent-hy3-preview-295b-a21b",
+      "canvas": {
+        "width": 2000,
+        "height": 1883
+      },
+      "original": {
+        "width": 2000,
+        "height": 1883,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/tencent-hy3-preview-295b-a21b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/tencent-hy3-preview-295b-a21b/original.png",
+      "metric": "SSIM",
+      "raw": "7407.38 (0.113029)",
+      "distortion": 7407.38,
+      "normalizedDistortion": 0.113029,
+      "ssim": 0.886971
+    },
+    {
+      "slug": "tencent-hy4-770b-a49b",
+      "canvas": {
+        "width": 2000,
+        "height": 1538
+      },
+      "original": {
+        "width": 2000,
+        "height": 1538,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/tencent-hy4-770b-a49b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/tencent-hy4-770b-a49b/original.png",
+      "metric": "SSIM",
+      "raw": "9431.88 (0.143921)",
+      "distortion": 9431.88,
+      "normalizedDistortion": 0.143921,
+      "ssim": 0.856079
+    },
+    {
+      "slug": "tencent-hy4-preview-770b-a49b",
+      "canvas": {
+        "width": 2000,
+        "height": 1539
+      },
+      "original": {
+        "width": 2000,
+        "height": 1539,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/tencent-hy4-preview-770b-a49b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/tencent-hy4-preview-770b-a49b/original.png",
+      "metric": "SSIM",
+      "raw": "8914.74 (0.13603)",
+      "distortion": 8914.74,
+      "normalizedDistortion": 0.13603,
+      "ssim": 0.86397
+    },
+    {
+      "slug": "tiny-aya-3-35b",
+      "canvas": {
+        "width": 2000,
+        "height": 1946
+      },
+      "original": {
+        "width": 2000,
+        "height": 1946,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/tiny-aya-3-35b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/tiny-aya-3-35b/original.png",
+      "metric": "SSIM",
+      "raw": "5154.06 (0.078646)",
+      "distortion": 5154.06,
+      "normalizedDistortion": 0.078646,
+      "ssim": 0.921354
+    },
+    {
+      "slug": "vibethinker-3b",
+      "canvas": {
+        "width": 2000,
+        "height": 2076
+      },
+      "original": {
+        "width": 2000,
+        "height": 2076,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/vibethinker-3b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/vibethinker-3b/original.png",
+      "metric": "SSIM",
+      "raw": "4898.91 (0.0747526)",
+      "distortion": 4898.91,
+      "normalizedDistortion": 0.0747526,
+      "ssim": 0.9252473999999999
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-310b",
+      "canvas": {
+        "width": 2000,
+        "height": 1999
+      },
+      "original": {
+        "width": 2000,
+        "height": 1999,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-5-310b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-5-310b/original.png",
+      "metric": "SSIM",
+      "raw": "6824.71 (0.104138)",
+      "distortion": 6824.71,
+      "normalizedDistortion": 0.104138,
+      "ssim": 0.895862
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-pro-1-02t",
+      "canvas": {
+        "width": 2000,
+        "height": 1953
+      },
+      "original": {
+        "width": 2000,
+        "height": 1953,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-5-pro-1-02t/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-5-pro-1-02t/original.png",
+      "metric": "SSIM",
+      "raw": "6736.92 (0.102799)",
+      "distortion": 6736.92,
+      "normalizedDistortion": 0.102799,
+      "ssim": 0.897201
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-flash-rl-309b",
+      "canvas": {
+        "width": 2000,
+        "height": 1977
+      },
+      "original": {
+        "width": 2000,
+        "height": 1977,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-6-flash-rl-309b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-6-flash-rl-309b/original.png",
+      "metric": "SSIM",
+      "raw": "6917.73 (0.105558)",
+      "distortion": 6917.73,
+      "normalizedDistortion": 0.105558,
+      "ssim": 0.894442
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-pro-rl-1-02t",
+      "canvas": {
+        "width": 2000,
+        "height": 1977
+      },
+      "original": {
+        "width": 2000,
+        "height": 1977,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-6-pro-rl-1-02t/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-6-pro-rl-1-02t/original.png",
+      "metric": "SSIM",
+      "raw": "7281.94 (0.111115)",
+      "distortion": 7281.94,
+      "normalizedDistortion": 0.111115,
+      "ssim": 0.888885
+    },
+    {
+      "slug": "xiaomi-mimo-v2-flash-309b",
+      "canvas": {
+        "width": 2000,
+        "height": 1944
+      },
+      "original": {
+        "width": 2000,
+        "height": 1944,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-flash-309b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/xiaomi-mimo-v2-flash-309b/original.png",
+      "metric": "SSIM",
+      "raw": "7130.21 (0.1088)",
+      "distortion": 7130.21,
+      "normalizedDistortion": 0.1088,
+      "ssim": 0.8912
+    },
+    {
+      "slug": "xlstm-7b",
+      "canvas": {
+        "width": 2000,
+        "height": 1834
+      },
+      "original": {
+        "width": 2000,
+        "height": 1834,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/xlstm-7b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/xlstm-7b/original.png",
+      "metric": "SSIM",
+      "raw": "6110.15 (0.0932349)",
+      "distortion": 6110.15,
+      "normalizedDistortion": 0.0932349,
+      "ssim": 0.9067651
+    },
+    {
+      "slug": "zaya1-8b",
+      "canvas": {
+        "width": 2000,
+        "height": 1986
+      },
+      "original": {
+        "width": 2000,
+        "height": 1986,
+        "scale": 1
+      },
+      "referencePng": ".pstack/corpus-noise-floor/zaya1-8b/reference.png",
+      "originalPng": ".pstack/corpus-noise-floor/zaya1-8b/original.png",
+      "metric": "SSIM",
+      "raw": "6976.86 (0.10646)",
+      "distortion": 6976.86,
+      "normalizedDistortion": 0.10646,
+      "ssim": 0.89354
+    }
+  ],
+  "summary": {
+    "ssim": {
+      "min": 0.847538,
+      "p25": 0.8839905,
+      "median": 0.8932405,
+      "p75": 0.9068427,
+      "max": 0.9410914,
+      "mean": 0.8954050659090913
+    },
+    "distortion": {
+      "min": 3860.57,
+      "p25": 6105.065,
+      "median": 6996.475,
+      "p75": 7602.7,
+      "max": 9991.63,
+      "mean": 6854.631666666672
+    }
+  }
+}

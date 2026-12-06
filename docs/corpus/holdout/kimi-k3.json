@@ -1,0 +1,309 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "kimi-k3",
+  "title": [
+    "Kimi K3 (",
+    {
+      "em": "2.8T"
+    },
+    ")"
+  ],
+  "palette": {
+    "title": "#178070",
+    "accent": "#178070",
+    "repeat": "#9CCFBE"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "out",
+      "role": "output",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "norm-final",
+      "role": "norm",
+      "label": [
+        "Final RMSNorm"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "attnres-final",
+      "role": "generic",
+      "label": [
+        "Final Block AttnRes"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "layers",
+      "tier": "repeat",
+      "repeat": {
+        "brace": true,
+        "label": [
+          {
+            "em": "93 ×"
+          }
+        ]
+      },
+      "children": [
+        {
+          "kind": "residual",
+          "id": "ffn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "ffn",
+              "role": "ffn",
+              "label": [
+                "FFN / LatentMoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "residual",
+          "id": "attn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "attn",
+              "role": "attention",
+              "label": [
+                "Kimi Delta Attn or",
+                {
+                  "br": true
+                },
+                "Multi-head latent attn"
+              ],
+              "side": {
+                "id": "nope",
+                "label": [
+                  "NoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "norm1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "embed",
+      "role": "embedding",
+      "label": [
+        "Token embedding layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "mla-detail",
+      "anchor": "layers",
+      "title": [
+        "Gated multi-head latent attention (MLA)"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "mla-body",
+        "input": {
+          "id": "mla-in",
+          "label": [
+            "Linear"
+          ]
+        },
+        "activation": {
+          "id": "mla-activation",
+          "label": [
+            "Multi-head latent attention"
+          ]
+        },
+        "gate": {
+          "id": "mla-gate",
+          "label": [
+            "Sigmoid Gate"
+          ]
+        },
+        "output": {
+          "id": "mla-out",
+          "label": [
+            "Linear"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "kda-detail",
+      "anchor": "attn",
+      "title": [
+        "Kimi Delta Attention (KDA)"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "kda-body",
+        "input": {
+          "id": "kda-in",
+          "label": [
+            "Linear"
+          ]
+        },
+        "activation": {
+          "id": "kda-activation",
+          "label": [
+            "Gated Delta Rule"
+          ]
+        },
+        "gate": {
+          "id": "kda-gate",
+          "label": [
+            "Sigmoid Gate"
+          ]
+        },
+        "output": {
+          "id": "kda-out",
+          "label": [
+            "Linear"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "n-depth",
+      "anchor": "attnres-final",
+      "position": "above-left",
+      "text": [
+        "Depth sources"
+      ],
+      "bullets": [
+        [
+          "Embedding"
+        ],
+        [
+          "Earlier block summaries"
+        ]
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-attnres",
+      "anchor": "ffn",
+      "position": "left",
+      "text": [
+        {
+          "em": "8 AttnRes blocks"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "7 × 12 layers"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "+ one 9-layer block"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-layer-mix",
+      "anchor": "norm2",
+      "position": "left",
+      "text": [
+        "Layer 1 dense layers",
+        {
+          "br": true
+        },
+        "2-93 LatentMoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-context",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "1M tokens"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-vision",
+      "anchor": "embed",
+      "position": "below-right",
+      "text": [
+        "Vision component not shown"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-ratio",
+      "anchor": "kda-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "3:1 Ratio"
+      ],
+      "bullets": [
+        [
+          "Layer 1 : Kimi Delta Attn → MoE"
+        ],
+        [
+          "Layer 2 : Kimi Delta Attn → MoE"
+        ],
+        [
+          "Layer 3 : Kimi Delta Attn → MoE"
+        ],
+        [
+          "Layer 4 : Gated multi-head latent attn → MoE"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "domyn-edge-3-93b",
+  "title": [
+    "Domyn Edge (3.93B)"
+  ],
+  "palette": {
+    "title": "#008000",
+    "accent": "#008000",
+    "repeat": "#86a871"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "36"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "post-rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "Post-RMSNorm 2"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "feed-forward",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "post-rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "Post-RMSNorm 1"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "grouped-queryattention",
+                  "role": "attention",
+                  "label": [
+                    "Grouped-queryattention"
+                  ],
+                  "side": {
+                    "id": "grouped-queryattention-s",
+                    "label": [
+                      "Local RoPEGlobal…"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "feed-forward",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Domyn Edge ",
+        {
+          "em": "(3.93B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Vocabulary size of 115,272"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "post-rmsnorm-1",
+      "position": "right",
+      "text": [
+        "FFN width 9,728"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "pre-rmsnorm-1",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Context length 256k working 1M in training"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "pre-rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "36 ×"
+      ]
+    }
+  ]
+}

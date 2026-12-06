@@ -1,0 +1,10 @@
+{
+  "schema": "llm-arch-diagram.authoring-run/1",
+  "model": "magpie/mistral-vibe/deepseek-v4-1-flash-1017",
+  "variant": {
+    "id": "holdout-documents",
+    "source": "document"
+  },
+  "agent": "rex holdout-author, reconstructed into recorder layout by the parent",
+  "skill": "draw-llm-architecture"
+}

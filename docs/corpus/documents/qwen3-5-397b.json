@@ -1,0 +1,191 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "qwen3-5-397b",
+  "title": [
+    "Qwen3.5 (397B)"
+  ],
+  "palette": {
+    "title": "#111111",
+    "accent": "#111111",
+    "repeat": "#79abc9"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "active-parameters-2",
+          "role": "generic",
+          "label": [
+            "active parameters"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "60"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "512",
+              "role": "generic",
+              "label": [
+                "512"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "active-parameters",
+              "role": "generic",
+              "label": [
+                "active parameters"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "partial-rope",
+              "role": "generic",
+              "label": [
+                "Partial RoPE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "only-in-attention",
+              "role": "attention",
+              "label": [
+                "(only in attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "layers",
+              "role": "generic",
+              "label": [
+                "layers)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "60",
+              "role": "generic",
+              "label": [
+                "60 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "layers-2",
+              "role": "generic",
+              "label": [
+                "Layers"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "60-2",
+          "role": "generic",
+          "label": [
+            "60 ×"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "layers-3",
+          "role": "generic",
+          "label": [
+            "Layers"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "512",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "gated-deltanet",
+      "anchor": "60",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "gated-deltanet-body",
+        "input": {
+          "id": "gated-deltanet-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "gated-deltanet-activatio",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "gated-deltanet-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "gated-deltanet-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": []
+}

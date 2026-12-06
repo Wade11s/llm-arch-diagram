@@ -1,0 +1,4658 @@
+{
+  "schema": "llm-arch-diagram.corpus-coverage/1",
+  "census": "docs/corpus/census.json",
+  "documentDir": "docs/corpus/documents",
+  "count": 132,
+  "clean": 132,
+  "diagnostic": 0,
+  "missing": 0,
+  "rows": [
+    {
+      "slug": "antares-1b",
+      "document": "docs/corpus/documents/antares-1b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "arcee-ai-trinity-large-400b",
+      "document": "docs/corpus/documents/arcee-ai-trinity-large-400b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "btl-3-27b",
+      "document": "docs/corpus/documents/btl-3-27b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "command-a-218b-a25b",
+      "document": "docs/corpus/documents/command-a-218b-a25b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "datology-xl-30b-a3b",
+      "document": "docs/corpus/documents/datology-xl-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.routed"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "deepseek-r1",
+      "document": "docs/corpus/documents/deepseek-r1.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "deepseek-v3",
+      "document": "docs/corpus/documents/deepseek-v3.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "deepseek-v3-2",
+      "document": "docs/corpus/documents/deepseek-v3-2.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "deepseek-v4-1-flash",
+      "document": "docs/corpus/documents/deepseek-v4-1-flash.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "side-input"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "side-input placement differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "deepseek-v4-flash",
+      "document": "docs/corpus/documents/deepseek-v4-flash.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "deepseek-v4-pro",
+      "document": "docs/corpus/documents/deepseek-v4-pro.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "domyn-edge-3-93b",
+      "document": "docs/corpus/documents/domyn-edge-3-93b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "dory1-0-4b",
+      "document": "docs/corpus/documents/dory1-0-4b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ember-1",
+      "document": "docs/corpus/documents/ember-1.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ernie-5-5-flash-base",
+      "document": "docs/corpus/documents/ernie-5-5-flash-base.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-3-270m",
+      "document": "docs/corpus/documents/gemma-3-270m.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-3-27b",
+      "document": "docs/corpus/documents/gemma-3-27b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-4-12b",
+      "document": "docs/corpus/documents/gemma-4-12b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-4-26b-a4b",
+      "document": "docs/corpus/documents/gemma-4-26b-a4b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-4-31b",
+      "document": "docs/corpus/documents/gemma-4-31b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-4-e2b",
+      "document": "docs/corpus/documents/gemma-4-e2b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gemma-4-e4b",
+      "document": "docs/corpus/documents/gemma-4-e4b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "glm-4-5-355b",
+      "document": "docs/corpus/documents/glm-4-5-355b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "glm-4-5-air",
+      "document": "docs/corpus/documents/glm-4-5-air.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "glm-4-7-355b",
+      "document": "docs/corpus/documents/glm-4-7-355b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "glm-5-1",
+      "document": "docs/corpus/documents/glm-5-1.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "glm-5-2",
+      "document": "docs/corpus/documents/glm-5-2.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "glm-5-3-flash",
+      "document": "docs/corpus/documents/glm-5-3-flash.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "glm-5-4",
+      "document": "docs/corpus/documents/glm-5-4.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "glm-5-744b",
+      "document": "docs/corpus/documents/glm-5-744b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gpt-2-xl-1-5b",
+      "document": "docs/corpus/documents/gpt-2-xl-1-5b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gpt-oss-120b",
+      "document": "docs/corpus/documents/gpt-oss-120b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "gpt-oss-20b",
+      "document": "docs/corpus/documents/gpt-oss-20b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "granite-4-1-30b",
+      "document": "docs/corpus/documents/granite-4-1-30b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "grok-2-5-270b",
+      "document": "docs/corpus/documents/grok-2-5-270b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes"
+        ],
+        "mismatched": [
+          "residuals",
+          "multiply",
+          "plus"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived residuals count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived plus count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "inkling",
+      "document": "docs/corpus/documents/inkling.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "inkling-2-mini",
+      "document": "docs/corpus/documents/inkling-2-mini.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "inkling-2-small",
+      "document": "docs/corpus/documents/inkling-2-small.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.shared",
+          "moe.routed",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.shared"
+        },
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "instella-moe-16b-a3b",
+      "document": "docs/corpus/documents/instella-moe-16b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "intellect-3",
+      "document": "docs/corpus/documents/intellect-3.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
+      "document": "docs/corpus/documents/jetbrains-mellum2-thinking-12b-a2-5b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "kimi-k2",
+      "document": "docs/corpus/documents/kimi-k2.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "kimi-k2-5",
+      "document": "docs/corpus/documents/kimi-k2-5.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "kimi-k2-6",
+      "document": "docs/corpus/documents/kimi-k2-6.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.routed",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.shared",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.shared"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "kimi-k2-7-code",
+      "document": "docs/corpus/documents/kimi-k2-7-code.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.routed",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.shared",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.shared"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "kimi-k3",
+      "document": "docs/corpus/documents/kimi-k3.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": true
+    },
+    {
+      "slug": "kimi-k3-1-pro",
+      "document": "docs/corpus/documents/kimi-k3-1-pro.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "side-input",
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "side-input placement differs from the reference"
+        },
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "kimi-linear-48b-a3b",
+      "document": "docs/corpus/documents/kimi-linear-48b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "kolibri-1-78b",
+      "document": "docs/corpus/documents/kolibri-1-78b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "laguna-s-2-1",
+      "document": "docs/corpus/documents/laguna-s-2-1.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": true
+    },
+    {
+      "slug": "laguna-xs-2",
+      "document": "docs/corpus/documents/laguna-xs-2.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.routed",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "laguna-xs-2-1",
+      "document": "docs/corpus/documents/laguna-xs-2-1.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "lfm2-5-1-2b",
+      "document": "docs/corpus/documents/lfm2-5-1-2b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "lfm2-5-350m",
+      "document": "docs/corpus/documents/lfm2-5-350m.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "lfm2-5-8b-a1b",
+      "document": "docs/corpus/documents/lfm2-5-8b-a1b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "lfm3-1-7b",
+      "document": "docs/corpus/documents/lfm3-1-7b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ling-2-5-1t",
+      "document": "docs/corpus/documents/ling-2-5-1t.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ling-2-6-1t",
+      "document": "docs/corpus/documents/ling-2-6-1t.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ling-3-0-flash",
+      "document": "docs/corpus/documents/ling-3-0-flash.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ling-3-1-flash",
+      "document": "docs/corpus/documents/ling-3-1-flash.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "llama-3-2-1b",
+      "document": "docs/corpus/documents/llama-3-2-1b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "llama-3-2-3b",
+      "document": "docs/corpus/documents/llama-3-2-3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "llama-3-8b",
+      "document": "docs/corpus/documents/llama-3-8b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "llama-4-maverick",
+      "document": "docs/corpus/documents/llama-4-maverick.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "longcat-2-5-1-6t-a48b",
+      "document": "docs/corpus/documents/longcat-2-5-1-6t-a48b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "longcat-flash-lite-68-5b-a3b",
+      "document": "docs/corpus/documents/longcat-flash-lite-68-5b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "marin-mochi-535b-a23b",
+      "document": "docs/corpus/documents/marin-mochi-535b-a23b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "minimax-m2-230b",
+      "document": "docs/corpus/documents/minimax-m2-230b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "minimax-m2-5-230b",
+      "document": "docs/corpus/documents/minimax-m2-5-230b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "minimax-m2-7-230b",
+      "document": "docs/corpus/documents/minimax-m2-7-230b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes"
+        ],
+        "mismatched": [
+          "residuals",
+          "multiply",
+          "plus"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived residuals count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived plus count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "minimax-m3-1-flash-428b",
+      "document": "docs/corpus/documents/minimax-m3-1-flash-428b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.routed",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "minimax-m3-428b",
+      "document": "docs/corpus/documents/minimax-m3-428b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "mistral-large-3",
+      "document": "docs/corpus/documents/mistral-large-3.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "mistral-large-4",
+      "document": "docs/corpus/documents/mistral-large-4.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "side-input",
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "side-input placement differs from the reference"
+        },
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "mistral-small-3-1-24b",
+      "document": "docs/corpus/documents/mistral-small-3-1-24b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "mistral-small-4",
+      "document": "docs/corpus/documents/mistral-small-4.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.routed",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "motif-3-beta",
+      "document": "docs/corpus/documents/motif-3-beta.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "muse-glimmer-30b",
+      "document": "docs/corpus/documents/muse-glimmer-30b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "muse-spark-open-816b-a42b",
+      "document": "docs/corpus/documents/muse-spark-open-816b-a42b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "side-input",
+          "notes",
+          "multiply"
+        ],
+        "mismatched": [
+          "residuals",
+          "detail-bodies",
+          "moe",
+          "plus"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived residuals count differs from the reference"
+        },
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived plus count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "naive-n0-5-flash-309b",
+      "document": "docs/corpus/documents/naive-n0-5-flash-309b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nanbeige-4-1-3b",
+      "document": "docs/corpus/documents/nanbeige-4-1-3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nanbeige-4-2-3b",
+      "document": "docs/corpus/documents/nanbeige-4-2-3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nanbeige-4-3-33b",
+      "document": "docs/corpus/documents/nanbeige-4-3-33b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nemotron-3-5-lightning-30b-a3b",
+      "document": "docs/corpus/documents/nemotron-3-5-lightning-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nemotron-3-5-super-vl-120b-a12b",
+      "document": "docs/corpus/documents/nemotron-3-5-super-vl-120b-a12b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nemotron-3-nano-30b-a3b",
+      "document": "docs/corpus/documents/nemotron-3-nano-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nemotron-3-nano-4b",
+      "document": "docs/corpus/documents/nemotron-3-nano-4b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nemotron-3-super-120b-a12b",
+      "document": "docs/corpus/documents/nemotron-3-super-120b-a12b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "side-input",
+          "notes"
+        ],
+        "mismatched": [
+          "residuals",
+          "detail-bodies",
+          "moe",
+          "multiply",
+          "plus"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived residuals count differs from the reference"
+        },
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived plus count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "nemotron-3-ultra-550b-a55b",
+      "document": "docs/corpus/documents/nemotron-3-ultra-550b-a55b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "side-input",
+          "notes"
+        ],
+        "mismatched": [
+          "residuals",
+          "detail-bodies",
+          "moe",
+          "multiply",
+          "plus"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived residuals count differs from the reference"
+        },
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived plus count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "north-mini-code-30b-a3b",
+      "document": "docs/corpus/documents/north-mini-code-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "nous-research-arete-27b",
+      "document": "docs/corpus/documents/nous-research-arete-27b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "olala-v1-0-mini-7a1b",
+      "document": "docs/corpus/documents/olala-v1-0-mini-7a1b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "moe.shared",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe.routed"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "olmo-2-7b",
+      "document": "docs/corpus/documents/olmo-2-7b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "olmo-3-32b",
+      "document": "docs/corpus/documents/olmo-3-32b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "olmo-3-7b",
+      "document": "docs/corpus/documents/olmo-3-7b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ornith-1-5-35b-a3b",
+      "document": "docs/corpus/documents/ornith-1-5-35b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "side-input",
+          "moe"
+        ],
+        "mismatched": [
+          "residuals",
+          "detail-bodies",
+          "notes",
+          "multiply",
+          "plus"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived residuals count differs from the reference"
+        },
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived plus count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "ouro-thinking-2-6b",
+      "document": "docs/corpus/documents/ouro-thinking-2-6b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "phi-4",
+      "document": "docs/corpus/documents/phi-4.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-0-6b",
+      "document": "docs/corpus/documents/qwen3-0-6b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-235b-a22b",
+      "document": "docs/corpus/documents/qwen3-235b-a22b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-30b-a3b",
+      "document": "docs/corpus/documents/qwen3-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-32b",
+      "document": "docs/corpus/documents/qwen3-32b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-4b",
+      "document": "docs/corpus/documents/qwen3-4b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-5-397b",
+      "document": "docs/corpus/documents/qwen3-5-397b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-6-27b",
+      "document": "docs/corpus/documents/qwen3-6-27b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-6-35b-a3b",
+      "document": "docs/corpus/documents/qwen3-6-35b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": true
+    },
+    {
+      "slug": "qwen3-8-27b",
+      "document": "docs/corpus/documents/qwen3-8-27b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-8-flash-next-125b-a6b",
+      "document": "docs/corpus/documents/qwen3-8-flash-next-125b-a6b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-8b",
+      "document": "docs/corpus/documents/qwen3-8b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-coder-flash-30b-a3b",
+      "document": "docs/corpus/documents/qwen3-coder-flash-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "qwen3-next-80b-a3b",
+      "document": "docs/corpus/documents/qwen3-next-80b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "recursive-flint-40b-a2-5b",
+      "document": "docs/corpus/documents/recursive-flint-40b-a2-5b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "reflection-beam-501b",
+      "document": "docs/corpus/documents/reflection-beam-501b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "sarvam-105b",
+      "document": "docs/corpus/documents/sarvam-105b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "sarvam-30b",
+      "document": "docs/corpus/documents/sarvam-30b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "smollm3-3b",
+      "document": "docs/corpus/documents/smollm3-3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "solar-open-2",
+      "document": "docs/corpus/documents/solar-open-2.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    },
+    {
+      "slug": "soofi-s-30b-a3b",
+      "document": "docs/corpus/documents/soofi-s-30b-a3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "step-3-5-flash-196b",
+      "document": "docs/corpus/documents/step-3-5-flash-196b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "step-5-preview-600b",
+      "document": "docs/corpus/documents/step-5-preview-600b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.shared",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.shared"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "tencent-hy3-preview-295b-a21b",
+      "document": "docs/corpus/documents/tencent-hy3-preview-295b-a21b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "moe.routed",
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "moe.arity",
+          "class": "syntax-gap",
+          "evidence": "moe.routed"
+        },
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "tencent-hy4-770b-a49b",
+      "document": "docs/corpus/documents/tencent-hy4-770b-a49b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": [
+          "notes"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": true
+    },
+    {
+      "slug": "tencent-hy4-preview-770b-a49b",
+      "document": "docs/corpus/documents/tencent-hy4-preview-770b-a49b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "tiny-aya-3-35b",
+      "document": "docs/corpus/documents/tiny-aya-3-35b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "vibethinker-3b",
+      "document": "docs/corpus/documents/vibethinker-3b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-310b",
+      "document": "docs/corpus/documents/xiaomi-mimo-v2-5-310b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-pro-1-02t",
+      "document": "docs/corpus/documents/xiaomi-mimo-v2-5-pro-1-02t.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-flash-rl-309b",
+      "document": "docs/corpus/documents/xiaomi-mimo-v2-6-flash-rl-309b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "plus"
+        ],
+        "mismatched": [
+          "notes",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "placement.lane",
+          "class": "layout-gap",
+          "evidence": "notes placement differs from the reference"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-pro-rl-1-02t",
+      "document": "docs/corpus/documents/xiaomi-mimo-v2-6-pro-rl-1-02t.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "detail-bodies",
+          "moe",
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "detail.body-closed",
+          "class": "syntax-gap",
+          "evidence": "detail.body accepts only swiglu or moe"
+        },
+        {
+          "id": "moe",
+          "class": "syntax-gap",
+          "evidence": "moe"
+        },
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "xiaomi-mimo-v2-flash-309b",
+      "document": "docs/corpus/documents/xiaomi-mimo-v2-flash-309b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "multiply",
+          "plus"
+        ],
+        "mismatched": []
+      },
+      "gaps": [],
+      "representative": false,
+      "holdout": false
+    },
+    {
+      "slug": "xlstm-7b",
+      "document": "docs/corpus/documents/xlstm-7b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": false,
+      "holdout": true
+    },
+    {
+      "slug": "zaya1-8b",
+      "document": "docs/corpus/documents/zaya1-8b.json",
+      "verdict": "clean",
+      "diagnostics": [],
+      "findings": [],
+      "feature": {
+        "matched": [
+          "repeat",
+          "repeat.brace",
+          "repeat.label",
+          "residuals",
+          "side-input",
+          "detail-bodies",
+          "moe",
+          "moe.shared",
+          "moe.routed",
+          "notes",
+          "plus"
+        ],
+        "mismatched": [
+          "multiply"
+        ]
+      },
+      "gaps": [
+        {
+          "id": "flow.grouping",
+          "class": "layout-gap",
+          "evidence": "derived multiply count differs from the reference"
+        }
+      ],
+      "representative": true,
+      "holdout": false
+    }
+  ],
+  "summary": {
+    "diagnostics": {},
+    "findings": {},
+    "gaps": {
+      "layout-gap:flow.grouping": 85,
+      "layout-gap:placement.lane": 38,
+      "syntax-gap:detail.body-closed": 48,
+      "syntax-gap:moe": 21,
+      "syntax-gap:moe.arity": 11
+    },
+    "featureMismatches": {
+      "detail-bodies": 48,
+      "moe": 21,
+      "moe.routed": 7,
+      "moe.shared": 4,
+      "multiply": 73,
+      "notes": 35,
+      "plus": 6,
+      "residuals": 6,
+      "side-input": 3
+    }
+  }
+}

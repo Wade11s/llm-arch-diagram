@@ -1,0 +1,141 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "ernie-5-5-flash-base",
+  "title": [
+    "ERNIE-5.5-Flash-Base…"
+  ],
+  "palette": {
+    "title": "#0a0a0a",
+    "accent": "#0a0a0a",
+    "repeat": "#2788ff"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "multimax-output",
+          "role": "output",
+          "label": [
+            "MultiMax output"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "43"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "mhc-post",
+                  "role": "generic",
+                  "label": [
+                    "mHC post"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "latent-moe",
+                  "role": "moe",
+                  "label": [
+                    "Latent MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "mhc-pre",
+                  "role": "generic",
+                  "label": [
+                    "mHC pre"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "mhc-post-2",
+                  "role": "generic",
+                  "label": [
+                    "mHC post"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "mhc-pre-2",
+                  "role": "generic",
+                  "label": [
+                    "mHC pre"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "sample-input-text",
+      "role": "io",
+      "label": [
+        "Sample input text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": []
+}

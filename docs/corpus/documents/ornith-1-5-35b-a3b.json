@@ -1,0 +1,130 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "ornith-1-5-35b-a3b",
+  "title": [
+    "Ornith 1.5 (35B-A3B)"
+  ],
+  "palette": {
+    "title": "#111111",
+    "accent": "#111111",
+    "repeat": "#d5d5d5"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "experts-2",
+          "role": "generic",
+          "label": [
+            "experts"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "active-parameters-2",
+          "role": "generic",
+          "label": [
+            "active parameters"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "40"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "experts",
+              "role": "generic",
+              "label": [
+                "experts"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "active-parameters",
+              "role": "generic",
+              "label": [
+                "active parameters"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "partial-rope",
+              "role": "generic",
+              "label": [
+                "Partial RoPE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "only-in-attention",
+              "role": "attention",
+              "label": [
+                "(only in attention"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "layers",
+              "role": "generic",
+              "label": [
+                "layers)"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "40",
+              "role": "generic",
+              "label": [
+                "40 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "layers-2",
+              "role": "generic",
+              "label": [
+                "Layers"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "40-2",
+          "role": "generic",
+          "label": [
+            "40 ×"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "layers-3",
+          "role": "generic",
+          "label": [
+            "Layers"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [],
+  "notes": []
+}
