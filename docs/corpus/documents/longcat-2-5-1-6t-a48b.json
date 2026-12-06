@@ -1,0 +1,249 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "longcat-2-5-1-6t-a48b",
+  "title": [
+    "LongCat architecture…"
+  ],
+  "palette": {
+    "title": "#3b77f4",
+    "accent": "#3b77f4",
+    "repeat": "#3b77f4"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "38"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "dense-ffn-2",
+                  "role": "ffn",
+                  "label": [
+                    "Dense FFN 2"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-4",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 4"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "multi-head-latentattenti",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head latentattention + LSA"
+                  ],
+                  "side": {
+                    "id": "multi-head-latentattenti-2",
+                    "label": [
+                      "Partial RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-3",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 3"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-3",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "dense-ffn-1",
+                  "role": "ffn",
+                  "label": [
+                    "Dense FFN 1"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-4",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "multi-head-latentattenti-3",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head latentattention + LSA"
+                  ],
+                  "side": {
+                    "id": "multi-head-latentattenti-4",
+                    "label": [
+                      "Partial RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-n-gram-embedding",
+          "role": "embedding",
+          "label": [
+            "Token + N-gram embedding"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "detail-2",
+      "anchor": "multi-head-latentattenti",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "detail-2-body",
+        "router": {
+          "id": "detail-2-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "detail-2-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "detail-2-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "768"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "rmsnorm-3",
+      "position": "right",
+      "text": [
+        "768"
+      ]
+    }
+  ]
+}

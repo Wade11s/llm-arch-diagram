@@ -1,0 +1,4661 @@
+{
+  "schema": "llm-arch-diagram.corpus-ledger/1",
+  "count": 132,
+  "corpus": "../llm-arch-reproduction",
+  "censusSchema": "llm-arch-diagram.corpus-census/1",
+  "noiseFloor": {
+    "schema": "llm-arch-diagram.corpus-noise-floor/1",
+    "metric": "SSIM",
+    "medianSsim": 0.786481,
+    "minSsim": 0.695076,
+    "note": "pixel parity bar for any reproduction; the ledger judges whether a document can be authored, not whether the render matches"
+  },
+  "rows": [
+    {
+      "slug": "antares-1b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:swiglu,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/antares-1b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "arcee-ai-trinity-large-400b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/arcee-ai-trinity-large-400b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws Gated attention, QK-Norm, RoPE and NoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "btl-3-27b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention",
+        "paint.fill",
+        "note.beside"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/btl-3-27b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/btl-3-27b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/btl-3-27b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#d5d5d5\",\"#e9e9e9\",\"#ff968d\",\"#ffd064\",\"#fffbd5\",\"#ffffff\"] gives 3 colourful fills and max chroma 155; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        },
+        {
+          "gapId": "note.beside",
+          "featureKey": "note-lane:detail",
+          "reference": "reproduction/btl-3-27b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/composites/note.ts noteRect (left/right measure against outsideOf(anchor)), README Notes",
+          "measured": "the reference places a label at the same y as the part it explains inside a detail panel (QK-Norm, Sigmoid Gate); noteRect left and right measure against the outermost panel"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "command-a-218b-a25b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/command-a-218b-a25b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "datology-xl-30b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/datology-xl-30b-a3b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "deepseek-r1",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input",
+          "reference": "reproduction/deepseek-r1/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "deepseek-v3",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:256,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input",
+          "reference": "reproduction/deepseek-v3/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "deepseek-v3-2",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:3,skip-wire",
+          "reference": "reproduction/deepseek-v3-2/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "deepseek-v4-1-flash",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper",
+        "panel.dash",
+        "column.second"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/deepseek-v4-1-flash/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=moe+swiglu keys no body for it and detailTitles=[]"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/deepseek-v4-1-flash/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed group rect 377,462,270x146 inside the solid encoder panel rect 354,440,394x637; Stack draws a solid panel only"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/deepseek-v4-1-flash/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[2,3,4,5] and parallel-row=0 widestRow=1; the reference draws two dashed group columns at x=354 and x=855 joined by CED Global KV and Candidate pool wires"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "deepseek-v4-flash",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/deepseek-v4-flash/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=moe+swiglu keys no body for it and detailTitles=[]"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "deepseek-v4-pro",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/deepseek-v4-pro/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=moe+swiglu keys no body for it and detailTitles=[\"mHC (manifold-constrained hyper-connections)\"]"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "domyn-edge-3-93b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,fan-out,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/domyn-edge-3-93b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "dory1-0-4b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/dory1-0-4b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "ember-1",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "panel.dash",
+        "panel.title",
+        "note.beside"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/ember-1/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/ember-1/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed group rect 534,624,313x252 inside the repeat panel (525w) labelled FFN / MoE sublayer; Stack draws a solid panel only"
+        },
+        {
+          "gapId": "panel.title",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/ember-1/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Stack (no title), src/composites/stack.ts stackPanel",
+          "measured": "the reference writes FFN / MoE sublayer and Attn sublayer inside the dashed group rects; Stack carries no title field"
+        },
+        {
+          "gapId": "note.beside",
+          "featureKey": "note-lane:detail",
+          "reference": "reproduction/ember-1/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/composites/note.ts noteRect (left/right measure against outsideOf(anchor)), README Notes",
+          "measured": "the reference places a label at the same y as the part it explains inside a detail panel (QK-Norm, Sigmoid Gate); noteRect left and right measure against the outermost panel"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "ernie-5-5-flash-base",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/ernie-5-5-flash-base/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=moe keys no body for it and detailTitles=[]"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "gemma-3-270m",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/gemma-3-270m/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gemma-3-27b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/gemma-3-27b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gemma-4-12b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:none,dom-depth:7,fan-out,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/gemma-4-12b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:none -> detail (gated linear unit body); dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gemma-4-26b-a4b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,dom-depth:7,fan-out,moe,moe.routed:128,moe.shared:704,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,skip-wire",
+          "reference": "reproduction/gemma-4-26b-a4b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "gemma-4-31b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:none,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input",
+          "reference": "reproduction/gemma-4-31b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:none -> detail (gated linear unit body); dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gemma-4-e2b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:none,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/gemma-4-e2b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:none -> detail (gated linear unit body); dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gemma-4-e4b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:none,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/gemma-4-e4b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:none -> detail (gated linear unit body); dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-4-5-355b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/glm-4-5-355b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-4-5-air",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/glm-4-5-air/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-4-7-355b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/glm-4-7-355b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-5-1",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:8,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:50-99,residuals:0,side-input",
+          "reference": "reproduction/glm-5-1/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-5-2",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:3",
+          "reference": "reproduction/glm-5-2/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-5-3-flash",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/glm-5-3-flash/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=moe+swiglu keys no body for it and detailTitles=[\"+\"]"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-5-4",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/glm-5-4/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#a9cfef\",\"#ffffff\"] gives 1 colourful fills and max chroma 70; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "glm-5-744b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:3",
+          "reference": "reproduction/glm-5-744b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gpt-2-xl-1-5b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:none,dom-depth:7,note-lane:detail,note-lane:footer,note-lane:header,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:2",
+          "reference": "reproduction/gpt-2-xl-1-5b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:none -> detail (gated linear unit body); dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gpt-oss-120b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0",
+          "reference": "reproduction/gpt-oss-120b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "gpt-oss-20b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:4,moe.shared:unknown,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,skip-wire",
+          "reference": "reproduction/gpt-oss-20b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "granite-4-1-30b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/granite-4-1-30b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "grok-2-5-270b",
+      "verdict": "layout-gap",
+      "gaps": [
+        "detail.band-left"
+      ],
+      "evidence": [
+        {
+          "gapId": "detail.band-left",
+          "featureKey": "detail:swiglu",
+          "reference": "reproduction/grok-2-5-270b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "src/layout.ts placeDetails (origin.x = canvas.width - canvas.right - size.width), README Limitations",
+          "measured": "the reference draws a SwiGLU detail frame rect 20,199,455x369 left of the main column; placeDetails always writes the right band"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "inkling",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/inkling/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws K/V short convs, learned relative-position bias and QK-Norm as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "inkling-2-mini",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/inkling-2-mini/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws K/V short convs, learned relative-position bias and Q/K L2 clip as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "inkling-2-small",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/inkling-2-small/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws K/V short convs and Q/K L2 clip as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "instella-moe-16b-a3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,fan-out,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:3,side-input",
+          "reference": "reproduction/instella-moe-16b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "intellect-3",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/intellect-3/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:64,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/jetbrains-mellum2-thinking-12b-a2-5b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "kimi-k2",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:384,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input",
+          "reference": "reproduction/kimi-k2/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "kimi-k2-5",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:384,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:50-99,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/kimi-k2-5/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "kimi-k2-6",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:8,moe.shared:unknown,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:50-99,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/kimi-k2-6/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "kimi-k2-7-code",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:8,moe.shared:unknown,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:50-99,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/kimi-k2-7-code/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "kimi-k3",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "panel.dash",
+        "panel.title",
+        "paint.fill",
+        "note.beside"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/kimi-k3/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/kimi-k3/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed group rect 530,626,315x248 inside the repeat panel (519w) labelled FFN / MoE sublayer; Stack draws a solid panel only"
+        },
+        {
+          "gapId": "panel.title",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/kimi-k3/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Stack (no title), src/composites/stack.ts stackPanel",
+          "measured": "the reference writes FFN / MoE sublayer and Attn sublayer inside the dashed group rects; Stack carries no title field"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/kimi-k3/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#d5d5d5\",\"#fad6e8\",\"#ff968d\",\"#ffd873\",\"#fffbd5\",\"#ffffff\"] gives 4 colourful fills and max chroma 140; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        },
+        {
+          "gapId": "note.beside",
+          "featureKey": "note-lane:detail",
+          "reference": "reproduction/kimi-k3/workbuddy__hy4flash.html",
+          "failedSymbol": "src/composites/note.ts noteRect (left/right measure against outsideOf(anchor)), README Notes",
+          "measured": "the reference places a label at the same y as the part it explains inside a detail panel (QK-Norm, Sigmoid Gate); noteRect left and right measure against the outermost panel"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "kimi-k3-1-pro",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "panel.dash",
+        "panel.title",
+        "paint.fill",
+        "note.beside"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/kimi-k3-1-pro/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/kimi-k3-1-pro/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed group rect 526,639,310x215 inside the repeat panel (510w); Stack draws a solid panel only"
+        },
+        {
+          "gapId": "panel.title",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/kimi-k3-1-pro/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Stack (no title), src/composites/stack.ts stackPanel",
+          "measured": "the reference writes FFN / MoE sublayer and Attn sublayer inside the dashed group rects; Stack carries no title field"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/kimi-k3-1-pro/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#4a4a4a\",\"#d6d6d6\",\"#ff95ca\",\"#ff968d\",\"#fffbd5\",\"#ffffff\"] gives 3 colourful fills and max chroma 114; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        },
+        {
+          "gapId": "note.beside",
+          "featureKey": "note-lane:detail",
+          "reference": "reproduction/kimi-k3-1-pro/workbuddy__hy4flash.html",
+          "failedSymbol": "src/composites/note.ts noteRect (left/right measure against outsideOf(anchor)), README Notes",
+          "measured": "the reference places a label at the same y as the part it explains inside a detail panel (QK-Norm, Sigmoid Gate); noteRect left and right measure against the outermost panel"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "kimi-linear-48b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/kimi-linear-48b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/kimi-linear-48b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#575757\",\"#d8d8d8\",\"#f57870\",\"#fa9ac8\",\"#ffe08a\",\"#ffffff\"] gives 3 colourful fills and max chroma 133; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "kolibri-1-78b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/kolibri-1-78b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm, RoPE and NoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "laguna-s-2-1",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/laguna-s-2-1/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "laguna-xs-2",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:unknown,moe.shared:512,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:3,skip-wire",
+          "reference": "reproduction/laguna-xs-2/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "laguna-xs-2-1",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:unknown,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/laguna-xs-2-1/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "lfm2-5-1-2b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/lfm2-5-1-2b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+swiglu"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "lfm2-5-350m",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/lfm2-5-350m/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+swiglu"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "lfm2-5-8b-a1b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/lfm2-5-8b-a1b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+moe"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "lfm3-1-7b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/lfm3-1-7b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+swiglu"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "ling-2-5-1t",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/ling-2-5-1t/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/ling-2-5-1t/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "ling-2-6-1t",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/ling-2-6-1t/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/ling-2-6-1t/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "ling-3-0-flash",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/ling-3-0-flash/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+moe"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "ling-3-1-flash",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/ling-3-1-flash/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/ling-3-1-flash/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#d5d5d5\",\"#ff95ca\",\"#ff968d\",\"#ffdc7d\",\"#fffbd5\",\"#ffffff\"] gives 4 colourful fills and max chroma 130; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "llama-3-2-1b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,note-lane:detail,note-lane:footer,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,skip-wire",
+          "reference": "reproduction/llama-3-2-1b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "llama-3-2-3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/llama-3-2-3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "llama-3-8b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/llama-3-8b/workbuddy__hy4flash-free.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "llama-4-maverick",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/llama-4-maverick/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "longcat-2-5-1-6t-a48b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:768,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:4,side-input",
+          "reference": "reproduction/longcat-2-5-1-6t-a48b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "longcat-flash-lite-68-5b-a3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/longcat-flash-lite-68-5b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "marin-mochi-535b-a23b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.conv"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.conv",
+          "featureKey": "detail:conv",
+          "reference": "reproduction/marin-mochi-535b-a23b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as conv; one slug only, so it is carried by the P1 lanes body and cannot budget a body of its own"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "minimax-m2-230b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/minimax-m2-230b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "minimax-m2-5-230b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/minimax-m2-5-230b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "minimax-m2-7-230b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/minimax-m2-7-230b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "minimax-m3-1-flash-428b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/minimax-m3-1-flash-428b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "minimax-m3-428b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/minimax-m3-428b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "mistral-large-3",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input,skip-wire",
+          "reference": "reproduction/mistral-large-3/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "mistral-large-4",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:128,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input,skip-wire",
+          "reference": "reproduction/mistral-large-4/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "mistral-small-3-1-24b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:swiglu,dom-depth:7,note-lane:detail,panel-depth:4,repeat,repeat.count:10-49,residuals:0",
+          "reference": "reproduction/mistral-small-3-1-24b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; panel-depth:4 -> nested stack (3 tiers); repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "mistral-small-4",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:4,moe.shared:1,note-lane:detail,note-lane:right,panel-depth:3,repeat,repeat.count:10-49,residuals:0",
+          "reference": "reproduction/mistral-small-4/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "motif-3-beta",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/motif-3-beta/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=moe keys no body for it and detailTitles=[\"MoE layer\"]"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "muse-glimmer-30b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input",
+          "reference": "reproduction/muse-glimmer-30b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "muse-spark-open-816b-a42b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "moe.arity"
+      ],
+      "evidence": [
+        {
+          "gapId": "moe.arity",
+          "featureKey": "moe",
+          "reference": "reproduction/muse-spark-open-816b-a42b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts MoE (one shared, one routed), src/layout.ts placeMoE",
+          "measured": "census moe.expertBoxes=4 with badges [\"1\",\"8\",\"1\",\"256\"]; MoE holds exactly one shared and one routed expert"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "naive-n0-5-flash-309b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:256,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/naive-n0-5-flash-309b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "nanbeige-4-1-3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/nanbeige-4-1-3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "nanbeige-4-2-3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:swiglu,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:2",
+          "reference": "reproduction/nanbeige-4-2-3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "nanbeige-4-3-33b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:3,repeat,repeat.count:50-99,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/nanbeige-4-3-33b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "nemotron-3-5-lightning-30b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "panel.dash",
+        "column.second",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nemotron-3-5-lightning-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/nemotron-3-5-lightning-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/nemotron-3-5-lightning-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed frame rect 263,671,338x523 inside a solid 482w panel; Stack draws a solid panel only"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/nemotron-3-5-lightning-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[1,3,4,5,52] and parallel-row=0 widestRow=1; the reference draws dashed column frame rect 856,316,452x1481 of repeat groups"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/nemotron-3-5-lightning-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#d5d5d5\",\"#f5f9fc\",\"#fbf0ed\",\"#ff95ca\",\"#ff968d\",\"#ffdc7d\",\"#fff8f2\",\"#ffffff\"] gives 5 colourful fills and max chroma 130; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "nemotron-3-5-super-vl-120b-a12b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "moe.arity"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nemotron-3-5-super-vl-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/nemotron-3-5-super-vl-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "moe.arity",
+          "featureKey": "moe",
+          "reference": "reproduction/nemotron-3-5-super-vl-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts MoE (one shared, one routed), src/layout.ts placeMoE",
+          "measured": "census moe.expertBoxes=5 with badges [\"1\",\"22\",\"1\",\"512\"]; MoE holds exactly one shared and one routed expert"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "nemotron-3-nano-30b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "panel.dash",
+        "column.second"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nemotron-3-nano-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/nemotron-3-nano-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/nemotron-3-nano-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed frame rect 310,1090,540x825 inside a solid 775w panel; Stack draws a solid panel only"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/nemotron-3-nano-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[1,3,4,5,52] and parallel-row=0 widestRow=1; the reference draws second column of repeat groups beside the main panels, dashed frame 310,1090,540x825"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "nemotron-3-nano-4b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "panel.dash",
+        "column.second",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nemotron-3-nano-4b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+swiglu"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/nemotron-3-nano-4b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+swiglu"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/nemotron-3-nano-4b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed frame rect 215,728,372x620 inside the repeat panel (535w); Stack draws a solid panel only"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/nemotron-3-nano-4b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[2,3,42] and parallel-row=0 widestRow=1; the reference draws dashed column frame rect 870,112,496x1812 with group labels 3 x, 3 x, 3 x, 2 x, 2 x, 3 x"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/nemotron-3-nano-4b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#b1ca85\",\"#d5d5d5\",\"#f5f9fc\",\"#fbf0ed\",\"#ff95ca\",\"#ff968d\",\"#ffdc7d\",\"#fff056\",\"#fff8f2\",\"#ffffff\"] gives 7 colourful fills and max chroma 169; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "nemotron-3-super-120b-a12b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "moe.arity",
+        "panel.dash",
+        "column.second",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nemotron-3-super-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/nemotron-3-super-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "moe.arity",
+          "featureKey": "moe",
+          "reference": "reproduction/nemotron-3-super-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts MoE (one shared, one routed), src/layout.ts placeMoE",
+          "measured": "census moe.expertBoxes=5 with badges [\"1\",\"22\",\"1\",\"512\"]; MoE holds exactly one shared and one routed expert"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/nemotron-3-super-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed rounded path x 180..405, y 603..1014 inside the repeat panel; Stack draws a solid panel only"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/nemotron-3-super-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[1,3,4,88] and parallel-row=3 widestRow=4; the reference draws dashed column frame rect 608,230,338x1235 with group labels 4 x, 1 x, 4 x, 4 x at x=668..730"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/nemotron-3-super-120b-a12b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#d5d5d5\",\"#f5f9fc\",\"#ff95ca\",\"#ff968d\",\"#fff056\",\"#fff2ef\",\"#fff8f2\",\"#ffffff\"] gives 5 colourful fills and max chroma 169; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "nemotron-3-ultra-550b-a55b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "moe.arity",
+        "column.second",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nemotron-3-ultra-550b-a55b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/nemotron-3-ultra-550b-a55b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "moe.arity",
+          "featureKey": "moe",
+          "reference": "reproduction/nemotron-3-ultra-550b-a55b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts MoE (one shared, one routed), src/layout.ts placeMoE",
+          "measured": "census moe.expertBoxes=5 with badges [\"1\",\"22\",\"1\",\"512\"]; MoE holds exactly one shared and one routed expert"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/nemotron-3-ultra-550b-a55b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[1,2,3,4,108] and parallel-row=3 widestRow=4; the reference draws three band panel titles (Mamba-2 layers, GQA layers, LatentMoE layers), so the drawing carries rows of up to four boxes"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/nemotron-3-ultra-550b-a55b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#d5d5d5\",\"#f5f9fc\",\"#fbf0ed\",\"#ff95ca\",\"#ff968d\",\"#ffdc7d\",\"#fff8f2\",\"#ffffff\"] gives 5 colourful fills and max chroma 130; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "north-mini-code-30b-a3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:8,moe.shared:768,note-lane:detail,note-lane:footer,note-lane:left,note-lane:right,panel-depth:3,plus:residual,repeat,repeat.count:10-49,residuals:1,skip-wire",
+          "reference": "reproduction/north-mini-code-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "nous-research-arete-27b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/nous-research-arete-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/nous-research-arete-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "olala-v1-0-mini-7a1b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.mamba"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/olala-v1-0-mini-7a1b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=mamba+moe"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "olmo-2-7b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/olmo-2-7b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+swiglu"
+        },
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/olmo-2-7b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "olmo-3-32b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:50-99,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/olmo-3-32b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "olmo-3-7b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/olmo-3-7b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+swiglu"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "ornith-1-5-35b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/ornith-1-5-35b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/ornith-1-5-35b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "ouro-thinking-2-6b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:swiglu,dom-depth:7,fan-out,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input",
+          "reference": "reproduction/ouro-thinking-2-6b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "phi-4",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,note-lane:detail,panel-depth:3,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/phi-4/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-0-6b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-0-6b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-235b-a22b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-235b-a22b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-30b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-32b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-32b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-4b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-4b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-5-397b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/qwen3-5-397b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/qwen3-5-397b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "qwen3-6-27b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/qwen3-6-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/qwen3-6-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "qwen3-6-35b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/qwen3-6-35b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/qwen3-6-35b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/qwen3-6-35b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#f4f4f4\",\"#ff968d\",\"#fffbd5\",\"#ffffff\"] gives 2 colourful fills and max chroma 114; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "qwen3-8-27b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/qwen3-8-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/qwen3-8-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/qwen3-8-27b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#d5d5d5\",\"#ff968d\",\"#ffdc7d\",\"#fffbd5\",\"#ffffff\"] gives 3 colourful fills and max chroma 130; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "qwen3-8-flash-next-125b-a6b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper",
+        "column.second",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/qwen3-8-flash-next-125b-a6b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=none keys no body for it and detailTitles=[\"Qwen Sparse Attention (QSA)\"]"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/qwen3-8-flash-next-125b-a6b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[48] and parallel-row=12 widestRow=3; the reference draws two dashed panels at 1060,72,921x1135 and 718,1260,960x383, so the drawing carries twelve rows of up to three boxes"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/qwen3-8-flash-next-125b-a6b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#b8cce5\",\"#d5d5d5\",\"#f3c49d\",\"#ffffff\"] gives 2 colourful fills and max chroma 86; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "qwen3-8b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-8b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-coder-flash-30b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/qwen3-coder-flash-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "qwen3-next-80b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.linear-attention",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/qwen3-next-80b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/qwen3-next-80b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=attention+linear-attention"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/qwen3-next-80b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#d5d5d5\",\"#ff968d\",\"#ffdc7d\",\"#fffbd5\",\"#ffffff\"] gives 3 colourful fills and max chroma 130; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack"
+      ]
+    },
+    {
+      "slug": "recursive-flint-40b-a2-5b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/recursive-flint-40b-a2-5b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm, RoPE and NoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "reflection-beam-501b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/reflection-beam-501b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm, RoPE and NoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "sarvam-105b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,skip-wire",
+          "reference": "reproduction/sarvam-105b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "sarvam-30b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/sarvam-30b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "smollm3-3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple",
+        "side.sum"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/smollm3-3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws NoPE and RoPE joined by a plus as separate side elements attached to one operation"
+        },
+        {
+          "gapId": "side.sum",
+          "featureKey": "plus.other",
+          "reference": "reproduction/smollm3-3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeResidual (the add is derived, never authored)",
+          "measured": "census plus.other=1; the reference joins NoPE and RoPE with a plus at x=285 before the attention box"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "solar-open-2",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.linear-attention"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.linear-attention",
+          "featureKey": "detail:linear-attention",
+          "reference": "reproduction/solar-open-2/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "census classifies the body as linear-attention; the reference draws a gated delta rule body with Q, K, V, alpha, beta, sigma, Conv and Linear parts, detailBodies=linear-attention+moe"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "soofi-s-30b-a3b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.attention",
+        "body.mamba",
+        "panel.dash",
+        "column.second",
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.attention",
+          "featureKey": "detail:attention",
+          "reference": "reproduction/soofi-s-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/author.ts readDetailBody, README Detail bodies",
+          "measured": "census classifies the body as attention; the reference draws a Q/K/V fan-in with a gated multiply and 3 norm/linear parts, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "body.mamba",
+          "featureKey": "detail:mamba",
+          "reference": "reproduction/soofi-s-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), src/model.ts SwiGLU fixed 4 parts",
+          "measured": "census classifies the body as mamba; the reference draws 5 to 7 named parts with one multiply at row 3 and a sigma gate, detailBodies=attention+mamba+moe"
+        },
+        {
+          "gapId": "panel.dash",
+          "featureKey": "panel-depth:3",
+          "reference": "reproduction/soofi-s-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts StackTier (outer | repeat), src/composites/stack.ts stackPanel dashed:false, README Limitations",
+          "measured": "the reference draws dashed frame rect 205,690,348x530 inside the repeat panel (496w); Stack draws a solid panel only"
+        },
+        {
+          "gapId": "column.second",
+          "featureKey": "parallel-row",
+          "reference": "reproduction/soofi-s-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/layout.ts layoutDiagram and placeList (one axis column), README Limitations",
+          "measured": "census repeat.counts=[1,3,4,5] and parallel-row=0 widestRow=1; the reference draws dashed column frame rect 820,325,450x1555 with group labels 4 x, 1 x, 3 x, 5 x"
+        },
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/soofi-s-30b-a3b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#b5d977\",\"#d5d5d5\",\"#f5f9fc\",\"#ff95ca\",\"#ff968d\",\"#ffdc7d\",\"#ffe7e5\",\"#fff056\",\"#fff1e5\",\"#ffffff\"] gives 7 colourful fills and max chroma 169; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "step-3-5-flash-196b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:288,moe.shared:unknown,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/step-3-5-flash-196b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "step-5-preview-600b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:8,moe.shared:unknown,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:50-99,residuals:0,side-input",
+          "reference": "reproduction/step-5-preview-600b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "tencent-hy3-preview-295b-a21b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/tencent-hy3-preview-295b-a21b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "tencent-hy4-770b-a49b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/tencent-hy4-770b-a49b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=none keys no body for it and detailTitles=[\"Gated DeepSeek Sparse Attention (DSA)\",\"iHC (identity Hyper-Connections)\"]"
+        }
+      ],
+      "constructors": [
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "stack"
+      ]
+    },
+    {
+      "slug": "tencent-hy4-preview-770b-a49b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "body.hyper"
+      ],
+      "evidence": [
+        {
+          "gapId": "body.hyper",
+          "featureKey": "detailTitles",
+          "reference": "reproduction/tencent-hy4-preview-770b-a49b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts DetailBody (SwiGLU | MoE), README Detail bodies",
+          "measured": "the reference draws the hyper-connection band panel with parts mHC pre, mHC post, mHC res and Sublayer, four parallel residual rails and the caption with 4 parallel residual streams; detailBodies=none keys no body for it and detailTitles=[\"Gated DeepSeek Sparse Attention (DSA)\",\"iHC (identity iHyper-Connections)\"]"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack"
+      ]
+    },
+    {
+      "slug": "tiny-aya-3-35b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:swiglu,dom-depth:7,multiply:swiglu,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:residual,repeat,repeat.count:10-49,residuals:1,side-input,skip-wire",
+          "reference": "reproduction/tiny-aya-3-35b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "vibethinker-3b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:swiglu,dom-depth:7,note-lane:detail,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input",
+          "reference": "reproduction/vibethinker-3b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; note-lane:detail -> note anchored to a detail part; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-310b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,repeat,repeat.count:10-49,residuals:0,side-input,skip-wire",
+          "reference": "reproduction/xiaomi-mimo-v2-5-310b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-pro-1-02t",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:384,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input",
+          "reference": "reproduction/xiaomi-mimo-v2-5-pro-1-02t/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-flash-rl-309b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:256,moe.shared:1,note-lane:detail,note-lane:right,panel-depth:3,plus:residual,repeat,repeat.count:10-49,residuals:1,side-input",
+          "reference": "reproduction/xiaomi-mimo-v2-6-flash-rl-309b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:right -> note position right; panel-depth:3 -> nested stack; repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "detail",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-pro-rl-1-02t",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,moe,moe.routed:384,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:50-99,residuals:2,side-input,skip-wire",
+          "reference": "reproduction/xiaomi-mimo-v2-6-pro-rl-1-02t/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; skip-wire -> derived residual bypass, side arrow, detail leader, note leader, body arrow; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "xiaomi-mimo-v2-flash-309b",
+      "verdict": "expressible",
+      "gaps": [],
+      "evidence": [
+        {
+          "featureKey": "cross-row,detail:moe,detail:swiglu,dom-depth:7,fan-out,moe,moe.routed:256,moe.shared:1,multiply:swiglu,note-lane:detail,note-lane:footer,note-lane:header,note-lane:left,note-lane:right,panel-depth:2,plus:moe,plus:residual,repeat,repeat.count:10-49,residuals:2,side-input",
+          "reference": "reproduction/xiaomi-mimo-v2-flash-309b/workbuddy__hy4flash.html",
+          "failedSymbol": "none",
+          "measured": "cross-row -> derived flow, residual, side, detail and note wires; detail:moe -> detail + moe; detail:swiglu -> detail + swiglu; dom-depth:7 -> renderer DOM, no author construct; fan-out -> derived MoE router, residual tap, side arrow, detail leader; moe -> moe; note-lane:detail -> note anchored to a detail part; note-lane:footer -> note position below on the last main node; note-lane:header -> note position above on the outer stack; note-lane:left -> note position left; note-lane:right -> note position right; panel-depth:2 -> stack (outer + repeat); repeat -> stack + stack.repeat; side-input -> operation.side; every mapped constructor is documented in README Roles and natural size, Detail bodies, Notes, and Ids"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "xlstm-7b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "paint.fill"
+      ],
+      "evidence": [
+        {
+          "gapId": "paint.fill",
+          "featureKey": "colourful-fill",
+          "reference": "reproduction/xlstm-7b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts OperationRole table fills, src/composites/operation.ts roleRule, README Palette",
+          "measured": "census paint.boxFills=[\"#5e5e5e\",\"#d5d5d5\",\"#ffecae\",\"#ffffff\"] gives 1 colourful fills and max chroma 81; the role table fixes one fill per role and palette.accent is already spent on em runs, accent details and badges"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "note",
+        "operation",
+        "residual",
+        "stack",
+        "swiglu"
+      ]
+    },
+    {
+      "slug": "zaya1-8b",
+      "verdict": "syntax-gap",
+      "gaps": [
+        "side.multiple"
+      ],
+      "evidence": [
+        {
+          "gapId": "side.multiple",
+          "featureKey": "side-input",
+          "reference": "reproduction/zaya1-8b/workbuddy__hy4flash.html",
+          "failedSymbol": "src/model.ts Operation.side (one Side), src/layout.ts placeOperation",
+          "measured": "the reference draws QK-Norm and Partial RoPE as separate side elements attached to one operation"
+        }
+      ],
+      "constructors": [
+        "br",
+        "detail",
+        "detail.title",
+        "diagram",
+        "entrance",
+        "moe",
+        "note",
+        "operation",
+        "operation.side",
+        "stack",
+        "swiglu"
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "P1",
+      "kind": "detail-body",
+      "title": "body.lanes: a detail body of named lanes with a join row, one gate part and one output part",
+      "requestingCount": 31,
+      "requestingSlugs": [
+        "btl-3-27b",
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro",
+        "kimi-linear-48b-a3b",
+        "lfm2-5-1-2b",
+        "lfm2-5-350m",
+        "lfm2-5-8b-a1b",
+        "lfm3-1-7b",
+        "ling-2-5-1t",
+        "ling-2-6-1t",
+        "ling-3-0-flash",
+        "ling-3-1-flash",
+        "marin-mochi-535b-a23b",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-5-super-vl-120b-a12b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "nous-research-arete-27b",
+        "olmo-2-7b",
+        "olmo-3-7b",
+        "ornith-1-5-35b-a3b",
+        "qwen3-5-397b",
+        "qwen3-6-27b",
+        "qwen3-6-35b-a3b",
+        "qwen3-8-27b",
+        "qwen3-next-80b-a3b",
+        "solar-open-2",
+        "soofi-s-30b-a3b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "free-subtree-body",
+          "reason": "a body that carries its own geometry cannot be checked by layout.overlap, connection.crossing or paint.order, which is the guarantee the placed model exists to give"
+        },
+        {
+          "id": "generic-row-body",
+          "reason": "a single row per part cannot draw the Q/K/V fan-in and the norm columns that 30 of the requesting references draw"
+        },
+        {
+          "id": "relabel-moe-parts",
+          "reason": "moe() fixes two expert boxes, one add and one router; relabelling them leaves no multiply, no third norm column and no badge-free expert row"
+        },
+        {
+          "id": "escape-hatch-slot",
+          "reason": "a raw markup slot is invisible to checkDiagram and verifyHtml, so the body would never be measured"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "kind": "detail-body",
+      "title": "body.sequence: a detail body of one part column with a mid-column multiply and a side gate part",
+      "requestingCount": 8,
+      "requestingSlugs": [
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-5-super-vl-120b-a12b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "olala-v1-0-mini-7a1b",
+        "soofi-s-30b-a3b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "swiglu-with-renamed-gate",
+          "reason": "swiglu() fixes exactly 4 parts and one multiply between rows 2 and 3; the mamba body has 6 to 7 parts with the multiply at row 3 and a sigma gate beside row 4"
+        },
+        {
+          "id": "lanes-with-one-column",
+          "reason": "the lanes body always ends in a join box; the mamba body has no join, the multiply is mid column"
+        },
+        {
+          "id": "free-subtree-body",
+          "reason": "same reason as P1, geometry outside the package cannot be checked"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "kind": "detail-body",
+      "title": "body.streams: a body of N parallel rails with pre-mix and post-mix parts",
+      "requestingCount": 9,
+      "requestingSlugs": [
+        "deepseek-v4-1-flash",
+        "deepseek-v4-flash",
+        "deepseek-v4-pro",
+        "ernie-5-5-flash-base",
+        "glm-5-3-flash",
+        "motif-3-beta",
+        "qwen3-8-flash-next-125b-a6b",
+        "tencent-hy4-770b-a49b",
+        "tencent-hy4-preview-770b-a49b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "lanes-body",
+          "reason": "body.lanes joins the lanes into one box at the top; the hyper body keeps four rails separate, dots their ends and joins them twice through pre-mix and post-mix parts"
+        },
+        {
+          "id": "sequence-body",
+          "reason": "body.sequence is one column; the hyper body is four parallel rails, and the census measures 4 rails in the same panel across nine references"
+        },
+        {
+          "id": "free-subtree-body",
+          "reason": "same reason as P1, the rails and their dots are exactly the geometry a free body would stop checking"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "kind": "detail-body-field",
+      "title": "moe.experts: the moe body accepts a list of expert rows, each with its own badge",
+      "requestingCount": 4,
+      "requestingSlugs": [
+        "muse-spark-open-816b-a42b",
+        "nemotron-3-5-super-vl-120b-a12b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "two-moe-bodies",
+          "reason": "two bodies are two panels with two routers and two adds; the reference has one router fan and one add"
+        },
+        {
+          "id": "badge-string-with-two-counts",
+          "reason": "a badge is one measured chip and badge.overlap checks it against one label box, so 22 + 512 in one chip stops being a count"
+        },
+        {
+          "id": "lanes-body",
+          "reason": "the lanes body drops the router fan, the ellipsis and the shared/routed badge tone that the current moe body already owns"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "kind": "operation-field",
+      "title": "operation.side accepts a list; two or more side boxes stack left of the operation and join it with one derived add",
+      "requestingCount": 31,
+      "requestingSlugs": [
+        "arcee-ai-trinity-large-400b",
+        "datology-xl-30b-a3b",
+        "dory1-0-4b",
+        "gemma-3-270m",
+        "gemma-3-27b",
+        "glm-4-5-355b",
+        "glm-4-7-355b",
+        "granite-4-1-30b",
+        "inkling",
+        "inkling-2-mini",
+        "inkling-2-small",
+        "kolibri-1-78b",
+        "minimax-m2-230b",
+        "minimax-m2-5-230b",
+        "minimax-m2-7-230b",
+        "minimax-m3-1-flash-428b",
+        "minimax-m3-428b",
+        "olmo-2-7b",
+        "qwen3-0-6b",
+        "qwen3-235b-a22b",
+        "qwen3-30b-a3b",
+        "qwen3-32b",
+        "qwen3-4b",
+        "qwen3-8b",
+        "qwen3-coder-flash-30b-a3b",
+        "recursive-flint-40b-a2-5b",
+        "reflection-beam-501b",
+        "sarvam-30b",
+        "smollm3-3b",
+        "tencent-hy3-preview-295b-a21b",
+        "zaya1-8b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "second-box-as-note",
+          "reason": "a note paints no border and no wire, so the second input stops reading as an input"
+        },
+        {
+          "id": "role-side-in-main",
+          "reason": "role side in main is a full width row on the axis, and it would add a flow wire the reference does not have"
+        },
+        {
+          "id": "generic-row-above-attention",
+          "reason": "a row above the attention joins the flow, which moves every downstream port and adds an arrow the reference does not draw"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "kind": "stack-field",
+      "title": "stack accepts dash and title so a group panel can be drawn dashed and labelled",
+      "requestingCount": 9,
+      "requestingSlugs": [
+        "deepseek-v4-1-flash",
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "soofi-s-30b-a3b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "reuse-detail-tone",
+          "reason": "detail.tone chooses dash and stroke for detail panels only; the nested groups are stacks inside the main column"
+        },
+        {
+          "id": "one-token-for-dash",
+          "reason": "a document mixes dashed and solid panels (repeat panel solid, sublayer groups dashed), so a token cannot switch per stack"
+        },
+        {
+          "id": "escape-hatch-rect",
+          "reason": "a raw rect bypasses layout.overlap and paint.order, the two checks that keep the panels readable"
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "kind": "node-kind",
+      "title": "column.second: one extra column of repeat groups or parallel boxes beside the main column, joined by declared wires",
+      "requestingCount": 8,
+      "requestingSlugs": [
+        "deepseek-v4-1-flash",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "qwen3-8-flash-next-125b-a6b",
+        "soofi-s-30b-a3b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "model-as-detail-panel",
+          "reason": "a detail panel has a swiglu or moe body and one leader; the layer column has 5 to 7 repeat groups and no body"
+        },
+        {
+          "id": "two-documents",
+          "reason": "the cross column wires (CED Global KV, Candidate pool, macro block note) would leave the canvas"
+        },
+        {
+          "id": "free-placement",
+          "reason": "free x and y is the placement escape hatch README Limitations rules out, and nothing would check the column against the main one"
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "kind": "palette-field",
+      "title": "palette.roleFills: an optional colour per role so a role box can carry the category colour the reference uses",
+      "requestingCount": 16,
+      "requestingSlugs": [
+        "btl-3-27b",
+        "glm-5-4",
+        "kimi-k3",
+        "kimi-k3-1-pro",
+        "kimi-linear-48b-a3b",
+        "ling-3-1-flash",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "qwen3-6-35b-a3b",
+        "qwen3-8-27b",
+        "qwen3-8-flash-next-125b-a6b",
+        "qwen3-next-80b-a3b",
+        "soofi-s-30b-a3b",
+        "xlstm-7b"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "raw-hex-per-node",
+          "reason": "a hex on every operation breaks the rule that the author never writes a colour, and nothing keeps two nodes of one role in step"
+        },
+        {
+          "id": "second-accent",
+          "reason": "one accent already paints em runs, accent detail borders, accent badges and accent wires, and text.emphasis checks that the accent resolves to the document accent"
+        },
+        {
+          "id": "escape-hatch-tokens",
+          "reason": "a free token map per document is unmeasured, and the style table would stop resolving every number to a source"
+        }
+      ]
+    },
+    {
+      "id": "P9",
+      "kind": "note-position",
+      "title": "note position beside-left and beside-right, inside the panel that holds the anchor",
+      "requestingCount": 4,
+      "requestingSlugs": [
+        "btl-3-27b",
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro"
+      ],
+      "rejectedAlternatives": [
+        {
+          "id": "above-left-with-align",
+          "reason": "above-left lands a band above the anchor, so the label no longer reads beside the box it explains"
+        },
+        {
+          "id": "fold-into-part-label",
+          "reason": "QK-Norm is commentary on the norm box, not its name, and the box already carries a measured label"
+        },
+        {
+          "id": "author-text-node",
+          "reason": "there is no author text node; a new one would need ids, ids join one namespace, and a text run inside a panel body the API cannot name"
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "body.attention",
+      "kind": "syntax-gap",
+      "censusKey": "detail:attention",
+      "count": 29,
+      "proposal": "P1",
+      "slugs": [
+        "btl-3-27b",
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro",
+        "kimi-linear-48b-a3b",
+        "lfm2-5-1-2b",
+        "lfm2-5-350m",
+        "lfm2-5-8b-a1b",
+        "lfm3-1-7b",
+        "ling-2-5-1t",
+        "ling-2-6-1t",
+        "ling-3-0-flash",
+        "ling-3-1-flash",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-5-super-vl-120b-a12b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "nous-research-arete-27b",
+        "olmo-2-7b",
+        "olmo-3-7b",
+        "ornith-1-5-35b-a3b",
+        "qwen3-5-397b",
+        "qwen3-6-27b",
+        "qwen3-6-35b-a3b",
+        "qwen3-8-27b",
+        "qwen3-next-80b-a3b",
+        "soofi-s-30b-a3b"
+      ]
+    },
+    {
+      "id": "body.linear-attention",
+      "kind": "syntax-gap",
+      "censusKey": "detail:linear-attention",
+      "count": 11,
+      "proposal": "P1",
+      "slugs": [
+        "btl-3-27b",
+        "ling-2-5-1t",
+        "ling-2-6-1t",
+        "nous-research-arete-27b",
+        "ornith-1-5-35b-a3b",
+        "qwen3-5-397b",
+        "qwen3-6-27b",
+        "qwen3-6-35b-a3b",
+        "qwen3-8-27b",
+        "qwen3-next-80b-a3b",
+        "solar-open-2"
+      ]
+    },
+    {
+      "id": "body.conv",
+      "kind": "syntax-gap",
+      "censusKey": "detail:conv",
+      "count": 1,
+      "proposal": "P1",
+      "slugs": [
+        "marin-mochi-535b-a23b"
+      ]
+    },
+    {
+      "id": "body.mamba",
+      "kind": "syntax-gap",
+      "censusKey": "detail:mamba",
+      "count": 8,
+      "proposal": "P2",
+      "slugs": [
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-5-super-vl-120b-a12b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "olala-v1-0-mini-7a1b",
+        "soofi-s-30b-a3b"
+      ]
+    },
+    {
+      "id": "body.hyper",
+      "kind": "syntax-gap",
+      "censusKey": "detailTitles",
+      "count": 9,
+      "proposal": "P3",
+      "slugs": [
+        "deepseek-v4-1-flash",
+        "deepseek-v4-flash",
+        "deepseek-v4-pro",
+        "ernie-5-5-flash-base",
+        "glm-5-3-flash",
+        "motif-3-beta",
+        "qwen3-8-flash-next-125b-a6b",
+        "tencent-hy4-770b-a49b",
+        "tencent-hy4-preview-770b-a49b"
+      ]
+    },
+    {
+      "id": "moe.arity",
+      "kind": "syntax-gap",
+      "censusKey": "moe",
+      "count": 4,
+      "proposal": "P4",
+      "slugs": [
+        "muse-spark-open-816b-a42b",
+        "nemotron-3-5-super-vl-120b-a12b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b"
+      ]
+    },
+    {
+      "id": "side.multiple",
+      "kind": "syntax-gap",
+      "censusKey": "side-input",
+      "count": 31,
+      "proposal": "P5",
+      "slugs": [
+        "arcee-ai-trinity-large-400b",
+        "datology-xl-30b-a3b",
+        "dory1-0-4b",
+        "gemma-3-270m",
+        "gemma-3-27b",
+        "glm-4-5-355b",
+        "glm-4-7-355b",
+        "granite-4-1-30b",
+        "inkling",
+        "inkling-2-mini",
+        "inkling-2-small",
+        "kolibri-1-78b",
+        "minimax-m2-230b",
+        "minimax-m2-5-230b",
+        "minimax-m2-7-230b",
+        "minimax-m3-1-flash-428b",
+        "minimax-m3-428b",
+        "olmo-2-7b",
+        "qwen3-0-6b",
+        "qwen3-235b-a22b",
+        "qwen3-30b-a3b",
+        "qwen3-32b",
+        "qwen3-4b",
+        "qwen3-8b",
+        "qwen3-coder-flash-30b-a3b",
+        "recursive-flint-40b-a2-5b",
+        "reflection-beam-501b",
+        "sarvam-30b",
+        "smollm3-3b",
+        "tencent-hy3-preview-295b-a21b",
+        "zaya1-8b"
+      ]
+    },
+    {
+      "id": "side.sum",
+      "kind": "syntax-gap",
+      "censusKey": "plus.other",
+      "count": 1,
+      "proposal": "P5",
+      "slugs": [
+        "smollm3-3b"
+      ]
+    },
+    {
+      "id": "panel.dash",
+      "kind": "syntax-gap",
+      "censusKey": "panel-depth:3",
+      "count": 9,
+      "proposal": "P6",
+      "slugs": [
+        "deepseek-v4-1-flash",
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "soofi-s-30b-a3b"
+      ]
+    },
+    {
+      "id": "panel.title",
+      "kind": "syntax-gap",
+      "censusKey": "panel-depth:3",
+      "count": 3,
+      "proposal": "P6",
+      "slugs": [
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro"
+      ]
+    },
+    {
+      "id": "column.second",
+      "kind": "syntax-gap",
+      "censusKey": "parallel-row",
+      "count": 8,
+      "proposal": "P7",
+      "slugs": [
+        "deepseek-v4-1-flash",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-nano-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "qwen3-8-flash-next-125b-a6b",
+        "soofi-s-30b-a3b"
+      ]
+    },
+    {
+      "id": "paint.fill",
+      "kind": "syntax-gap",
+      "censusKey": "colourful-fill",
+      "count": 16,
+      "proposal": "P8",
+      "slugs": [
+        "btl-3-27b",
+        "glm-5-4",
+        "kimi-k3",
+        "kimi-k3-1-pro",
+        "kimi-linear-48b-a3b",
+        "ling-3-1-flash",
+        "nemotron-3-5-lightning-30b-a3b",
+        "nemotron-3-nano-4b",
+        "nemotron-3-super-120b-a12b",
+        "nemotron-3-ultra-550b-a55b",
+        "qwen3-6-35b-a3b",
+        "qwen3-8-27b",
+        "qwen3-8-flash-next-125b-a6b",
+        "qwen3-next-80b-a3b",
+        "soofi-s-30b-a3b",
+        "xlstm-7b"
+      ]
+    },
+    {
+      "id": "detail.band-left",
+      "kind": "layout-gap",
+      "censusKey": "detail:swiglu",
+      "count": 1,
+      "proposal": null,
+      "slugs": [
+        "grok-2-5-270b"
+      ]
+    },
+    {
+      "id": "note.beside",
+      "kind": "layout-gap",
+      "censusKey": "note-lane:detail",
+      "count": 4,
+      "proposal": "P9",
+      "slugs": [
+        "btl-3-27b",
+        "ember-1",
+        "kimi-k3",
+        "kimi-k3-1-pro"
+      ]
+    }
+  ],
+  "coveredKeys": [
+    {
+      "key": "cross-row",
+      "count": 110,
+      "mapped": "the long marker paths at or below the skip-wire threshold, covered by derived flow, residual, side, detail and note wires"
+    },
+    {
+      "key": "skip-wire",
+      "count": 70,
+      "mapped": "a surplus long marker path, covered where it is a residual bypass the plus check missed, a side arrow, a detail leader or a body arrow"
+    },
+    {
+      "key": "fan-out",
+      "count": 45,
+      "mapped": "a point with two targets, covered by the derived MoE router, residual tap, side arrow and detail leader"
+    },
+    {
+      "key": "detailTitles",
+      "count": 121,
+      "mapped": "detail.title, one string per right band panel"
+    }
+  ],
+  "totals": {
+    "verdicts": {
+      "expressible": 57,
+      "syntax-gap": 74,
+      "layout-gap": 1,
+      "authoring-ergonomics-gap": 0
+    },
+    "gaps": {
+      "body.attention": 29,
+      "body.linear-attention": 11,
+      "body.conv": 1,
+      "body.mamba": 8,
+      "body.hyper": 9,
+      "moe.arity": 4,
+      "side.multiple": 31,
+      "side.sum": 1,
+      "panel.dash": 9,
+      "panel.title": 3,
+      "column.second": 8,
+      "paint.fill": 16,
+      "detail.band-left": 1,
+      "note.beside": 4
+    }
+  }
+}

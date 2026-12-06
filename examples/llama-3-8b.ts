@@ -15,7 +15,7 @@ export const llama3_8b: DiagramDoc = diagram({
         stack({
           id: 'blocks',
           tier: 'repeat',
-          repeat: { times: 32 },
+          repeat: { brace: true, label: [em('32'), ' ×'] },
           children: [
             residual({
               id: 'ffn-residual',

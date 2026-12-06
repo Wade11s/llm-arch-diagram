@@ -1,0 +1,191 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "nous-research-arete-27b",
+  "title": [
+    "Nous Research Arete…"
+  ],
+  "palette": {
+    "title": "#111111",
+    "accent": "#111111",
+    "repeat": "#d5d5d5"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "vision-encoder-omitted",
+      "role": "generic",
+      "label": [
+        "(Vision encoder omitted)"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "64"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "ffn",
+              "role": "ffn",
+              "label": [
+                "FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-deltanet-or",
+              "role": "generic",
+              "label": [
+                "Gated DeltaNet or"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-gqa",
+              "role": "attention",
+              "label": [
+                "Gated GQA"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "gated-grouped-query",
+      "anchor": "ffn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "gated-grouped-query-body",
+        "input": {
+          "id": "gated-grouped-query-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "gated-grouped-query-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "gated-grouped-query-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "gated-grouped-query-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "gated-deltanet-linear",
+      "anchor": "rmsnorm-2",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "gated-deltanet-linear-bo",
+        "input": {
+          "id": "gated-deltanet-linear-in",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "gated-deltanet-linear-ac",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "gated-deltanet-linear-ga",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "gated-deltanet-linear-ou",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,159 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "tiny-aya-3-35b",
+  "title": [
+    "Tiny Aya (3.35B)"
+  ],
+  "palette": {
+    "title": "#4b9d72",
+    "accent": "#000000",
+    "repeat": "#5bbf8a"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-layernorm",
+          "role": "norm",
+          "label": [
+            "Final LayerNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "36"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "feed-forward",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "layernorm",
+                  "role": "norm",
+                  "label": [
+                    "LayerNorm"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "16-attention-heads4-key",
+          "role": "attention",
+          "label": [
+            "16 attention heads4 key & value…"
+          ],
+          "side": {
+            "id": "16-attention-heads4-key-2",
+            "label": [
+              "RoPE + NoPE"
+            ]
+          }
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "final-layernorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Tiny Aya ",
+        {
+          "em": "(3.35B)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "qwen3-6-35b-a3b",
+  "title": [
+    "Qwen3.6 (",
+    {
+      "em": "35B-A3B"
+    },
+    ")"
+  ],
+  "palette": {
+    "title": "#0076BA",
+    "accent": "#0076BA",
+    "repeat": "#8AB4E4"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "out",
+      "role": "output",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "norm-final",
+      "role": "norm",
+      "label": [
+        "Final RMSNorm"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "layers",
+      "tier": "repeat",
+      "repeat": {
+        "brace": true,
+        "label": [
+          {
+            "em": "40 ×"
+          }
+        ]
+      },
+      "children": [
+        {
+          "kind": "residual",
+          "id": "ffn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "residual",
+          "id": "attn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "attn",
+              "role": "attention",
+              "label": [
+                "Gated DeltaNet or",
+                {
+                  "br": true
+                },
+                "Gated GQA"
+              ],
+              "side": {
+                "id": "rope",
+                "label": [
+                  "Partial RoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "norm1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "embed",
+      "role": "embedding",
+      "label": [
+        "Token embedding layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "gqa-detail",
+      "anchor": "layers",
+      "title": [
+        "Gated grouped-query attention"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "gqa-body",
+        "input": {
+          "id": "gqa-in",
+          "label": [
+            "Linear"
+          ]
+        },
+        "activation": {
+          "id": "gqa-activation",
+          "label": [
+            "Scaled dot-product attention"
+          ]
+        },
+        "gate": {
+          "id": "gqa-gate",
+          "label": [
+            "Sigmoid Gate"
+          ]
+        },
+        "output": {
+          "id": "gqa-out",
+          "label": [
+            "Linear"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "dn-detail",
+      "anchor": "attn",
+      "title": [
+        "Gated DeltaNet (linear attention)"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "dn-body",
+        "input": {
+          "id": "dn-in",
+          "label": [
+            "Linear"
+          ]
+        },
+        "activation": {
+          "id": "dn-activation",
+          "label": [
+            "Gated Delta Rule"
+          ]
+        },
+        "gate": {
+          "id": "dn-gate",
+          "label": [
+            "SiLU Gate"
+          ]
+        },
+        "output": {
+          "id": "dn-out",
+          "label": [
+            "Linear"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "n-vocab",
+      "anchor": "gqa-detail",
+      "position": "above",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "248k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-experts",
+      "anchor": "layers",
+      "position": "above-left",
+      "text": [
+        {
+          "em": "256 experts"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "3B active parameters"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-context",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        "Context length",
+        {
+          "br": true
+        },
+        {
+          "em": "256k native"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "1M with YaRN"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-embed",
+      "anchor": "embed",
+      "position": "below-left",
+      "text": [
+        "Embedding",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "2,048"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-ratio",
+      "anchor": "dn-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "3:1 Ratio"
+      ],
+      "bullets": [
+        [
+          "Layer 1 : Linear attention → MoE"
+        ],
+        [
+          "Layer 2 : Linear attention → MoE"
+        ],
+        [
+          "Layer 3 : Linear attention → MoE"
+        ],
+        [
+          "Layer 4 : Full attention → MoE"
+        ]
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-layers",
+      "anchor": "layers",
+      "position": "below-left",
+      "text": [
+        "Layers"
+      ]
+    }
+  ]
+}

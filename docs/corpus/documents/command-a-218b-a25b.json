@@ -1,0 +1,241 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "command-a-218b-a25b",
+  "title": [
+    "Command A+ (218B-A25B)"
+  ],
+  "palette": {
+    "title": "#4b9d72",
+    "accent": "#000000",
+    "repeat": "#4b9d72"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-layernorm",
+          "role": "norm",
+          "label": [
+            "Final LayerNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "32"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "grouped-queryattention",
+              "role": "attention",
+              "label": [
+                "Grouped-queryattention (GQA) +…"
+              ],
+              "side": {
+                "id": "grouped-queryattention-2",
+                "label": [
+                  "RoPE + NoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "layernorm",
+              "role": "norm",
+              "label": [
+                "LayerNorm"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "128-attention-heads8",
+          "role": "attention",
+          "label": [
+            "128 attention heads8 key & value…"
+          ],
+          "side": {
+            "id": "128-attention-heads8-2",
+            "label": [
+              "RoPE + NoPE"
+            ]
+          }
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-layernorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu-2",
+      "anchor": "grouped-queryattention",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-2-bo",
+        "input": {
+          "id": "feed-forward-swiglu-2-in",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-2-ac",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-2-ga",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-2-ou",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "detail-3",
+      "anchor": "moe",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "detail-3-body",
+        "router": {
+          "id": "detail-3-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "detail-3-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "detail-3-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "128"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "moe",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "128"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "128-attention-heads8",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "32"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "nemotron-3-ultra-550b-a55b",
+  "title": [
+    "Nemotron 3 Ultra…"
+  ],
+  "palette": {
+    "title": "#76b900",
+    "accent": "#2a739d",
+    "repeat": "#feae00"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "latentmoemamba-2-5",
+      "role": "moe",
+      "label": [
+        "LatentMoEMamba-2"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "4-2",
+      "role": "generic",
+      "label": [
+        "4 ×"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "latentmoeattentionmamba-4",
+      "role": "attention",
+      "label": [
+        "LatentMoEAttentionMamba-2"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "1-4",
+      "role": "generic",
+      "label": [
+        "1 ×"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "latentmoemamba-2-6",
+      "role": "moe",
+      "label": [
+        "LatentMoEMamba-2"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "3-3",
+      "role": "generic",
+      "label": [
+        {
+          "em": "3"
+        },
+        " ×"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "latentmoeattentionmamba-5",
+      "role": "attention",
+      "label": [
+        "LatentMoEAttentionMamba-2"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "1-5",
+      "role": "generic",
+      "label": [
+        "1 ×"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "1"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "latentmoemamba-2",
+              "role": "moe",
+              "label": [
+                "LatentMoEMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "4",
+              "role": "generic",
+              "label": [
+                "4 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoeattentionmamba",
+              "role": "attention",
+              "label": [
+                "LatentMoEAttentionMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "1",
+              "role": "generic",
+              "label": [
+                "1 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoemamba-2-2",
+              "role": "moe",
+              "label": [
+                "LatentMoEMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "3",
+              "role": "generic",
+              "label": [
+                {
+                  "em": "3"
+                },
+                " ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoeattentionmamba-2",
+              "role": "attention",
+              "label": [
+                "LatentMoEAttentionMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "1-2",
+              "role": "generic",
+              "label": [
+                "1 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoemamba-2-3",
+              "role": "moe",
+              "label": [
+                "LatentMoEMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "2",
+              "role": "generic",
+              "label": [
+                "2 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoeattentionmamba-3",
+              "role": "attention",
+              "label": [
+                "LatentMoEAttentionMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "1-3",
+              "role": "generic",
+              "label": [
+                "1 ×"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoemamba-2-4",
+              "role": "moe",
+              "label": [
+                "LatentMoEMamba-2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "3-2",
+              "role": "generic",
+              "label": [
+                {
+                  "em": "3"
+                },
+                " ×"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "4",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Nemotron ",
+        {
+          "em": "3"
+        },
+        " Ultra"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "4",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "(550B-A55B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "latentmoemamba-2",
+      "position": "right",
+      "align": "center",
+      "text": [
+        {
+          "em": "Mamba-2layers"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "latentmoemamba-2-2",
+      "position": "right",
+      "text": [
+        "Grouped-queryattention(GQA)layerswith NoPE"
+      ]
+    }
+  ]
+}

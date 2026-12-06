@@ -1,0 +1,287 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "lfm3-1-7b",
+  "title": [
+    "LFM3 (1.7B)"
+  ],
+  "palette": {
+    "title": "#3d3d3d",
+    "accent": "#3d3d3d",
+    "repeat": "#b4b4b4"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "linear-out",
+      "role": "output",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "final-norm",
+      "role": "norm",
+      "label": [
+        "Final RMSNorm"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "layers",
+      "tier": "outer",
+      "repeat": {
+        "brace": true,
+        "label": [
+          "24 × Layers"
+        ]
+      },
+      "children": [
+        {
+          "kind": "stack",
+          "id": "block-global",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              "1 ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "sc-ffn-1",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "global-gqa-1",
+              "role": "attention",
+              "label": [
+                "Global GQA + FFN"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "block-swa",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              "5 ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "sc-ffn-a",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "swa-gqa",
+              "role": "attention",
+              "label": [
+                "SWA GQA + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "sc-ffn-b",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "global-gqa-5",
+              "role": "attention",
+              "label": [
+                "Global GQA + FFN"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "block-shortconv",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              "1 ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "sc-ffn-c",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "sc-ffn-d",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tok-embed",
+      "role": "embedding",
+      "label": [
+        "Token embedding layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-panel",
+      "anchor": "sc-ffn-a",
+      "title": [
+        "FFN (SwiGLU) module"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-body",
+        "input": {
+          "id": "ffn-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "ffn-activation",
+          "label": [
+            "SiLU activation"
+          ]
+        },
+        "gate": {
+          "id": "ffn-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "ffn-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "vocab-note",
+      "anchor": "linear-out",
+      "position": "right",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "128k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "context-note",
+      "anchor": "layers",
+      "position": "below-left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "262,144"
+        },
+        " tokens"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "embed-note",
+      "anchor": "tok-embed",
+      "position": "below-right",
+      "text": [
+        "Embedding dimension of ",
+        {
+          "em": "2048"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "gqa-note",
+      "anchor": "global-gqa-5",
+      "position": "right",
+      "text": [
+        "GQA + QK-Norm",
+        {
+          "br": true
+        },
+        "RMSNorm before RoPE",
+        {
+          "br": true
+        },
+        "Partial RoPE (global)",
+        {
+          "br": true
+        },
+        "16 Q / 4 K/V heads"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "ffn-size-note",
+      "anchor": "ffn-panel",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "Input size: ",
+        {
+          "em": "2048"
+        },
+        {
+          "br": true
+        },
+        "Intermediate projection size:",
+        {
+          "br": true
+        },
+        {
+          "em": "7680"
+        }
+      ]
+    }
+  ]
+}

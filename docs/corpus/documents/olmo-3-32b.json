@@ -1,0 +1,161 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "olmo-3-32b",
+  "title": [
+    "Olmo 3 (32B)"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#ddadc4"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "64"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "feed-forward",
+              "role": "ffn",
+              "label": [
+                "Feed forward"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "3-1-local-global",
+              "role": "attention",
+              "label": [
+                "3:1 (local:global) sliding window…"
+              ],
+              "side": {
+                "id": "3-1-local-global-2",
+                "label": [
+                  "RoPE + YaRN"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "feed-forward",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "token-embedding-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "64"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

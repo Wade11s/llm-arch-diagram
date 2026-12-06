@@ -1,0 +1,197 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "laguna-xs-2",
+  "title": [
+    "Laguna XS.2 (33B-A3B)"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#4bb000"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "40"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "grouped-query",
+                  "role": "attention",
+                  "label": [
+                    "Grouped-query"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "attention-gqa",
+                  "role": "attention",
+                  "label": [
+                    "attention (GQA)"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-3",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "swa-3-1",
+                  "role": "generic",
+                  "label": [
+                    "(SWA), 3:1"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "intermediate-projection",
+      "anchor": "moe",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "intermediate-projection-2",
+        "router": {
+          "id": "intermediate-projection-3",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "intermediate-projection-4",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "512"
+        },
+        "routed": {
+          "id": "intermediate-projection-5",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "512"
+        }
+      }
+    }
+  ],
+  "notes": []
+}

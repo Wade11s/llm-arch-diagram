@@ -1,0 +1,75 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "xlstm-7b",
+  "title": ["xLSTM (", { "em": "7B" }, ")"],
+  "palette": { "title": "#9E7D0D", "accent": "#9E7D0D", "repeat": "#EAC751" },
+  "entrance": ["Sample input text"],
+  "main": [
+    { "kind": "operation", "id": "out", "role": "output", "label": ["Linear output layer"] },
+    { "kind": "operation", "id": "norm-final", "role": "norm", "label": ["Final RMSNorm"] },
+    {
+      "kind": "stack",
+      "id": "layers",
+      "tier": "repeat",
+      "repeat": { "brace": true, "label": [{ "em": "32 ×" }] },
+      "children": [
+        {
+          "kind": "residual",
+          "id": "ffn-res",
+          "children": [
+            { "kind": "operation", "id": "ff", "role": "ffn", "label": ["Feed forward"] },
+            { "kind": "operation", "id": "norm2", "role": "norm", "label": ["RMSNorm 2"] }
+          ]
+        },
+        {
+          "kind": "residual",
+          "id": "attn-res",
+          "children": [
+            { "kind": "operation", "id": "xlstm", "role": "attention", "label": ["xLSTM", { "br": true }, "with matrix memory"] },
+            { "kind": "operation", "id": "norm1", "role": "norm", "label": ["RMSNorm 1"] }
+          ]
+        }
+      ]
+    },
+    { "kind": "operation", "id": "embed", "role": "embedding", "label": ["Token embedding layer"] },
+    { "kind": "operation", "id": "tokenized", "role": "io", "label": ["Tokenized text"] }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-detail",
+      "anchor": "ff",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-body",
+        "input": { "id": "ffn-in", "label": ["Linear layer"] },
+        "activation": { "id": "ffn-activation", "label": ["SiLU activation"] },
+        "gate": { "id": "ffn-gate", "label": ["Linear layer"] },
+        "output": { "id": "ffn-out", "label": ["Linear layer"] }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "mlstm-detail",
+      "anchor": "xlstm",
+      "title": ["mLSTM layer"],
+      "tone": "accent",
+      "body": {
+        "kind": "swiglu",
+        "id": "mlstm-body",
+        "input": { "id": "mlstm-in", "label": ["Linear"] },
+        "activation": { "id": "mlstm-activation", "label": ["mLSTM"] },
+        "gate": { "id": "mlstm-gate", "label": ["Sigmoid Gate"] },
+        "output": { "id": "mlstm-out", "label": ["Linear"] }
+      }
+    }
+  ],
+  "notes": [
+    { "kind": "note", "id": "n-vocab", "anchor": "out", "position": "right", "text": ["Vocabulary size of ", { "em": "50k" }] },
+    { "kind": "note", "id": "n-context", "anchor": "xlstm", "position": "left", "text": ["Context length", { "br": true }, { "em": "8k training" }, { "br": true }, "No fixed limit"] },
+    { "kind": "note", "id": "n-embed", "anchor": "embed", "position": "below-left", "text": ["Embedding", { "br": true }, "dimension of ", { "em": "4,096" }] },
+    { "kind": "note", "id": "n-dims", "anchor": "ffn-detail", "position": "below", "align": "start", "text": ["Input dim.: ", { "em": "4,096" }, { "br": true }, "Intermediate dim.: ", { "em": "10,944" }] },
+    { "kind": "note", "id": "n-adapted", "anchor": "mlstm-detail", "position": "above-right", "align": "end", "text": ["Adapted and modified", { "br": true }, "from @maxmbeck"] }
+  ]
+}

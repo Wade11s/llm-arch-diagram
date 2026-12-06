@@ -1,0 +1,60 @@
+{
+  "n": 1,
+  "phase": "author",
+  "at": "2026-12-06T19:00:23.910Z",
+  "exit": 1,
+  "ms": 213,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "llm-arch-diagram: port.duplicate at main[0].children[2].children[0].children[0]: port detail.out.right is declared twice for moe\nllm-arch-diagram: connection.crossing at notes[0]: note route crosses decoration mistral-large-4#title\nllm-arch-diagram: layout.overlap at notes[0]: note overlaps decoration at title\nllm-arch-diagram: connection.crossing at notes[3]: note route crosses decoration blocks#count\nllm-arch-diagram: connection.crossing at notes[3]: note route crosses note n-topk\nllm-arch-diagram: connection.direction at notes[3].from: from route does not follow the port right direction\nllm-arch-diagram: connection.direction at notes[3].to: to route does not follow the port left direction\nllm-arch-diagram: connection.crossing at notes[4]: note route crosses note route at notes[3]\nllm-arch-diagram: connection.crossing at notes[5]: note route crosses note route at notes[2]\n",
+  "diagnostics": [
+    {
+      "code": "port.duplicate",
+      "path": "main[0].children[2].children[0].children[0]",
+      "message": "port detail.out.right is declared twice for moe"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[0]",
+      "message": "note route crosses decoration mistral-large-4#title"
+    },
+    {
+      "code": "layout.overlap",
+      "path": "notes[0]",
+      "message": "note overlaps decoration at title"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[3]",
+      "message": "note route crosses decoration blocks#count"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[3]",
+      "message": "note route crosses note n-topk"
+    },
+    {
+      "code": "connection.direction",
+      "path": "notes[3].from",
+      "message": "from route does not follow the port right direction"
+    },
+    {
+      "code": "connection.direction",
+      "path": "notes[3].to",
+      "message": "to route does not follow the port left direction"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[4]",
+      "message": "note route crosses note route at notes[3]"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[5]",
+      "message": "note route crosses note route at notes[2]"
+    }
+  ]
+}

@@ -30,7 +30,6 @@ import {
   operation,
   readColour,
   readEnum,
-  readFiniteNumber,
   readRichText,
   readText,
   residual,
@@ -273,14 +272,28 @@ function parseStack(value: unknown, path: string): Stack {
   });
 }
 
-function parseRepeat(value: unknown, path: string): { readonly times: number } {
+function parseRepeat(value: unknown, path: string): Stack['repeat'] {
   const record = readRecord(value, path);
-  const timesPath = joinPath(path, 'times');
-  const times = readFiniteNumber(readField(record, 'times', path), timesPath);
-  if (!Number.isInteger(times) || times < 2) {
-    fail('repeat.invalid', timesPath, 'a repeat count must be an integer of at least 2');
+  const brace = readOptional(record, 'brace', path, (braceValue, bracePath) => {
+    if (typeof braceValue !== 'boolean') {
+      fail('field.invalid', bracePath, 'brace must be a boolean');
+    }
+    return braceValue as boolean;
+  });
+  const label = readOptional(record, 'label', path, (labelValue, labelPath) => {
+    const runs = readRichText(labelValue, labelPath);
+    if (runs.some((run) => typeof run === 'object' && 'br' in run)) {
+      fail('field.invalid', labelPath, 'a repeat label is one line; remove br()');
+    }
+    return runs;
+  });
+  if (brace !== true && label === undefined) {
+    fail('repeat.invalid', path, 'repeat needs a brace, a label, or both');
   }
-  return { times };
+  return {
+    ...(brace === undefined ? {} : { brace }),
+    ...(label === undefined ? {} : { label }),
+  };
 }
 
 function parseDetail(value: unknown, path: string): Detail {

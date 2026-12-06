@@ -1,0 +1,158 @@
+{"taskSpaceId":15,"viewport":{"width":2000,"height":2400},"samples":132}
+{"index":1,"slug":"antares-1b","canvas":{"width":2000,"height":2081}}
+{"index":2,"slug":"arcee-ai-trinity-large-400b","canvas":{"width":2000,"height":2034}}
+{"index":3,"slug":"btl-3-27b","canvas":{"width":2000,"height":1875}}
+{"index":4,"slug":"command-a-218b-a25b","canvas":{"width":2000,"height":1950}}
+{"index":5,"slug":"datology-xl-30b-a3b","canvas":{"width":2000,"height":1916}}
+{"index":6,"slug":"deepseek-r1","canvas":{"width":2000,"height":1956}}
+{"index":7,"slug":"deepseek-v3","canvas":{"width":2000,"height":1956}}
+{"index":8,"slug":"deepseek-v3-2","canvas":{"width":2000,"height":1958}}
+{"index":9,"slug":"deepseek-v4-1-flash","canvas":{"width":2000,"height":1422}}
+{"index":10,"slug":"deepseek-v4-flash","canvas":{"width":2000,"height":1612}}
+{"index":11,"slug":"deepseek-v4-pro","canvas":{"width":2000,"height":1612}}
+{"index":12,"slug":"domyn-edge-3-93b","canvas":{"width":2000,"height":2136}}
+{"index":13,"slug":"dory1-0-4b","canvas":{"width":2000,"height":1914}}
+{"index":14,"slug":"ember-1","canvas":{"width":2000,"height":1843}}
+{"index":15,"slug":"ernie-5-5-flash-base","canvas":{"width":2000,"height":1585}}
+{"index":16,"slug":"gemma-3-270m","canvas":{"width":2000,"height":1981}}
+{"index":17,"slug":"gemma-3-27b","canvas":{"width":2000,"height":2072}}
+{"index":18,"slug":"gemma-4-12b","canvas":{"width":2000,"height":2081}}
+{"index":19,"slug":"gemma-4-26b-a4b","canvas":{"width":2000,"height":1976}}
+{"index":20,"slug":"gemma-4-31b","canvas":{"width":2000,"height":2081}}
+{"index":21,"slug":"gemma-4-e2b","canvas":{"width":2000,"height":1947}}
+{"index":22,"slug":"gemma-4-e4b","canvas":{"width":2000,"height":2082}}
+{"index":23,"slug":"glm-4-5-355b","canvas":{"width":2000,"height":1950}}
+{"index":24,"slug":"glm-4-5-air","canvas":{"width":2000,"height":1950}}
+{"index":25,"slug":"glm-4-7-355b","canvas":{"width":2000,"height":1930}}
+{"index":26,"slug":"glm-5-1","canvas":{"width":2000,"height":1947}}
+{"index":27,"slug":"glm-5-2","canvas":{"width":2000,"height":1947}}
+{"index":28,"slug":"glm-5-3-flash","canvas":{"width":2000,"height":1675}}
+{"index":29,"slug":"glm-5-4","canvas":{"width":2000,"height":1707}}
+{"index":30,"slug":"glm-5-744b","canvas":{"width":2000,"height":1947}}
+{"index":31,"slug":"gpt-2-xl-1-5b","canvas":{"width":2000,"height":2169}}
+{"index":32,"slug":"gpt-oss-120b","canvas":{"width":2000,"height":1859}}
+{"index":33,"slug":"gpt-oss-20b","canvas":{"width":2000,"height":1879}}
+{"index":34,"slug":"granite-4-1-30b","canvas":{"width":2000,"height":2082}}
+{"index":35,"slug":"grok-2-5-270b","canvas":{"width":2000,"height":1830}}
+{"index":36,"slug":"inkling","canvas":{"width":2000,"height":2065}}
+{"index":37,"slug":"inkling-2-mini","canvas":{"width":2000,"height":1858}}
+{"index":38,"slug":"inkling-2-small","canvas":{"width":2000,"height":1965}}
+{"index":39,"slug":"instella-moe-16b-a3b","canvas":{"width":2000,"height":1928}}
+{"index":40,"slug":"intellect-3","canvas":{"width":2000,"height":1950}}
+{"index":41,"slug":"jetbrains-mellum2-thinking-12b-a2-5b","canvas":{"width":2000,"height":1926}}
+{"index":42,"slug":"kimi-k2","canvas":{"width":2000,"height":1916}}
+{"index":43,"slug":"kimi-k2-5","canvas":{"width":2000,"height":1939}}
+{"index":44,"slug":"kimi-k2-6","canvas":{"width":2000,"height":1939}}
+{"index":45,"slug":"kimi-k2-7-code","canvas":{"width":2000,"height":1939}}
+{"index":46,"slug":"kimi-k3","canvas":{"width":2000,"height":1843}}
+{"index":47,"slug":"kimi-k3-1-pro","canvas":{"width":2000,"height":1903}}
+{"index":48,"slug":"kimi-linear-48b-a3b","canvas":{"width":2000,"height":1877}}
+{"index":49,"slug":"kolibri-1-78b","canvas":{"width":2000,"height":1980}}
+{"index":50,"slug":"laguna-s-2-1","canvas":{"width":2000,"height":1904}}
+{"index":51,"slug":"laguna-xs-2","canvas":{"width":2000,"height":1904}}
+{"index":52,"slug":"laguna-xs-2-1","canvas":{"width":2000,"height":1904}}
+{"index":53,"slug":"lfm2-5-1-2b","canvas":{"width":2000,"height":2301}}
+{"index":54,"slug":"lfm2-5-350m","canvas":{"width":2000,"height":2301}}
+{"index":55,"slug":"lfm2-5-8b-a1b","canvas":{"width":2000,"height":2227}}
+{"index":56,"slug":"lfm3-1-7b","canvas":{"width":2000,"height":2292}}
+{"index":57,"slug":"ling-2-5-1t","canvas":{"width":2000,"height":1923}}
+{"index":58,"slug":"ling-2-6-1t","canvas":{"width":2000,"height":1966}}
+{"index":59,"slug":"ling-3-0-flash","canvas":{"width":2000,"height":1917}}
+{"index":60,"slug":"ling-3-1-flash","canvas":{"width":2000,"height":1962}}
+{"index":61,"slug":"llama-3-2-1b","canvas":{"width":2000,"height":2087}}
+{"index":62,"slug":"llama-3-2-3b","canvas":{"width":2000,"height":2087}}
+{"index":63,"slug":"llama-3-8b","canvas":{"width":2000,"height":2091}}
+{"index":64,"slug":"llama-4-maverick","canvas":{"width":2000,"height":1942}}
+{"index":65,"slug":"longcat-2-5-1-6t-a48b","canvas":{"width":2000,"height":2334}}
+{"index":66,"slug":"longcat-flash-lite-68-5b-a3b","canvas":{"width":2000,"height":2185}}
+{"index":67,"slug":"marin-mochi-535b-a23b","canvas":{"width":2000,"height":1368}}
+{"index":68,"slug":"minimax-m2-230b","canvas":{"width":2000,"height":1969}}
+{"index":69,"slug":"minimax-m2-5-230b","canvas":{"width":2000,"height":1985}}
+{"index":70,"slug":"minimax-m2-7-230b","canvas":{"width":2000,"height":1985}}
+{"index":71,"slug":"minimax-m3-1-flash-428b","canvas":{"width":2000,"height":2052}}
+{"index":72,"slug":"minimax-m3-428b","canvas":{"width":2000,"height":1960}}
+{"index":73,"slug":"mistral-large-3","canvas":{"width":2000,"height":1963}}
+{"index":74,"slug":"mistral-large-4","canvas":{"width":2000,"height":1736}}
+{"index":75,"slug":"mistral-small-3-1-24b","canvas":{"width":2000,"height":2103}}
+{"index":76,"slug":"mistral-small-4","canvas":{"width":2000,"height":1945}}
+{"index":77,"slug":"motif-3-beta","canvas":{"width":2000,"height":1663}}
+{"index":78,"slug":"muse-glimmer-30b","canvas":{"width":2000,"height":2149}}
+{"index":79,"slug":"muse-spark-open-816b-a42b","canvas":{"width":2000,"height":1369}}
+{"index":80,"slug":"naive-n0-5-flash-309b","canvas":{"width":2000,"height":1948}}
+{"index":81,"slug":"nanbeige-4-1-3b","canvas":{"width":2000,"height":2011}}
+{"index":82,"slug":"nanbeige-4-2-3b","canvas":{"width":2000,"height":1986}}
+{"index":83,"slug":"nanbeige-4-3-33b","canvas":{"width":2000,"height":2050}}
+{"index":84,"slug":"nemotron-3-5-lightning-30b-a3b","canvas":{"width":2000,"height":1966}}
+{"index":85,"slug":"nemotron-3-5-super-vl-120b-a12b","canvas":{"width":2000,"height":2012}}
+{"index":86,"slug":"nemotron-3-nano-30b-a3b","canvas":{"width":2000,"height":2035}}
+{"index":87,"slug":"nemotron-3-nano-4b","canvas":{"width":2000,"height":2057}}
+{"index":88,"slug":"nemotron-3-super-120b-a12b","canvas":{"width":2000,"height":2040}}
+{"index":89,"slug":"nemotron-3-ultra-550b-a55b","canvas":{"width":2000,"height":1939}}
+{"index":90,"slug":"north-mini-code-30b-a3b","canvas":{"width":2000,"height":1811}}
+{"index":91,"slug":"nous-research-arete-27b","canvas":{"width":2000,"height":1898}}
+{"index":92,"slug":"olala-v1-0-mini-7a1b","canvas":{"width":2000,"height":2339}}
+{"index":93,"slug":"olmo-2-7b","canvas":{"width":2000,"height":2065}}
+{"index":94,"slug":"olmo-3-32b","canvas":{"width":2000,"height":2065}}
+{"index":95,"slug":"olmo-3-7b","canvas":{"width":2000,"height":2068}}
+{"index":96,"slug":"ornith-1-5-35b-a3b","canvas":{"width":2000,"height":1875}}
+{"index":97,"slug":"ouro-thinking-2-6b","canvas":{"width":2000,"height":1828}}
+{"index":98,"slug":"phi-4","canvas":{"width":2000,"height":2084}}
+{"index":99,"slug":"qwen3-0-6b","canvas":{"width":2000,"height":2097}}
+{"index":100,"slug":"qwen3-235b-a22b","canvas":{"width":2000,"height":1963}}
+{"index":101,"slug":"qwen3-30b-a3b","canvas":{"width":2000,"height":1919}}
+{"index":102,"slug":"qwen3-32b","canvas":{"width":2000,"height":2081}}
+{"index":103,"slug":"qwen3-4b","canvas":{"width":2000,"height":2097}}
+{"index":104,"slug":"qwen3-5-397b","canvas":{"width":2000,"height":1875}}
+{"index":105,"slug":"qwen3-6-27b","canvas":{"width":2000,"height":1875}}
+{"index":106,"slug":"qwen3-6-35b-a3b","canvas":{"width":2000,"height":1875}}
+{"index":107,"slug":"qwen3-8-27b","canvas":{"width":2000,"height":1898}}
+{"index":108,"slug":"qwen3-8-flash-next-125b-a6b","canvas":{"width":2000,"height":1663}}
+{"index":109,"slug":"qwen3-8b","canvas":{"width":2000,"height":2086}}
+{"index":110,"slug":"qwen3-coder-flash-30b-a3b","canvas":{"width":2000,"height":1936}}
+{"index":111,"slug":"qwen3-next-80b-a3b","canvas":{"width":2000,"height":1881}}
+{"index":112,"slug":"recursive-flint-40b-a2-5b","canvas":{"width":2000,"height":1999}}
+{"index":113,"slug":"reflection-beam-501b","canvas":{"width":2000,"height":2024}}
+{"index":114,"slug":"sarvam-105b","canvas":{"width":2000,"height":1894}}
+{"index":115,"slug":"sarvam-30b","canvas":{"width":2000,"height":1937}}
+{"index":116,"slug":"smollm3-3b","canvas":{"width":2000,"height":2055}}
+{"index":117,"slug":"solar-open-2","canvas":{"width":2000,"height":1483}}
+{"index":118,"slug":"soofi-s-30b-a3b","canvas":{"width":2000,"height":2035}}
+{"index":119,"slug":"step-3-5-flash-196b","canvas":{"width":2000,"height":1960}}
+{"index":120,"slug":"step-5-preview-600b","canvas":{"width":2000,"height":1960}}
+{"index":121,"slug":"tencent-hy3-preview-295b-a21b","canvas":{"width":2000,"height":1883}}
+{"index":122,"slug":"tencent-hy4-770b-a49b","canvas":{"width":2000,"height":1538}}
+{"index":123,"slug":"tencent-hy4-preview-770b-a49b","canvas":{"width":2000,"height":1539}}
+{"index":124,"slug":"tiny-aya-3-35b","canvas":{"width":2000,"height":1946}}
+{"index":125,"slug":"vibethinker-3b","canvas":{"width":2000,"height":2076}}
+{"index":126,"slug":"xiaomi-mimo-v2-5-310b","canvas":{"width":2000,"height":1999}}
+{"index":127,"slug":"xiaomi-mimo-v2-5-pro-1-02t","canvas":{"width":2000,"height":1953}}
+{"index":128,"slug":"xiaomi-mimo-v2-6-flash-rl-309b","canvas":{"width":2000,"height":1977}}
+{"index":129,"slug":"xiaomi-mimo-v2-6-pro-rl-1-02t","canvas":{"width":2000,"height":1977}}
+{"index":130,"slug":"xiaomi-mimo-v2-flash-309b","canvas":{"width":2000,"height":1944}}
+{"index":131,"slug":"xlstm-7b","canvas":{"width":2000,"height":1834}}
+{"index":132,"slug":"zaya1-8b","canvas":{"width":2000,"height":1986}}
+
+{ finished: 15 }
+
+{
+  "output": "/Users/hwj/Desktop/SI/llm-arch-diagram/docs/corpus/noise-floor.json",
+  "count": 132,
+  "summary": {
+    "ssim": {
+      "min": 0.847538,
+      "p25": 0.8839905,
+      "median": 0.8932405,
+      "p75": 0.9068427,
+      "max": 0.9410914,
+      "mean": 0.8954050659090913
+    },
+    "distortion": {
+      "min": 3860.57,
+      "p25": 6105.065,
+      "median": 6996.475,
+      "p75": 7602.7,
+      "max": 9991.63,
+      "mean": 6854.631666666672
+    }
+  }
+}

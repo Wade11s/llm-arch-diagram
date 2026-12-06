@@ -1,0 +1,163 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "qwen3-30b-a3b",
+  "title": [
+    "Qwen3 (30B-A3B)"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#8fc4e2"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "grouped-queryattention",
+                  "role": "attention",
+                  "label": [
+                    "Grouped-queryattention"
+                  ],
+                  "side": {
+                    "id": "grouped-queryattention-s",
+                    "label": [
+                      "RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "rmsnorm-1",
+      "position": "right",
+      "text": [
+        "128"
+      ]
+    }
+  ]
+}

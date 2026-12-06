@@ -1,0 +1,197 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "glm-5-2",
+  "title": [
+    "GLM-5.2 (744B)"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#1a89fe"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "78"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "mla",
+                  "role": "attention",
+                  "label": [
+                    "(MLA)"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-3",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "attention-dsa",
+                  "role": "attention",
+                  "label": [
+                    "Attention (DSA)"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "with-indexshare",
+                  "role": "generic",
+                  "label": [
+                    "with IndexShare"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "detail-2",
+      "anchor": "moe",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "detail-2-body",
+        "router": {
+          "id": "detail-2-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "detail-2-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "detail-2-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "256"
+        }
+      }
+    }
+  ],
+  "notes": []
+}

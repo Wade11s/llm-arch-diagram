@@ -69,11 +69,6 @@ export function repeatPlacements(
   metrics: Metrics,
 ): readonly CompositePlacement[] {
   if (stack.repeat === undefined) return [];
-  const runs = [{ em: String(stack.repeat.times) }, ' ×'] as const;
-  const countHeight = Math.round(metrics.type.count * 1.2);
-  const measured = measureRichText(runs, metrics.type.count, 700, countHeight);
-  const countSlack = 12;
-  const countWidth = Math.max(...measured.lines) + countSlack;
   const { brace } = COMPONENT_RULES;
   const { countBottomOffset, countRightPastCusp } = COMPONENT_RULES.repeat;
   const braceArea = rect(
@@ -82,8 +77,13 @@ export function repeatPlacements(
     brace.width,
     brace.height,
   );
-  return [
-    {
+  const placements: CompositePlacement[] = [];
+  if (stack.repeat.label !== undefined) {
+    const countHeight = Math.round(metrics.type.count * 1.2);
+    const measured = measureRichText(stack.repeat.label, metrics.type.count, 700, countHeight);
+    const countSlack = 12;
+    const countWidth = Math.max(...measured.lines) + countSlack;
+    placements.push({
       id: stack.id,
       key: `${stack.id}#count`,
       path: `${path}.repeat`,
@@ -95,7 +95,7 @@ export function repeatPlacements(
         countHeight,
       ),
       component: baseText({
-        runs,
+        runs: stack.repeat.label,
         tone: 'ink',
         align: 'start',
         fontSize: metrics.type.count,
@@ -103,14 +103,17 @@ export function repeatPlacements(
         lineHeight: countHeight,
         measurement: measured,
       }),
-    },
-    {
+    });
+  }
+  if (stack.repeat.brace === true) {
+    placements.push({
       id: stack.id,
       key: `${stack.id}#brace`,
       path: `${path}.brace`,
       kind: 'decoration',
       area: braceArea,
       component: baseBrace(brace.width, brace.height, BRACE_OUTLINE.path, BRACE_OUTLINE.units),
-    },
-  ];
+    });
+  }
+  return placements;
 }

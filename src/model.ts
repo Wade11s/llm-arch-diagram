@@ -62,11 +62,19 @@ export interface Residual {
  */
 export type StackTier = 'outer' | 'repeat';
 
+export interface Repeat {
+  /** Draw the measured brace at the panel's lower left. */
+  readonly brace?: boolean;
+  /** Draw this one-line rich text where the count sits. It is not parsed as a number. */
+  readonly label?: RichText;
+}
+
 export interface Stack {
   readonly kind: 'stack';
   readonly id: NodeId;
   readonly tier: StackTier;
-  readonly repeat?: { readonly times: number };
+  /** A brace, a label, or both. At least one is required when this field is present. */
+  readonly repeat?: Repeat;
   readonly children: NonEmpty<FlowNode>;
 }
 

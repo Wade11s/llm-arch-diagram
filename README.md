@@ -65,10 +65,12 @@ stretches to the width of its parent.
 | `side` | The box attached by `operation.side`. |
 
 A `stack` wraps its children. `tier: 'outer'` draws the grey panel, and
-`tier: 'repeat'` draws the document repeat colour. `repeat: { times }` draws one
-body with a brace and a count at its lower left. A `residual` derives its add
-and bypass from the adjacent structure, so you write only the operations inside
-it.
+`tier: 'repeat'` draws the document repeat colour. `repeat: { brace, label }`
+draws the shared repeat decoration at the panel lower left. `brace: true` draws
+the measured brace, and `label` draws one line of rich text at the count position.
+Give at least one. The label is not parsed, so `1 ×` and `×2` are legal. A `residual`
+derives its add and bypass from the adjacent structure, so you write only the
+operations inside it.
 
 Every size follows the content. A stack wraps its children plus the tier inset.
 A detail body is as wide as its parts, and a note is as wide as its longest
@@ -242,7 +244,7 @@ geometry problems and throws a `DiagramError` that carries every diagnostic.
 | `id.invalid` | An id is not a path-safe token. |
 | `id.duplicate` | An id is already declared at another path. |
 | `children.empty` | A list that needs one item is empty. |
-| `repeat.invalid` | A repeat count is not an integer of at least 2. |
+| `repeat.invalid` | A repeat object carries neither a brace nor a label. |
 | `rich-text.invalid` | A run is not text, `{ em }`, or `{ br: true }`. |
 | `anchor.unknown` | An anchor names no placed node. |
 | `anchor.invalid` | A detail anchors itself. |

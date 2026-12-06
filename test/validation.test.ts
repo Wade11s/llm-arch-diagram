@@ -68,7 +68,7 @@ function minimalDoc(): DiagramDoc {
       stack({
         id: 'layers',
         tier: 'repeat',
-        repeat: { times: 32 },
+        repeat: { brace: true, label: [em('32'), ' ×'] },
         children: [
           operation({
             id: 'attn',
@@ -420,36 +420,66 @@ describe('declared kinds', () => {
   });
 });
 
-describe('repeat counts', () => {
-  test('constructors reject a repeat count below 2', () => {
+describe('repeat decorations', () => {
+  test('a repeat needs a brace, a label, or both', () => {
     expectError(
-      () => stack({ id: 's', tier: 'repeat', repeat: { times: 1 }, children: [op('a')] }),
+      () => stack({ id: 's', tier: 'repeat', repeat: {}, children: [op('a')] }),
       'repeat.invalid',
-      'repeat.times',
+      'repeat',
     );
   });
 
-  test('constructors reject a fractional repeat count', () => {
+  test('a repeat brace must be a boolean', () => {
     expectError(
-      () => stack({ id: 's', tier: 'repeat', repeat: { times: 2.5 }, children: [op('a')] }),
-      'repeat.invalid',
-      'repeat.times',
+      () => stack({ id: 's', tier: 'repeat', repeat: { brace: 'yes' as unknown as boolean }, children: [op('a')] }),
+      'field.invalid',
+      'repeat.brace',
     );
   });
 
-  test('parseDiagram addresses the repeat count inside its stack', () => {
+  test('a count of 1 and a prefix count are legal labels', () => {
+    const one = stack({ id: 's', tier: 'repeat', repeat: { label: [em('1'), ' ×'] }, children: [op('a')] });
+    const prefix = stack({ id: 't', tier: 'repeat', repeat: { label: ['×2'] }, children: [op('a')] });
+    expect(one.repeat?.label).toEqual([{ em: '1' }, ' ×']);
+    expect(prefix.repeat?.label).toEqual(['×2']);
+  });
+
+  test('a repeat label is one line', () => {
+    expectError(
+      () => stack({ id: 's', tier: 'repeat', repeat: { label: ['40 ×', br(), 'Layers'] }, children: [op('a')] }),
+      'field.invalid',
+      'repeat.label',
+    );
+  });
+
+  test('parseDiagram rejects a multi-line repeat label at its field', () => {
     const raw = minimalRaw();
     raw.main = [
       {
         kind: 'stack',
         id: 's',
         tier: 'repeat',
-        repeat: { times: 0 },
+        repeat: { label: ['40 ×', { br: true }, 'Layers'] },
         children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
       },
     ];
 
-    expectError(() => parseDiagram(raw), 'repeat.invalid', 'main[0].repeat.times');
+    expectError(() => parseDiagram(raw), 'field.invalid', 'main[0].repeat.label');
+  });
+
+  test('parseDiagram addresses an empty repeat inside its stack', () => {
+    const raw = minimalRaw();
+    raw.main = [
+      {
+        kind: 'stack',
+        id: 's',
+        tier: 'repeat',
+        repeat: {},
+        children: [{ kind: 'operation', id: 'a', role: 'generic', label: ['A'] }],
+      },
+    ];
+
+    expectError(() => parseDiagram(raw), 'repeat.invalid', 'main[0].repeat');
   });
 });
 

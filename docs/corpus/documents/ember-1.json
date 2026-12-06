@@ -1,0 +1,180 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "ember-1",
+  "title": [
+    "Ember-1 (2.8T)"
+  ],
+  "palette": {
+    "title": "#111111",
+    "accent": "#111111",
+    "repeat": "#ff978d"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "ember-1-2-8t",
+      "role": "generic",
+      "label": [
+        "Ember-1 (2.8T)"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-block-attnres",
+          "role": "generic",
+          "label": [
+            "Final Block AttnRes"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "93"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "updated",
+              "role": "generic",
+              "label": [
+                "Updated"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "group-sum",
+              "role": "generic",
+              "label": [
+                "group sum"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ffn-latentmoe",
+              "role": "moe",
+              "label": [
+                "FFN / LatentMoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "current",
+              "role": "generic",
+              "label": [
+                "Current"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "group-sum-2",
+              "role": "generic",
+              "label": [
+                "group sum"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "not-shown",
+          "role": "generic",
+          "label": [
+            "not shown)"
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "group-sum",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": []
+}

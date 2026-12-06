@@ -1,0 +1,195 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "gemma-3-27b",
+  "title": [
+    "Gemma 3 (27B)"
+  ],
+  "palette": {
+    "title": "#f27200",
+    "accent": "#000000",
+    "repeat": "#d5d5d5"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "62"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "post-rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "Post-RMSNorm 2"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "feed-forward",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "post-rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "Post-RMSNorm 1"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "5-1-local-global",
+                  "role": "attention",
+                  "label": [
+                    "5:1 (local:global) sliding window…"
+                  ],
+                  "side": {
+                    "id": "5-1-local-global-2",
+                    "label": [
+                      "RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Gemma ",
+        {
+          "em": "3"
+        },
+        " ",
+        {
+          "em": "(27B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Vocabulary size of 2",
+        {
+          "em": "62"
+        },
+        "k"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "post-rmsnorm-1",
+      "position": "right",
+      "text": [
+        "Hidden layer dimension of 21,504"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "pre-rmsnorm-1",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Context length ",
+        {
+          "em": "3"
+        },
+        "2k pretraining 128k linear RoPE"
+      ]
+    }
+  ]
+}

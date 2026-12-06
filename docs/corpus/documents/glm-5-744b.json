@@ -1,0 +1,181 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "glm-5-744b",
+  "title": [
+    "GLM-5 (744B)"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#1a89fe"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "glm-5-744b-2",
+      "role": "generic",
+      "label": [
+        "GLM-5 (744B)"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "78"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "mla",
+                  "role": "attention",
+                  "label": [
+                    "(MLA)"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-3",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "attention-dsa",
+                  "role": "attention",
+                  "label": [
+                    "Attention (DSA)"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "intermediate-projection",
+      "anchor": "mla",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "intermediate-projection-2",
+        "router": {
+          "id": "intermediate-projection-3",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "intermediate-projection-4",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "intermediate-projection-5",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "256"
+        }
+      }
+    }
+  ],
+  "notes": []
+}

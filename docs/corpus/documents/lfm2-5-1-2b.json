@@ -1,0 +1,177 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "lfm2-5-1-2b",
+  "title": [
+    "LFM2.5 (1.2B)"
+  ],
+  "palette": {
+    "title": "#5e5e5e",
+    "accent": "#2a739d",
+    "repeat": "#7bac27"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "1"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "liv-convolution-ffn",
+              "role": "ffn",
+              "label": [
+                "LIV Convolution + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-gqa-ffn",
+              "role": "attention",
+              "label": [
+                "Attention (GQA) + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-ffn-2",
+              "role": "ffn",
+              "label": [
+                "LIV Convolution + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-gqa-ffn-2",
+              "role": "attention",
+              "label": [
+                "Attention (GQA) + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-ffn-3",
+              "role": "ffn",
+              "label": [
+                "LIV Convolution + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-ffn-4",
+              "role": "ffn",
+              "label": [
+                "LIV Convolution + FFN"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-swiglu-module",
+      "anchor": "attention-gqa-ffn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-swiglu-module-body",
+        "input": {
+          "id": "ffn-swiglu-module-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "ffn-swiglu-module-activa",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "ffn-swiglu-module-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "ffn-swiglu-module-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "LFM2.5 (1.2B)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "attention-gqa-ffn-2",
+      "position": "right",
+      "text": [
+        "8,192"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "arcee-ai-trinity-large-400b",
+  "title": [
+    "Arcee AI Trinity…"
+  ],
+  "palette": {
+    "title": "#47029a",
+    "accent": "#47029a",
+    "repeat": "#ab98c3"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "60"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "grouped-query-attention",
+              "role": "attention",
+              "label": [
+                "Grouped-query attention ((GQA)) +…"
+              ],
+              "side": {
+                "id": "grouped-query-attention-2",
+                "label": [
+                  "Gated attention"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "moe-layer",
+      "anchor": "grouped-query-attention",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "moe-layer-body",
+        "router": {
+          "id": "moe-layer-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "moe-layer-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "moe-layer-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "256"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "grouped-query-attention",
+      "position": "right",
+      "text": [
+        "256"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "token-embedding-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "60"
+        },
+        " ×"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "token-embedding-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Resource savings:"
+      ]
+    }
+  ]
+}

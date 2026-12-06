@@ -1,0 +1,253 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "inkling-2-mini",
+  "title": [
+    "Inking 2 Mini (26.4B)"
+  ],
+  "palette": {
+    "title": "#a44621",
+    "accent": "#a44621",
+    "repeat": "#eb6616"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "24-distinct-layers-48",
+      "role": "io",
+      "label": [
+        "2",
+        {
+          "em": "4"
+        },
+        " distinct layers, ",
+        {
+          "em": "4"
+        },
+        "8 layer…"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "logit-softcap-30",
+          "role": "generic",
+          "label": [
+            "Logit softcap (30)"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-block-attnres",
+          "role": "generic",
+          "label": [
+            "Final Block AttnRes"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "layers-after-the",
+          "role": "generic",
+          "label": [
+            "Layers after the loop19–2",
+            {
+              "em": "4"
+            },
+            " run…"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "12"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "short-conv-kernel-4",
+              "role": "generic",
+              "label": [
+                "Short conv (kernel ",
+                {
+                  "em": "4"
+                },
+                ")"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "w",
+              "role": "generic",
+              "label": [
+                "W"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "short-conv-kernel-4-2",
+              "role": "generic",
+              "label": [
+                "Short conv (kernel ",
+                {
+                  "em": "4"
+                },
+                ")"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-grouped-query",
+              "role": "attention",
+              "label": [
+                "Gated grouped-query attention…"
+              ],
+              "side": {
+                "id": "gated-grouped-query-2",
+                "label": [
+                  "K/V short convs"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "w-2",
+              "role": "generic",
+              "label": [
+                "W"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "layers-before-the",
+          "role": "generic",
+          "label": [
+            "Layers before the loop1–6 feed…"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "embedding-rmsnorm",
+          "role": "embedding",
+          "label": [
+            "Embedding RMSNorm"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "layers-after-the",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "w",
+      "position": "right",
+      "align": "center",
+      "text": [
+        {
+          "em": "12"
+        },
+        " layers run once"
+      ]
+    }
+  ]
+}

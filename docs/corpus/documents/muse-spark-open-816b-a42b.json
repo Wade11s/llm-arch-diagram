@@ -1,0 +1,209 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "muse-spark-open-816b-a42b",
+  "title": [
+    "Muse Spark Open…"
+  ],
+  "palette": {
+    "title": "#3b77f4",
+    "accent": "#3b77f4",
+    "repeat": "#3b77f4"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "vision-and-audio-2",
+      "role": "generic",
+      "label": [
+        "(Vision and audio encoders…"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "62"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "vision-and-audio",
+              "role": "generic",
+              "label": [
+                "(Vision and audio encoders…"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "linear-output-layer",
+              "role": "generic",
+              "label": [
+                "Linear output layer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "final-rmsnorm",
+              "role": "norm",
+              "label": [
+                "Final RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-blend",
+              "role": "generic",
+              "label": [
+                "Gated blend"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "scale-rmsnorm",
+              "role": "norm",
+              "label": [
+                "Scale → RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latentmoe",
+              "role": "moe",
+              "label": [
+                "LatentMoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-blend-2",
+              "role": "generic",
+              "label": [
+                "Gated blend"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "post-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Post-RMSNorm 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "3-1-local-global",
+              "role": "attention",
+              "label": [
+                "3:1 (local:global) sliding window…"
+              ],
+              "side": {
+                "id": "3-1-local-global-2",
+                "label": [
+                  "RoPE / NoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "pre-rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "Pre-RMSNorm 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "scaleless-rmsnorm",
+              "role": "norm",
+              "label": [
+                "Scaleless RMSNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "token-embedding-layer",
+              "role": "embedding",
+              "label": [
+                "Token embedding layer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "tokenized-text",
+              "role": "io",
+              "label": [
+                "Tokenized text"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text-2",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "vision-and-audio",
+      "position": "right",
+      "text": [
+        "Muse Spark Open (816B-A42B)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "post-rmsnorm-1",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "256"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "pre-rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "62"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

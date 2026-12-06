@@ -1,0 +1,1062 @@
+{
+  "schema": "llm-arch-diagram.corpus-scene/1",
+  "count": 132,
+  "rows": [
+    {
+      "slug": "antares-1b",
+      "elements": 70,
+      "panels": 3,
+      "paths": 24,
+      "height": 2081,
+      "bytes": 24882
+    },
+    {
+      "slug": "arcee-ai-trinity-large-400b",
+      "elements": 141,
+      "panels": 4,
+      "paths": 42,
+      "height": 2034,
+      "bytes": 48677
+    },
+    {
+      "slug": "btl-3-27b",
+      "elements": 130,
+      "panels": 4,
+      "paths": 10,
+      "height": 1875,
+      "bytes": 44537
+    },
+    {
+      "slug": "command-a-218b-a25b",
+      "elements": 115,
+      "panels": 4,
+      "paths": 34,
+      "height": 1950,
+      "bytes": 40417
+    },
+    {
+      "slug": "datology-xl-30b-a3b",
+      "elements": 103,
+      "panels": 4,
+      "paths": 32,
+      "height": 1916,
+      "bytes": 36239
+    },
+    {
+      "slug": "deepseek-r1",
+      "elements": 107,
+      "panels": 4,
+      "paths": 36,
+      "height": 1956,
+      "bytes": 37968
+    },
+    {
+      "slug": "deepseek-v3",
+      "elements": 113,
+      "panels": 4,
+      "paths": 35,
+      "height": 1956,
+      "bytes": 39392
+    },
+    {
+      "slug": "deepseek-v3-2",
+      "elements": 132,
+      "panels": 4,
+      "paths": 35,
+      "height": 1958,
+      "bytes": 46319
+    },
+    {
+      "slug": "deepseek-v4-1-flash",
+      "elements": 197,
+      "panels": 7,
+      "paths": 48,
+      "height": 1422,
+      "bytes": 70444
+    },
+    {
+      "slug": "deepseek-v4-flash",
+      "elements": 183,
+      "panels": 5,
+      "paths": 56,
+      "height": 1612,
+      "bytes": 62303
+    },
+    {
+      "slug": "deepseek-v4-pro",
+      "elements": 183,
+      "panels": 5,
+      "paths": 54,
+      "height": 1612,
+      "bytes": 62981
+    },
+    {
+      "slug": "domyn-edge-3-93b",
+      "elements": 73,
+      "panels": 3,
+      "paths": 30,
+      "height": 2136,
+      "bytes": 26348
+    },
+    {
+      "slug": "dory1-0-4b",
+      "elements": 105,
+      "panels": 3,
+      "paths": 32,
+      "height": 1914,
+      "bytes": 37537
+    },
+    {
+      "slug": "ember-1",
+      "elements": 222,
+      "panels": 5,
+      "paths": 78,
+      "height": 1843,
+      "bytes": 77996
+    },
+    {
+      "slug": "ernie-5-5-flash-base",
+      "elements": 212,
+      "panels": 5,
+      "paths": 61,
+      "height": 1585,
+      "bytes": 75025
+    },
+    {
+      "slug": "gemma-3-270m",
+      "elements": 87,
+      "panels": 3,
+      "paths": 28,
+      "height": 1981,
+      "bytes": 30660
+    },
+    {
+      "slug": "gemma-3-27b",
+      "elements": 83,
+      "panels": 3,
+      "paths": 28,
+      "height": 2072,
+      "bytes": 29645
+    },
+    {
+      "slug": "gemma-4-12b",
+      "elements": 93,
+      "panels": 3,
+      "paths": 31,
+      "height": 2081,
+      "bytes": 32834
+    },
+    {
+      "slug": "gemma-4-26b-a4b",
+      "elements": 124,
+      "panels": 4,
+      "paths": 38,
+      "height": 1976,
+      "bytes": 44932
+    },
+    {
+      "slug": "gemma-4-31b",
+      "elements": 85,
+      "panels": 3,
+      "paths": 26,
+      "height": 2081,
+      "bytes": 30291
+    },
+    {
+      "slug": "gemma-4-e2b",
+      "elements": 91,
+      "panels": 3,
+      "paths": 28,
+      "height": 1947,
+      "bytes": 32666
+    },
+    {
+      "slug": "gemma-4-e4b",
+      "elements": 91,
+      "panels": 3,
+      "paths": 27,
+      "height": 2082,
+      "bytes": 32886
+    },
+    {
+      "slug": "glm-4-5-355b",
+      "elements": 101,
+      "panels": 4,
+      "paths": 29,
+      "height": 1950,
+      "bytes": 36094
+    },
+    {
+      "slug": "glm-4-5-air",
+      "elements": 100,
+      "panels": 4,
+      "paths": 32,
+      "height": 1950,
+      "bytes": 35642
+    },
+    {
+      "slug": "glm-4-7-355b",
+      "elements": 110,
+      "panels": 4,
+      "paths": 38,
+      "height": 1930,
+      "bytes": 38845
+    },
+    {
+      "slug": "glm-5-1",
+      "elements": 123,
+      "panels": 4,
+      "paths": 16,
+      "height": 1947,
+      "bytes": 42267
+    },
+    {
+      "slug": "glm-5-2",
+      "elements": 143,
+      "panels": 4,
+      "paths": 34,
+      "height": 1947,
+      "bytes": 49908
+    },
+    {
+      "slug": "glm-5-3-flash",
+      "elements": 185,
+      "panels": 5,
+      "paths": 56,
+      "height": 1675,
+      "bytes": 64609
+    },
+    {
+      "slug": "glm-5-4",
+      "elements": 150,
+      "panels": 4,
+      "paths": 42,
+      "height": 1707,
+      "bytes": 53922
+    },
+    {
+      "slug": "glm-5-744b",
+      "elements": 131,
+      "panels": 4,
+      "paths": 37,
+      "height": 1947,
+      "bytes": 45983
+    },
+    {
+      "slug": "gpt-2-xl-1-5b",
+      "elements": 76,
+      "panels": 3,
+      "paths": 27,
+      "height": 2169,
+      "bytes": 27718
+    },
+    {
+      "slug": "gpt-oss-120b",
+      "elements": 117,
+      "panels": 4,
+      "paths": 34,
+      "height": 1859,
+      "bytes": 40854
+    },
+    {
+      "slug": "gpt-oss-20b",
+      "elements": 135,
+      "panels": 4,
+      "paths": 38,
+      "height": 1879,
+      "bytes": 46153
+    },
+    {
+      "slug": "granite-4-1-30b",
+      "elements": 88,
+      "panels": 3,
+      "paths": 27,
+      "height": 2082,
+      "bytes": 30697
+    },
+    {
+      "slug": "grok-2-5-270b",
+      "elements": 160,
+      "panels": 5,
+      "paths": 40,
+      "height": 1830,
+      "bytes": 54045
+    },
+    {
+      "slug": "inkling",
+      "elements": 147,
+      "panels": 4,
+      "paths": 41,
+      "height": 2065,
+      "bytes": 51026
+    },
+    {
+      "slug": "inkling-2-mini",
+      "elements": 190,
+      "panels": 5,
+      "paths": 61,
+      "height": 1858,
+      "bytes": 69632
+    },
+    {
+      "slug": "inkling-2-small",
+      "elements": 190,
+      "panels": 4,
+      "paths": 48,
+      "height": 1965,
+      "bytes": 67449
+    },
+    {
+      "slug": "instella-moe-16b-a3b",
+      "elements": 133,
+      "panels": 4,
+      "paths": 40,
+      "height": 1928,
+      "bytes": 47219
+    },
+    {
+      "slug": "intellect-3",
+      "elements": 108,
+      "panels": 4,
+      "paths": 32,
+      "height": 1950,
+      "bytes": 38012
+    },
+    {
+      "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
+      "elements": 120,
+      "panels": 4,
+      "paths": 36,
+      "height": 1926,
+      "bytes": 40799
+    },
+    {
+      "slug": "kimi-k2",
+      "elements": 107,
+      "panels": 4,
+      "paths": 34,
+      "height": 1916,
+      "bytes": 38640
+    },
+    {
+      "slug": "kimi-k2-5",
+      "elements": 116,
+      "panels": 4,
+      "paths": 36,
+      "height": 1939,
+      "bytes": 40260
+    },
+    {
+      "slug": "kimi-k2-6",
+      "elements": 126,
+      "panels": 4,
+      "paths": 36,
+      "height": 1939,
+      "bytes": 43918
+    },
+    {
+      "slug": "kimi-k2-7-code",
+      "elements": 116,
+      "panels": 4,
+      "paths": 37,
+      "height": 1939,
+      "bytes": 40364
+    },
+    {
+      "slug": "kimi-k3",
+      "elements": 166,
+      "panels": 4,
+      "paths": 57,
+      "height": 1843,
+      "bytes": 57851
+    },
+    {
+      "slug": "kimi-k3-1-pro",
+      "elements": 171,
+      "panels": 6,
+      "paths": 60,
+      "height": 1903,
+      "bytes": 63119
+    },
+    {
+      "slug": "kimi-linear-48b-a3b",
+      "elements": 128,
+      "panels": 4,
+      "paths": 47,
+      "height": 1877,
+      "bytes": 44595
+    },
+    {
+      "slug": "kolibri-1-78b",
+      "elements": 126,
+      "panels": 4,
+      "paths": 38,
+      "height": 1980,
+      "bytes": 45795
+    },
+    {
+      "slug": "laguna-s-2-1",
+      "elements": 123,
+      "panels": 4,
+      "paths": 36,
+      "height": 1904,
+      "bytes": 42731
+    },
+    {
+      "slug": "laguna-xs-2",
+      "elements": 126,
+      "panels": 4,
+      "paths": 32,
+      "height": 1904,
+      "bytes": 45208
+    },
+    {
+      "slug": "laguna-xs-2-1",
+      "elements": 123,
+      "panels": 4,
+      "paths": 42,
+      "height": 1904,
+      "bytes": 44072
+    },
+    {
+      "slug": "lfm2-5-1-2b",
+      "elements": 120,
+      "panels": 7,
+      "paths": 29,
+      "height": 2301,
+      "bytes": 40642
+    },
+    {
+      "slug": "lfm2-5-350m",
+      "elements": 100,
+      "panels": 4,
+      "paths": 29,
+      "height": 2301,
+      "bytes": 34755
+    },
+    {
+      "slug": "lfm2-5-8b-a1b",
+      "elements": 111,
+      "panels": 6,
+      "paths": 35,
+      "height": 2227,
+      "bytes": 38225
+    },
+    {
+      "slug": "lfm3-1-7b",
+      "elements": 101,
+      "panels": 6,
+      "paths": 32,
+      "height": 2292,
+      "bytes": 36430
+    },
+    {
+      "slug": "ling-2-5-1t",
+      "elements": 148,
+      "panels": 2,
+      "paths": 21,
+      "height": 1923,
+      "bytes": 52310
+    },
+    {
+      "slug": "ling-2-6-1t",
+      "elements": 107,
+      "panels": 2,
+      "paths": 23,
+      "height": 1966,
+      "bytes": 38808
+    },
+    {
+      "slug": "ling-3-0-flash",
+      "elements": 159,
+      "panels": 4,
+      "paths": 47,
+      "height": 1917,
+      "bytes": 56869
+    },
+    {
+      "slug": "ling-3-1-flash",
+      "elements": 137,
+      "panels": 4,
+      "paths": 44,
+      "height": 1962,
+      "bytes": 47881
+    },
+    {
+      "slug": "llama-3-2-1b",
+      "elements": 89,
+      "panels": 3,
+      "paths": 27,
+      "height": 2087,
+      "bytes": 30589
+    },
+    {
+      "slug": "llama-3-2-3b",
+      "elements": 82,
+      "panels": 3,
+      "paths": 26,
+      "height": 2087,
+      "bytes": 28372
+    },
+    {
+      "slug": "llama-3-8b",
+      "elements": 76,
+      "panels": 3,
+      "paths": 26,
+      "height": 2091,
+      "bytes": 27184
+    },
+    {
+      "slug": "llama-4-maverick",
+      "elements": 132,
+      "panels": 4,
+      "paths": 31,
+      "height": 1942,
+      "bytes": 45929
+    },
+    {
+      "slug": "longcat-2-5-1-6t-a48b",
+      "elements": 123,
+      "panels": 4,
+      "paths": 44,
+      "height": 2334,
+      "bytes": 44232
+    },
+    {
+      "slug": "longcat-flash-lite-68-5b-a3b",
+      "elements": 139,
+      "panels": 4,
+      "paths": 51,
+      "height": 2185,
+      "bytes": 48940
+    },
+    {
+      "slug": "marin-mochi-535b-a23b",
+      "elements": 186,
+      "panels": 3,
+      "paths": 44,
+      "height": 1368,
+      "bytes": 65233
+    },
+    {
+      "slug": "minimax-m2-230b",
+      "elements": 102,
+      "panels": 4,
+      "paths": 32,
+      "height": 1969,
+      "bytes": 36336
+    },
+    {
+      "slug": "minimax-m2-5-230b",
+      "elements": 102,
+      "panels": 4,
+      "paths": 38,
+      "height": 1985,
+      "bytes": 37195
+    },
+    {
+      "slug": "minimax-m2-7-230b",
+      "elements": 105,
+      "panels": 4,
+      "paths": 33,
+      "height": 1985,
+      "bytes": 37138
+    },
+    {
+      "slug": "minimax-m3-1-flash-428b",
+      "elements": 132,
+      "panels": 4,
+      "paths": 32,
+      "height": 2052,
+      "bytes": 47351
+    },
+    {
+      "slug": "minimax-m3-428b",
+      "elements": 114,
+      "panels": 4,
+      "paths": 39,
+      "height": 1960,
+      "bytes": 41450
+    },
+    {
+      "slug": "mistral-large-3",
+      "elements": 110,
+      "panels": 4,
+      "paths": 36,
+      "height": 1963,
+      "bytes": 38393
+    },
+    {
+      "slug": "mistral-large-4",
+      "elements": 128,
+      "panels": 4,
+      "paths": 37,
+      "height": 1736,
+      "bytes": 44826
+    },
+    {
+      "slug": "mistral-small-3-1-24b",
+      "elements": 88,
+      "panels": 3,
+      "paths": 29,
+      "height": 2103,
+      "bytes": 31494
+    },
+    {
+      "slug": "mistral-small-4",
+      "elements": 126,
+      "panels": 4,
+      "paths": 37,
+      "height": 1945,
+      "bytes": 44315
+    },
+    {
+      "slug": "motif-3-beta",
+      "elements": 206,
+      "panels": 5,
+      "paths": 51,
+      "height": 1663,
+      "bytes": 69864
+    },
+    {
+      "slug": "muse-glimmer-30b",
+      "elements": 89,
+      "panels": 3,
+      "paths": 26,
+      "height": 2149,
+      "bytes": 31764
+    },
+    {
+      "slug": "muse-spark-open-816b-a42b",
+      "elements": 125,
+      "panels": 3,
+      "paths": 35,
+      "height": 1369,
+      "bytes": 44217
+    },
+    {
+      "slug": "naive-n0-5-flash-309b",
+      "elements": 105,
+      "panels": 4,
+      "paths": 34,
+      "height": 1948,
+      "bytes": 37347
+    },
+    {
+      "slug": "nanbeige-4-1-3b",
+      "elements": 74,
+      "panels": 3,
+      "paths": 28,
+      "height": 2011,
+      "bytes": 26172
+    },
+    {
+      "slug": "nanbeige-4-2-3b",
+      "elements": 100,
+      "panels": 3,
+      "paths": 26,
+      "height": 1986,
+      "bytes": 35005
+    },
+    {
+      "slug": "nanbeige-4-3-33b",
+      "elements": 76,
+      "panels": 3,
+      "paths": 26,
+      "height": 2050,
+      "bytes": 26564
+    },
+    {
+      "slug": "nemotron-3-5-lightning-30b-a3b",
+      "elements": 139,
+      "panels": 7,
+      "paths": 57,
+      "height": 1966,
+      "bytes": 48158
+    },
+    {
+      "slug": "nemotron-3-5-super-vl-120b-a12b",
+      "elements": 199,
+      "panels": 5,
+      "paths": 59,
+      "height": 2012,
+      "bytes": 69911
+    },
+    {
+      "slug": "nemotron-3-nano-30b-a3b",
+      "elements": 169,
+      "panels": 11,
+      "paths": 47,
+      "height": 2035,
+      "bytes": 61099
+    },
+    {
+      "slug": "nemotron-3-nano-4b",
+      "elements": 144,
+      "panels": 7,
+      "paths": 47,
+      "height": 2057,
+      "bytes": 49537
+    },
+    {
+      "slug": "nemotron-3-super-120b-a12b",
+      "elements": 209,
+      "panels": 5,
+      "paths": 65,
+      "height": 2040,
+      "bytes": 72266
+    },
+    {
+      "slug": "nemotron-3-ultra-550b-a55b",
+      "elements": 181,
+      "panels": 5,
+      "paths": 47,
+      "height": 1939,
+      "bytes": 63972
+    },
+    {
+      "slug": "north-mini-code-30b-a3b",
+      "elements": 123,
+      "panels": 4,
+      "paths": 34,
+      "height": 1811,
+      "bytes": 43652
+    },
+    {
+      "slug": "nous-research-arete-27b",
+      "elements": 191,
+      "panels": 4,
+      "paths": 55,
+      "height": 1898,
+      "bytes": 66017
+    },
+    {
+      "slug": "olala-v1-0-mini-7a1b",
+      "elements": 92,
+      "panels": 3,
+      "paths": 22,
+      "height": 2339,
+      "bytes": 33148
+    },
+    {
+      "slug": "olmo-2-7b",
+      "elements": 96,
+      "panels": 3,
+      "paths": 27,
+      "height": 2065,
+      "bytes": 32874
+    },
+    {
+      "slug": "olmo-3-32b",
+      "elements": 88,
+      "panels": 3,
+      "paths": 31,
+      "height": 2065,
+      "bytes": 30636
+    },
+    {
+      "slug": "olmo-3-7b",
+      "elements": 110,
+      "panels": 3,
+      "paths": 35,
+      "height": 2068,
+      "bytes": 37475
+    },
+    {
+      "slug": "ornith-1-5-35b-a3b",
+      "elements": 191,
+      "panels": 4,
+      "paths": 43,
+      "height": 1875,
+      "bytes": 66553
+    },
+    {
+      "slug": "ouro-thinking-2-6b",
+      "elements": 103,
+      "panels": 3,
+      "paths": 37,
+      "height": 1828,
+      "bytes": 35659
+    },
+    {
+      "slug": "phi-4",
+      "elements": 88,
+      "panels": 3,
+      "paths": 28,
+      "height": 2084,
+      "bytes": 31255
+    },
+    {
+      "slug": "qwen3-0-6b",
+      "elements": 80,
+      "panels": 3,
+      "paths": 26,
+      "height": 2097,
+      "bytes": 28547
+    },
+    {
+      "slug": "qwen3-235b-a22b",
+      "elements": 99,
+      "panels": 4,
+      "paths": 31,
+      "height": 1963,
+      "bytes": 34755
+    },
+    {
+      "slug": "qwen3-30b-a3b",
+      "elements": 99,
+      "panels": 4,
+      "paths": 29,
+      "height": 1919,
+      "bytes": 35321
+    },
+    {
+      "slug": "qwen3-32b",
+      "elements": 75,
+      "panels": 3,
+      "paths": 25,
+      "height": 2081,
+      "bytes": 26825
+    },
+    {
+      "slug": "qwen3-4b",
+      "elements": 73,
+      "panels": 3,
+      "paths": 24,
+      "height": 2097,
+      "bytes": 25929
+    },
+    {
+      "slug": "qwen3-5-397b",
+      "elements": 187,
+      "panels": 4,
+      "paths": 46,
+      "height": 1875,
+      "bytes": 64637
+    },
+    {
+      "slug": "qwen3-6-27b",
+      "elements": 151,
+      "panels": 4,
+      "paths": 43,
+      "height": 1875,
+      "bytes": 52459
+    },
+    {
+      "slug": "qwen3-6-35b-a3b",
+      "elements": 144,
+      "panels": 4,
+      "paths": 43,
+      "height": 1875,
+      "bytes": 50414
+    },
+    {
+      "slug": "qwen3-8-27b",
+      "elements": 142,
+      "panels": 4,
+      "paths": 44,
+      "height": 1898,
+      "bytes": 49582
+    },
+    {
+      "slug": "qwen3-8-flash-next-125b-a6b",
+      "elements": 323,
+      "panels": 4,
+      "paths": 37,
+      "height": 1663,
+      "bytes": 107666
+    },
+    {
+      "slug": "qwen3-8b",
+      "elements": 84,
+      "panels": 3,
+      "paths": 29,
+      "height": 2086,
+      "bytes": 29491
+    },
+    {
+      "slug": "qwen3-coder-flash-30b-a3b",
+      "elements": 96,
+      "panels": 4,
+      "paths": 32,
+      "height": 1936,
+      "bytes": 34294
+    },
+    {
+      "slug": "qwen3-next-80b-a3b",
+      "elements": 120,
+      "panels": 5,
+      "paths": 1,
+      "height": 1881,
+      "bytes": 42296
+    },
+    {
+      "slug": "recursive-flint-40b-a2-5b",
+      "elements": 124,
+      "panels": 4,
+      "paths": 40,
+      "height": 1999,
+      "bytes": 44813
+    },
+    {
+      "slug": "reflection-beam-501b",
+      "elements": 111,
+      "panels": 4,
+      "paths": 37,
+      "height": 2024,
+      "bytes": 39598
+    },
+    {
+      "slug": "sarvam-105b",
+      "elements": 147,
+      "panels": 4,
+      "paths": 44,
+      "height": 1894,
+      "bytes": 50647
+    },
+    {
+      "slug": "sarvam-30b",
+      "elements": 107,
+      "panels": 4,
+      "paths": 34,
+      "height": 1937,
+      "bytes": 37573
+    },
+    {
+      "slug": "smollm3-3b",
+      "elements": 70,
+      "panels": 3,
+      "paths": 24,
+      "height": 2055,
+      "bytes": 25288
+    },
+    {
+      "slug": "solar-open-2",
+      "elements": 124,
+      "panels": 4,
+      "paths": 43,
+      "height": 1483,
+      "bytes": 43484
+    },
+    {
+      "slug": "soofi-s-30b-a3b",
+      "elements": 144,
+      "panels": 11,
+      "paths": 50,
+      "height": 2035,
+      "bytes": 50605
+    },
+    {
+      "slug": "step-3-5-flash-196b",
+      "elements": 110,
+      "panels": 4,
+      "paths": 32,
+      "height": 1960,
+      "bytes": 39200
+    },
+    {
+      "slug": "step-5-preview-600b",
+      "elements": 126,
+      "panels": 4,
+      "paths": 40,
+      "height": 1960,
+      "bytes": 44751
+    },
+    {
+      "slug": "tencent-hy3-preview-295b-a21b",
+      "elements": 131,
+      "panels": 4,
+      "paths": 9,
+      "height": 1883,
+      "bytes": 46517
+    },
+    {
+      "slug": "tencent-hy4-770b-a49b",
+      "elements": 253,
+      "panels": 4,
+      "paths": 41,
+      "height": 1538,
+      "bytes": 86442
+    },
+    {
+      "slug": "tencent-hy4-preview-770b-a49b",
+      "elements": 201,
+      "panels": 4,
+      "paths": 42,
+      "height": 1539,
+      "bytes": 68930
+    },
+    {
+      "slug": "tiny-aya-3-35b",
+      "elements": 71,
+      "panels": 3,
+      "paths": 22,
+      "height": 1946,
+      "bytes": 25365
+    },
+    {
+      "slug": "vibethinker-3b",
+      "elements": 90,
+      "panels": 3,
+      "paths": 28,
+      "height": 2076,
+      "bytes": 30340
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-310b",
+      "elements": 126,
+      "panels": 4,
+      "paths": 34,
+      "height": 1999,
+      "bytes": 43394
+    },
+    {
+      "slug": "xiaomi-mimo-v2-5-pro-1-02t",
+      "elements": 111,
+      "panels": 4,
+      "paths": 34,
+      "height": 1953,
+      "bytes": 39172
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-flash-rl-309b",
+      "elements": 125,
+      "panels": 4,
+      "paths": 37,
+      "height": 1977,
+      "bytes": 45617
+    },
+    {
+      "slug": "xiaomi-mimo-v2-6-pro-rl-1-02t",
+      "elements": 108,
+      "panels": 4,
+      "paths": 31,
+      "height": 1977,
+      "bytes": 38486
+    },
+    {
+      "slug": "xiaomi-mimo-v2-flash-309b",
+      "elements": 107,
+      "panels": 4,
+      "paths": 33,
+      "height": 1944,
+      "bytes": 38708
+    },
+    {
+      "slug": "xlstm-7b",
+      "elements": 106,
+      "panels": 4,
+      "paths": 32,
+      "height": 1834,
+      "bytes": 36647
+    },
+    {
+      "slug": "zaya1-8b",
+      "elements": 116,
+      "panels": 4,
+      "paths": 36,
+      "height": 1986,
+      "bytes": 40203
+    }
+  ]
+}

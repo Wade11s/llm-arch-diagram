@@ -1,0 +1,231 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "glm-5-4",
+  "title": [
+    "GLM-5.4 (~750B)"
+  ],
+  "palette": {
+    "title": "#1b89ff",
+    "accent": "#111111",
+    "repeat": "#5ca7ef"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "layers-after-the",
+          "role": "generic",
+          "label": [
+            "Layers after the loopLayers 55–78…"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "one-middle-decoder-layer",
+              "role": "generic",
+              "label": [
+                "One middle decoder layer"
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "multi-head-latentattenti",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head latentattention…"
+                  ],
+                  "side": {
+                    "id": "multi-head-latentattenti-2",
+                    "label": [
+                      "Partial RoPE"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "layers-before-the",
+          "role": "generic",
+          "label": [
+            "Layers before the loopLayers 1–26…"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "layers-after-the",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "detail-2",
+      "anchor": "multi-head-latentattenti",
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "detail-2-body",
+        "router": {
+          "id": "detail-2-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "detail-2-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "detail-2-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "256"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "rmsnorm-1",
+      "position": "right",
+      "text": [
+        {
+          "em": "256"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "28layers"
+        }
+      ]
+    }
+  ]
+}

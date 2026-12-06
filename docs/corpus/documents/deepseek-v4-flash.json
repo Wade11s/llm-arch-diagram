@@ -1,0 +1,234 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "deepseek-v4-flash",
+  "title": [
+    "DeepSeek-V4-Flash…"
+  ],
+  "palette": {
+    "title": "#1c8ffb",
+    "accent": "#111111",
+    "repeat": "#1c8ffb"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "mhc-head-4-to-1",
+          "role": "generic",
+          "label": [
+            "mHC head (4 to ",
+            {
+              "em": "1"
+            },
+            ")"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "43"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "mhc-post",
+              "role": "generic",
+              "label": [
+                "mHC post"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-res",
+              "role": "generic",
+              "label": [
+                "mHC res"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm ",
+                {
+                  "em": "2"
+                }
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-pre",
+              "role": "generic",
+              "label": [
+                "mHC pre"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-post-2",
+              "role": "generic",
+              "label": [
+                "mHC post"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "compressed-sparseattenti",
+              "role": "attention",
+              "label": [
+                "Compressed SparseAttention…"
+              ],
+              "side": {
+                "id": "compressed-sparseattenti-2",
+                "label": [
+                  "Partial RoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-res-2",
+              "role": "generic",
+              "label": [
+                "mHC res"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm ",
+                {
+                  "em": "1"
+                }
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-pre-2",
+              "role": "generic",
+              "label": [
+                "mHC pre"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "sample-input-text",
+      "role": "io",
+      "label": [
+        "Sample input text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "mhc-head-4-to-1",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "token-embedding-layer",
+      "position": "left",
+      "text": [
+        {
+          "em": "43"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

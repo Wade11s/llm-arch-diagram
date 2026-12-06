@@ -1,0 +1,201 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "dory1-0-4b",
+  "title": [
+    "Dory1.0 (4B)"
+  ],
+  "palette": {
+    "title": "#007f00",
+    "accent": "#007f00",
+    "repeat": "#696969"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "dory1-0-4b-2",
+      "role": "generic",
+      "label": [
+        {
+          "em": "Dory1.0"
+        },
+        " ",
+        {
+          "em": "(4B)"
+        }
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "output-block8",
+          "role": "generic",
+          "label": [
+            "Output block8 transformer blocks"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "20"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "ngpt-residual-2",
+              "role": "generic",
+              "label": [
+                "nGPT residual 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "feed-forward",
+              "role": "ffn",
+              "label": [
+                "Feed forward"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "ngpt-residual-1",
+              "role": "generic",
+              "label": [
+                "nGPT residual 1"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "gated-grouped-queryatten",
+              "role": "attention",
+              "label": [
+                "Gated grouped-queryattention"
+              ],
+              "side": {
+                "id": "gated-grouped-queryatten-2",
+                "label": [
+                  "RoPE"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "l2-norm-state-input",
+          "role": "io",
+          "label": [
+            "L2 norm(state + input)"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "input-block8-transformer",
+          "role": "io",
+          "label": [
+            "Input block8 transformer blocks"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "gated-grouped-queryatten",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "l2-norm-state-input",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "20"
+        },
+        " ×"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "l2-norm-state-input",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Input reinjection"
+      ]
+    }
+  ]
+}

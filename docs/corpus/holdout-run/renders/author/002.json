@@ -1,0 +1,335 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "laguna-s-2-1",
+  "title": [
+    "Laguna S 2.1 (",
+    {
+      "em": "118B-A8B"
+    },
+    ")"
+  ],
+  "palette": {
+    "title": "#4BB000",
+    "accent": "#3F9800",
+    "repeat": "#9DCC74"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "out",
+      "role": "output",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "norm-final",
+      "role": "norm",
+      "label": [
+        "Final RMSNorm"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "layers",
+      "tier": "repeat",
+      "repeat": {
+        "brace": true,
+        "label": [
+          {
+            "em": "48 ×"
+          }
+        ]
+      },
+      "children": [
+        {
+          "kind": "residual",
+          "id": "ffn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "residual",
+          "id": "attn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "attn",
+              "role": "attention",
+              "label": [
+                "Grouped-query attention (GQA)",
+                {
+                  "br": true
+                },
+                "+",
+                {
+                  "br": true
+                },
+                "Sliding window attention (SWA), 3:1"
+              ],
+              "side": {
+                "id": "qk-norm",
+                "label": [
+                  "QK-Norm"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "norm1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "embed",
+      "role": "embedding",
+      "label": [
+        "Token embedding layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-detail",
+      "anchor": "moe",
+      "title": [
+        "Feed forward (SwiGLU) module"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-body",
+        "input": {
+          "id": "ffn-in",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "ffn-activation",
+          "label": [
+            "SiLU activation"
+          ]
+        },
+        "gate": {
+          "id": "ffn-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "ffn-out",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "moe-detail",
+      "anchor": "layers",
+      "title": [
+        "MoE layer"
+      ],
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "moe-body",
+        "router": {
+          "id": "router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "shared-expert",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "routed-expert",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "256"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "n-vocab",
+      "anchor": "out",
+      "position": "right",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "100k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-yarn",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        "YaRN context",
+        {
+          "br": true
+        },
+        {
+          "em": "1M tokens"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "8k RoPE base"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-dense",
+      "anchor": "norm1",
+      "position": "left",
+      "text": [
+        "First layer uses",
+        {
+          "br": true
+        },
+        "dense FFN with",
+        {
+          "br": true
+        },
+        "hidden size ",
+        {
+          "em": "12,288"
+        },
+        {
+          "br": true
+        },
+        "instead of MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-embed",
+      "anchor": "embed",
+      "position": "below-left",
+      "text": [
+        "Embedding",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "3,072"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-expert",
+      "anchor": "moe-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "Input expert size: ",
+        {
+          "em": "3,072"
+        },
+        {
+          "br": true
+        },
+        "Intermediate projection size:",
+        {
+          "br": true
+        },
+        {
+          "em": "1,024"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-savings",
+      "anchor": "moe-detail",
+      "position": "below-right",
+      "text": [
+        {
+          "em": "Resource savings:"
+        }
+      ],
+      "bullets": [
+        [
+          "Model size is ",
+          {
+            "em": "118B"
+          }
+        ],
+        [
+          "but only ",
+          {
+            "em": "10 routed"
+          },
+          " +1 shared"
+        ],
+        [
+          "experts active per token"
+        ],
+        [
+          "only ",
+          {
+            "em": "8B"
+          },
+          " parameters are active"
+        ],
+        [
+          "per inference step"
+        ]
+      ]
+    }
+  ]
+}

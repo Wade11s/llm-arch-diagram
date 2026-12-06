@@ -1,0 +1,309 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "gemma-4-12b",
+  "title": [
+    "Gemma 4 (12B)"
+  ],
+  "palette": {
+    "title": "#1a73e8",
+    "accent": "#1a73e8",
+    "repeat": "#3b82f6"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "linear-out",
+      "role": "output",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "final-norm",
+      "role": "norm",
+      "label": [
+        "Final RMSNorm"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "model-panel",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "block",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              "48 ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "ffn-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "post-norm-2",
+                  "role": "norm",
+                  "label": [
+                    "Post-RMSNorm 2"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "ffn",
+                  "role": "ffn",
+                  "label": [
+                    "Feed forward"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-norm-2",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "attn-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "post-norm-1",
+                  "role": "norm",
+                  "label": [
+                    "Post-RMSNorm 1"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "attention",
+                  "role": "attention",
+                  "label": [
+                    "5:1 (local:global)",
+                    {
+                      "br": true
+                    },
+                    "sliding window and GQA"
+                  ],
+                  "side": {
+                    "id": "qk-norm",
+                    "label": [
+                      "QK-Norm"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "pre-norm-1",
+                  "role": "norm",
+                  "label": [
+                    "Pre-RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-detail",
+      "anchor": "ffn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-body",
+        "input": {
+          "id": "ffn-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "ffn-activation",
+          "label": [
+            "GELU activation"
+          ]
+        },
+        "gate": {
+          "id": "ffn-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "ffn-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "vocab",
+      "anchor": "linear-out",
+      "position": "right",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "262k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "ffn-dims",
+      "anchor": "ffn-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "Input dim.: ",
+        {
+          "em": "3,840"
+        },
+        {
+          "br": true
+        },
+        "Intermediate dim.: ",
+        {
+          "em": "15,360"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "attn-ratio",
+      "anchor": "attention",
+      "position": "right",
+      "text": [
+        "5:1 Local (sliding) to",
+        {
+          "br": true
+        },
+        "global (full attention) ratio",
+        {
+          "br": true
+        },
+        {
+          "br": true
+        },
+        "Local:",
+        {
+          "br": true
+        },
+        {
+          "em": "16"
+        },
+        " attention heads",
+        {
+          "br": true
+        },
+        {
+          "em": "8"
+        },
+        " key & value heads",
+        {
+          "br": true
+        },
+        {
+          "br": true
+        },
+        "Global:",
+        {
+          "br": true
+        },
+        {
+          "em": "16"
+        },
+        " attention heads",
+        {
+          "br": true
+        },
+        {
+          "em": "1"
+        },
+        " key & value head"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "rope",
+      "anchor": "attention",
+      "position": "right",
+      "text": [
+        "Partial RoPE (global)",
+        {
+          "br": true
+        },
+        "Full RoPE (local)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "context",
+      "anchor": "model-panel",
+      "position": "left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "262,144"
+        },
+        " tokens"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "embed-dim",
+      "anchor": "token-embedding",
+      "position": "below-right",
+      "text": [
+        "Embedding",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "3,840"
+        }
+      ]
+    }
+  ]
+}

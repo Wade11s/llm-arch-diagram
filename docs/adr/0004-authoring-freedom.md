@@ -102,3 +102,7 @@ What remains unverified.
 - Verifier precision and unseen defects are unmeasured (`.pstack/authoring-freedom/e3/recall.md`). Several of its checks are narrowed to `needs-browser` or `undecidable`.
 - The style reference's numbers are measured. Its prose is not.
 - Recorded rounds are a lower bound, so any round count here is the recorder's lower bound, not the author's true cost. The gap is direct library checks that never reached the recorder: seven of the ten gemma invocations bypassed it.
+
+## Erratum, model providers
+
+`magpie` is a local gateway, not a provider. The model ids in `.pi/pstack-models.json` resolve to upstream providers: `mistral-vibe`, `workbuddy`, `zhipu`, and OpenRouter. The sentence above that calls every model provider `magpie` names the gateway and is wrong. The scored runs still used one author model, but the config did contain other providers, so the missing cross-provider review is a choice, not a limitation.

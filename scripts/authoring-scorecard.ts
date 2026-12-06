@@ -89,7 +89,7 @@ interface Scorecard {
 
 const SCHEMA_KEYS = new Set([
   'spec', 'id', 'title', 'palette', 'entrance', 'main', 'details', 'notes',
-  'kind', 'role', 'label', 'side', 'children', 'tier', 'repeat', 'times',
+  'kind', 'role', 'label', 'side', 'children', 'tier', 'repeat', 'times', 'brace',
   'anchor', 'tone', 'body', 'input', 'activation', 'gate', 'output',
   'router', 'shared', 'routed', 'badge', 'position', 'align', 'text',
   'bullets', 'em', 'br', 'accent',

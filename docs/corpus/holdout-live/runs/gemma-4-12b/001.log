@@ -1,0 +1,40 @@
+{
+  "n": 1,
+  "phase": "author",
+  "at": "2026-12-06T18:57:08.792Z",
+  "exit": 1,
+  "ms": 1220,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "llm-arch-diagram: connection.crossing at notes[0]: note route crosses decoration gemma-4-12b#title\nllm-arch-diagram: layout.overlap at notes[0]: note overlaps decoration at title\nllm-arch-diagram: connection.crossing at notes[3]: note route crosses decoration block#brace\nllm-arch-diagram: connection.crossing at notes[4]: note route crosses decoration block#brace\nllm-arch-diagram: connection.crossing at notes[4]: note route crosses decoration block#count\n",
+  "diagnostics": [
+    {
+      "code": "connection.crossing",
+      "path": "notes[0]",
+      "message": "note route crosses decoration gemma-4-12b#title"
+    },
+    {
+      "code": "layout.overlap",
+      "path": "notes[0]",
+      "message": "note overlaps decoration at title"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[3]",
+      "message": "note route crosses decoration block#brace"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[4]",
+      "message": "note route crosses decoration block#brace"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[4]",
+      "message": "note route crosses decoration block#count"
+    }
+  ]
+}

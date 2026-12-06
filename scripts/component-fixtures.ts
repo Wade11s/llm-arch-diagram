@@ -57,7 +57,7 @@ const residuals = diagram({
         stack({
           id: 'repeat',
           tier: 'repeat',
-          repeat: { times: 32 },
+          repeat: { brace: true, label: [em('32'), ' ×'] },
           children: [
             residual({
               id: 'ffn-residual',

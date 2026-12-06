@@ -1,0 +1,367 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "glm-5-2",
+  "title": [
+    "GLM-5.2 (744B)"
+  ],
+  "palette": {
+    "title": "#1e8bfe",
+    "accent": "#1e8bfe",
+    "repeat": "#2b8adc"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "model",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "out",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-norm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "layers",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "78 ×"
+              }
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "moe-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "norm2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "attn-residual",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "attn",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head ",
+                    {
+                      "em": "latent"
+                    },
+                    " attention",
+                    {
+                      "br": true
+                    },
+                    "(MLA)",
+                    {
+                      "br": true
+                    },
+                    "+",
+                    {
+                      "br": true
+                    },
+                    "DeepSeek ",
+                    {
+                      "em": "Sparse"
+                    },
+                    {
+                      "br": true
+                    },
+                    "Attention (DSA)",
+                    {
+                      "br": true
+                    },
+                    "with ",
+                    {
+                      "em": "IndexShare"
+                    }
+                  ],
+                  "side": {
+                    "id": "rope",
+                    "label": [
+                      "Partial RoPE"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "embed",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokens",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "ffn-detail",
+      "anchor": "shared-expert",
+      "title": [
+        "Feed forward (SwiGLU) module"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ffn-body",
+        "input": {
+          "id": "ffn-in",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "ffn-act",
+          "label": [
+            "SiLU activation"
+          ]
+        },
+        "gate": {
+          "id": "ffn-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "ffn-out",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "moe-detail",
+      "anchor": "moe",
+      "title": [
+        "MoE layer"
+      ],
+      "tone": "accent",
+      "body": {
+        "kind": "moe",
+        "id": "moe-body",
+        "router": {
+          "id": "moe-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "shared-expert",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "routed-expert",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "256"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-vocab",
+      "anchor": "out",
+      "position": "above-right",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "155k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-expert-size",
+      "anchor": "ffn-detail",
+      "position": "below",
+      "align": "end",
+      "text": [
+        "Input expert size: ",
+        {
+          "em": "6,144"
+        },
+        {
+          "br": true
+        },
+        "Intermediate projection size:",
+        {
+          "br": true
+        },
+        {
+          "em": "2,048"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-native-context",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "1M tokens"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-first-blocks",
+      "anchor": "layers",
+      "position": "below-left",
+      "text": [
+        "First ",
+        {
+          "em": "3"
+        },
+        " blocks use",
+        {
+          "br": true
+        },
+        "dense FFN with",
+        {
+          "br": true
+        },
+        "hidden size ",
+        {
+          "em": "12,288"
+        },
+        {
+          "br": true
+        },
+        "instead of MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-embedding-dim",
+      "anchor": "embed",
+      "position": "below-right",
+      "text": [
+        "Embedding",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "6,144"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-resource",
+      "anchor": "moe-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        {
+          "em": "Resource savings:"
+        }
+      ],
+      "bullets": [
+        [
+          "Model size is ",
+          {
+            "em": "744B"
+          }
+        ],
+        [
+          "but only ",
+          {
+            "em": "8 experts"
+          },
+          " + ",
+          {
+            "em": "1 shared"
+          },
+          {
+            "br": true
+          },
+          {
+            "em": "expert"
+          },
+          " active per token"
+        ],
+        [
+          "only ",
+          {
+            "em": "40B"
+          },
+          " parameters are active",
+          {
+            "br": true
+          },
+          "per inference step"
+        ]
+      ]
+    }
+  ]
+}

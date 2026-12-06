@@ -1,0 +1,160 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "olala-v1-0-mini-7a1b",
+  "title": [
+    "Olala v1.0 Mini (7A1B)"
+  ],
+  "palette": {
+    "title": "#0053db",
+    "accent": "#0053db",
+    "repeat": "#8ba4de"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "36"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "geonorm",
+              "role": "norm",
+              "label": [
+                "GeoNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "latent-moe",
+              "role": "moe",
+              "label": [
+                "Latent MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "geonorm-2",
+              "role": "norm",
+              "label": [
+                "GeoNorm"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mamba-3-29-layers-or",
+              "role": "generic",
+              "label": [
+                "Mamba-3 (29 layers)or DiffTPA (7…"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "normalized-token",
+          "role": "embedding",
+          "label": [
+            "Normalized token embeddings"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "latent-moe-2",
+      "anchor": "latent-moe",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "latent-moe-2-body",
+        "router": {
+          "id": "latent-moe-2-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "latent-moe-2-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "latent-moe-2-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "8"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "left",
+      "align": "center",
+      "text": [
+        "Olala ",
+        {
+          "em": "v1.0"
+        },
+        " Mini ",
+        {
+          "em": "(7A1B)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "normalized-token",
+      "position": "right",
+      "align": "center",
+      "text": [
+        {
+          "em": "36"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

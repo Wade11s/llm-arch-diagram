@@ -1,0 +1,190 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "motif-3-beta",
+  "title": [
+    "Motif-3-Beta (314B-A13…"
+  ],
+  "palette": {
+    "title": "#2795ff",
+    "accent": "#000000",
+    "repeat": "#2795ff"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "53"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "mhc-mixer",
+              "role": "generic",
+              "label": [
+                "mHC mixer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-mixer-2",
+              "role": "generic",
+              "label": [
+                "mHC mixer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-mixer-3",
+              "role": "generic",
+              "label": [
+                "mHC mixer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "grouped-differentiallate",
+              "role": "attention",
+              "label": [
+                "Grouped DifferentialLatent…"
+              ],
+              "side": {
+                "id": "grouped-differentiallate-2",
+                "label": [
+                  "Partial RoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "mhc-mixer-4",
+              "role": "generic",
+              "label": [
+                "mHC mixer"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "rmsnorm-1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "sample-input-text",
+      "role": "io",
+      "label": [
+        "Sample input text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "linear-output-layer",
+      "position": "right",
+      "align": "center",
+      "text": [
+        "Motif-3-Beta (314B-A13B)"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "mhc-mixer",
+      "position": "right",
+      "text": [
+        "mHC mixer"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "mhc-mixer-2",
+      "position": "right",
+      "text": [
+        "mHC mixer"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "mhc-mixer-3",
+      "position": "right",
+      "text": [
+        "mHC mixer"
+      ]
+    }
+  ]
+}

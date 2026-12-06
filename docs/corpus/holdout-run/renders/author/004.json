@@ -1,0 +1,390 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "tencent-hy4-770b-a49b",
+  "title": [
+    "Tencent Hy4 (",
+    {
+      "em": "770B-A49B"
+    },
+    ")"
+  ],
+  "palette": {
+    "title": "#1B89FF",
+    "accent": "#0A6ED1",
+    "repeat": "#009DF7"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "out",
+      "role": "output",
+      "label": [
+        "Linear output layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "norm-final",
+      "role": "norm",
+      "label": [
+        "Final RMSNorm"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "ihc-head",
+      "role": "generic",
+      "label": [
+        "Final iHC Head"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "layers",
+      "tier": "repeat",
+      "repeat": {
+        "brace": true,
+        "label": [
+          {
+            "em": "78 ×"
+          }
+        ]
+      },
+      "children": [
+        {
+          "kind": "residual",
+          "id": "ffn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "moe",
+              "role": "moe",
+              "label": [
+                "MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "norm2",
+              "role": "norm",
+              "label": [
+                "RMSNorm 2"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "residual",
+          "id": "attn-res",
+          "children": [
+            {
+              "kind": "operation",
+              "id": "attn",
+              "role": "attention",
+              "label": [
+                "Gated multi-head latent",
+                {
+                  "br": true
+                },
+                "attention with DSA"
+              ],
+              "side": {
+                "id": "rope",
+                "label": [
+                  "Partial RoPE"
+                ]
+              }
+            },
+            {
+              "kind": "operation",
+              "id": "norm1",
+              "role": "norm",
+              "label": [
+                "RMSNorm 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "embed",
+      "role": "embedding",
+      "label": [
+        "Token embedding layer"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "dsa-detail",
+      "anchor": "layers",
+      "title": [
+        "Gated DeepSeek Sparse Attention (DSA)"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "dsa-body",
+        "input": {
+          "id": "dsa-in",
+          "label": [
+            "Linear"
+          ]
+        },
+        "activation": {
+          "id": "dsa-activation",
+          "label": [
+            "Sparse dot-product attention"
+          ]
+        },
+        "gate": {
+          "id": "dsa-gate",
+          "label": [
+            "Indexer"
+          ]
+        },
+        "output": {
+          "id": "dsa-out",
+          "label": [
+            "Linear"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "detail",
+      "id": "ihc-detail",
+      "anchor": "attn",
+      "title": [
+        "iHC (identity Hyper-Connections)"
+      ],
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "ihc-body",
+        "input": {
+          "id": "ihc-in",
+          "label": [
+            "iHC Read"
+          ]
+        },
+        "activation": {
+          "id": "ihc-activation",
+          "label": [
+            "Sublayer (attention or MoE)"
+          ]
+        },
+        "gate": {
+          "id": "ihc-gate",
+          "label": [
+            "iHC Write"
+          ]
+        },
+        "output": {
+          "id": "ihc-out",
+          "label": [
+            "Branch inputs"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "n-vocab",
+      "anchor": "out",
+      "position": "left",
+      "text": [
+        "Vocabulary size of ",
+        {
+          "em": "121k"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-experts",
+      "anchor": "moe",
+      "position": "left",
+      "text": [
+        {
+          "em": "256 experts:"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "8 routed"
+        },
+        {
+          "br": true
+        },
+        "+1 shared active"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-dsa",
+      "anchor": "norm2",
+      "position": "left",
+      "text": [
+        "Gated DSA:",
+        {
+          "br": true
+        },
+        {
+          "em": "64 attention heads"
+        },
+        {
+          "br": true
+        },
+        {
+          "em": "32 indexer heads"
+        },
+        {
+          "br": true
+        },
+        "top-k ",
+        {
+          "em": "2,048"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-native",
+      "anchor": "attn",
+      "position": "left",
+      "text": [
+        "Native context",
+        {
+          "br": true
+        },
+        {
+          "em": "1M tokens"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-dense",
+      "anchor": "norm1",
+      "position": "left",
+      "text": [
+        "First layer uses a",
+        {
+          "br": true
+        },
+        "dense FFN with",
+        {
+          "br": true
+        },
+        "intermediate size ",
+        {
+          "em": "18,432"
+        },
+        {
+          "br": true
+        },
+        "the remaining ",
+        {
+          "em": "77"
+        },
+        {
+          "br": true
+        },
+        "layers use MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-embed",
+      "anchor": "embed",
+      "position": "below-left",
+      "text": [
+        "Embedding",
+        {
+          "br": true
+        },
+        "dimension of ",
+        {
+          "em": "6,144"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-branches",
+      "anchor": "ihc-detail",
+      "position": "above-right",
+      "text": [
+        {
+          "em": "4×"
+        },
+        " residual branches"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-sparse",
+      "anchor": "dsa-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "With DSA, the current token can only",
+        {
+          "br": true
+        },
+        "attend ",
+        {
+          "em": "selected"
+        },
+        " previous tokens"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "n-ihc",
+      "anchor": "ihc-detail",
+      "position": "below",
+      "align": "start",
+      "text": [
+        "with ",
+        {
+          "em": "4 parallel"
+        },
+        " residual branches"
+      ],
+      "bullets": [
+        [
+          "iHC Read collapses the branches to one sublayer input"
+        ],
+        [
+          "iHC Write injects the output into all branches"
+        ],
+        [
+          "there is no ",
+          {
+            "em": "Hres"
+          },
+          " branch mixer as in mHC"
+        ]
+      ]
+    }
+  ]
+}

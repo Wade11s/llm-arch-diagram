@@ -1,0 +1,123 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "north-mini-code-30b-a3b",
+  "title": [
+    "North Mini Code…"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#4b9d72"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "49"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "grouped-query",
+              "role": "attention",
+              "label": [
+                "Grouped-query"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-gqa",
+              "role": "attention",
+              "label": [
+                "attention (GQA)"
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "attention-swa",
+                  "role": "attention",
+                  "label": [
+                    "attention (SWA)"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "in-3-1-ratio",
+                  "role": "generic",
+                  "label": [
+                    "in 3:1 ratio"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "feed-forward-swiglu",
+      "anchor": "rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "feed-forward-swiglu-body",
+        "input": {
+          "id": "feed-forward-swiglu-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "feed-forward-swiglu-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "feed-forward-swiglu-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "feed-forward-swiglu-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,214 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "lfm2-5-8b-a1b",
+  "title": [
+    "LFM2.5 (8B-A1B)"
+  ],
+  "palette": {
+    "title": "#5e5e5e",
+    "accent": "#000000",
+    "repeat": "#81b12c"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "1"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "liv-convolution-moe",
+              "role": "moe",
+              "label": [
+                "LIV Convolution + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-moe-2",
+              "role": "moe",
+              "label": [
+                "LIV Convolution + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-gqa-moe",
+              "role": "attention",
+              "label": [
+                "Attention (GQA) + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-moe-3",
+              "role": "moe",
+              "label": [
+                "LIV Convolution + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-moe-4",
+              "role": "moe",
+              "label": [
+                "LIV Convolution + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-moe-5",
+              "role": "moe",
+              "label": [
+                "LIV Convolution + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "attention-gqa-moe-2",
+              "role": "attention",
+              "label": [
+                "Attention (GQA) + MoE"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-ffn",
+              "role": "ffn",
+              "label": [
+                "LIV Convolution + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "liv-convolution-ffn-2",
+              "role": "ffn",
+              "label": [
+                "LIV Convolution + FFN"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "final-rmsnorm",
+      "tone": "neutral",
+      "body": {
+        "kind": "moe",
+        "id": "detail-1-body",
+        "router": {
+          "id": "detail-1-router",
+          "label": [
+            "Router"
+          ]
+        },
+        "shared": {
+          "id": "detail-1-shared",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "1"
+        },
+        "routed": {
+          "id": "detail-1-routed",
+          "label": [
+            "Feed forward"
+          ],
+          "badge": "32"
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "liv-convolution-moe",
+      "position": "right",
+      "text": [
+        "LIV Convolution + MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "liv-convolution-moe-2",
+      "position": "right",
+      "text": [
+        "LIV Convolution + MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "attention-gqa-moe",
+      "position": "right",
+      "text": [
+        "Attention (GQA) + MoE"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "liv-convolution-moe-3",
+      "position": "right",
+      "text": [
+        "LIV Convolution + MoE"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "glm-5-3-flash",
+  "title": [
+    "GLM-5.3-Flash…"
+  ],
+  "palette": {
+    "title": "#000000",
+    "accent": "#000000",
+    "repeat": "#1a89fe"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "output",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "label": [
+              {
+                "em": "45"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "mhc-mixer",
+                  "role": "generic",
+                  "label": [
+                    "mHC mixer"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "moe",
+                  "role": "moe",
+                  "label": [
+                    "MoE"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "mhc-mixer-2",
+                  "role": "generic",
+                  "label": [
+                    "mHC mixer"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "mhc-mixer-3",
+                  "role": "generic",
+                  "label": [
+                    "mHC mixer"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "multi-head-latent",
+                  "role": "attention",
+                  "label": [
+                    "Multi-head latent attention(MLA)…"
+                  ],
+                  "side": {
+                    "id": "multi-head-latent-2",
+                    "label": [
+                      "NoPE in MLA Q/K"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "mhc-mixer-4",
+                  "role": "generic",
+                  "label": [
+                    "mHC mixer"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "sample-input-text",
+      "role": "io",
+      "label": [
+        "Sample input text"
+      ]
+    }
+  ],
+  "details": [],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-1",
+      "anchor": "multi-head-latent",
+      "position": "right",
+      "text": [
+        "288"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "rmsnorm-1",
+      "position": "left",
+      "align": "center",
+      "text": [
+        {
+          "em": "45"
+        },
+        " ×"
+      ]
+    }
+  ]
+}

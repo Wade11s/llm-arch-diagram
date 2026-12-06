@@ -26,7 +26,7 @@ export const deepseekV3: DiagramDoc = diagram({
         stack({
           id: 'blocks',
           tier: 'repeat',
-          repeat: { times: 61 },
+          repeat: { brace: true, label: [em('61'), ' ×'] },
           children: [
             residual({
               id: 'moe-residual',

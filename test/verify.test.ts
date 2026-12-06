@@ -33,7 +33,7 @@ function fixture(): DiagramDoc {
           stack({
             id: 'blocks',
             tier: 'repeat',
-            repeat: { times: 4 },
+            repeat: { brace: true, label: [em('4'), ' ×'] },
             children: [
               residual({
                 id: 'ffn-residual',

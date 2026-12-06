@@ -1,0 +1,25 @@
+{
+  "n": 1,
+  "phase": "author",
+  "at": "2026-12-06T18:55:03.280Z",
+  "exit": 1,
+  "ms": 244,
+  "args": [
+    "doc.json",
+    "out.html"
+  ],
+  "stdout": "",
+  "stderr": "llm-arch-diagram: connection.crossing at notes[5]: note route crosses decoration gpt-2-xl-1-5b#entrance\nllm-arch-diagram: connection.crossing at notes[5]: note route crosses operation text\n",
+  "diagnostics": [
+    {
+      "code": "connection.crossing",
+      "path": "notes[5]",
+      "message": "note route crosses decoration gpt-2-xl-1-5b#entrance"
+    },
+    {
+      "code": "connection.crossing",
+      "path": "notes[5]",
+      "message": "note route crosses operation text"
+    }
+  ]
+}

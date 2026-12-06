@@ -1,0 +1,218 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "lfm3-1-7b",
+  "title": [
+    "LFM3 (1.7B)"
+  ],
+  "palette": {
+    "title": "#5e5e5e",
+    "accent": "#000000",
+    "repeat": "#898989"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "lfm3-1-7b-2",
+      "role": "generic",
+      "label": [
+        "LFM3 (1.7B)"
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "1"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "operation",
+              "id": "shortconv-ffn",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "global-gqa-ffn",
+              "role": "attention",
+              "label": [
+                "Global GQA + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "shortconv-ffn-2",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "swa-gqa-ffn",
+              "role": "attention",
+              "label": [
+                "SWA GQA + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "shortconv-ffn-3",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "global-gqa-ffn-2",
+              "role": "attention",
+              "label": [
+                "Global GQA + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "shortconv-ffn-4",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            },
+            {
+              "kind": "operation",
+              "id": "shortconv-ffn-5",
+              "role": "ffn",
+              "label": [
+                "ShortConv + FFN"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "detail-1",
+      "anchor": "global-gqa-ffn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "detail-1-body",
+        "input": {
+          "id": "detail-1-input",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "detail-1-activation",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "detail-1-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "detail-1-output",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": [
+    {
+      "kind": "note",
+      "id": "note-2",
+      "anchor": "shortconv-ffn",
+      "position": "left",
+      "text": [
+        "ShortConv + FFN"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-3",
+      "anchor": "global-gqa-ffn",
+      "position": "right",
+      "text": [
+        "Global GQA + FFN"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-4",
+      "anchor": "shortconv-ffn-2",
+      "position": "right",
+      "text": [
+        "ShortConv + FFN"
+      ]
+    },
+    {
+      "kind": "note",
+      "id": "note-5",
+      "anchor": "swa-gqa-ffn",
+      "position": "right",
+      "text": [
+        "SWA GQA + FFN"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "spec": "llm-arch-diagram/2",
+  "id": "qwen3-6-27b",
+  "title": [
+    "Qwen3.6 (27B)"
+  ],
+  "palette": {
+    "title": "#0076ba",
+    "accent": "#0076ba",
+    "repeat": "#74a6d8"
+  },
+  "entrance": [
+    "Sample input text"
+  ],
+  "main": [
+    {
+      "kind": "operation",
+      "id": "qwen3-6-27b-2",
+      "role": "generic",
+      "label": [
+        {
+          "em": "Qwen3.6"
+        },
+        " ",
+        {
+          "em": "(27B)"
+        }
+      ]
+    },
+    {
+      "kind": "stack",
+      "id": "decoder",
+      "tier": "outer",
+      "children": [
+        {
+          "kind": "operation",
+          "id": "linear-output-layer",
+          "role": "generic",
+          "label": [
+            "Linear output layer"
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "final-rmsnorm",
+          "role": "norm",
+          "label": [
+            "Final RMSNorm"
+          ]
+        },
+        {
+          "kind": "stack",
+          "id": "blocks",
+          "tier": "repeat",
+          "repeat": {
+            "brace": true,
+            "label": [
+              {
+                "em": "64"
+              },
+              " ×"
+            ]
+          },
+          "children": [
+            {
+              "kind": "residual",
+              "id": "residual-1",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "ffn",
+                  "role": "ffn",
+                  "label": [
+                    "FFN"
+                  ]
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-2",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 2"
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "residual",
+              "id": "residual-2",
+              "children": [
+                {
+                  "kind": "operation",
+                  "id": "gated-deltanet-orgated",
+                  "role": "attention",
+                  "label": [
+                    "Gated DeltaNet orGated GQA"
+                  ],
+                  "side": {
+                    "id": "gated-deltanet-orgated-2",
+                    "label": [
+                      "Partial RoPE(only…"
+                    ]
+                  }
+                },
+                {
+                  "kind": "operation",
+                  "id": "rmsnorm-1",
+                  "role": "norm",
+                  "label": [
+                    "RMSNorm 1"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "operation",
+          "id": "token-embedding-layer",
+          "role": "embedding",
+          "label": [
+            "Token embedding layer"
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "operation",
+      "id": "tokenized-text",
+      "role": "io",
+      "label": [
+        "Tokenized text"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "kind": "detail",
+      "id": "gated-grouped-query",
+      "anchor": "ffn",
+      "tone": "neutral",
+      "body": {
+        "kind": "swiglu",
+        "id": "gated-grouped-query-body",
+        "input": {
+          "id": "gated-grouped-query-inpu",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "activation": {
+          "id": "gated-grouped-query-acti",
+          "label": [
+            "SiLU"
+          ]
+        },
+        "gate": {
+          "id": "gated-grouped-query-gate",
+          "label": [
+            "Linear layer"
+          ]
+        },
+        "output": {
+          "id": "gated-grouped-query-outp",
+          "label": [
+            "Linear layer"
+          ]
+        }
+      }
+    }
+  ],
+  "notes": []
+}

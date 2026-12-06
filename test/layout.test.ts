@@ -182,7 +182,7 @@ describe('containers', () => {
           stack({
             id: 'inner',
             tier: 'repeat',
-            repeat: { times: 32 },
+            repeat: { brace: true, label: [em('32'), ' ×'] },
             children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
           }),
         ],
@@ -204,7 +204,7 @@ describe('containers', () => {
       stack({
         id: 'inner',
         tier: 'repeat',
-        repeat: { times: 61 },
+        repeat: { brace: true, label: [em('61'), ' ×'] },
         children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
       }),
     ]);
@@ -264,6 +264,46 @@ describe('containers', () => {
     expect(checkPlaced(widened)).toContainEqual(expect.objectContaining({ code: 'layout.overlap', path: brace.path }));
   });
 
+  test('a brace without a label and a label without a brace each draw only their own decoration', () => {
+    const braceOnly = layoutDiagram(doc([
+      stack({
+        id: 'inner',
+        tier: 'repeat',
+        repeat: { brace: true },
+        children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
+      }),
+    ]));
+    expect(find(braceOnly, 'inner#brace').part.paint).toBe('brace');
+    expect(braceOnly.nodes.some((node) => node.key === 'inner#count')).toBe(false);
+    expect(checkDiagram(doc([
+      stack({
+        id: 'inner',
+        tier: 'repeat',
+        repeat: { brace: true },
+        children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
+      }),
+    ]))).toEqual([]);
+
+    const labelOnly = layoutDiagram(doc([
+      stack({
+        id: 'inner',
+        tier: 'repeat',
+        repeat: { label: ['40 ×'] },
+        children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
+      }),
+    ]));
+    expect(find(labelOnly, 'inner#count').part.paint).toBe('text');
+    expect(labelOnly.nodes.some((node) => node.key === 'inner#brace')).toBe(false);
+    expect(checkDiagram(doc([
+      stack({
+        id: 'inner',
+        tier: 'repeat',
+        repeat: { label: ['40 ×'] },
+        children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
+      }),
+    ]))).toEqual([]);
+  });
+
   test('a side input hangs left of its operation on a horizontal connector', () => {
     const value = doc([
       operation({
@@ -293,7 +333,7 @@ describe('residuals', () => {
       stack({
         id: 'blocks',
         tier: 'repeat',
-        repeat: { times: 2 },
+        repeat: { brace: true, label: [em('2'), ' ×'] },
         children: [
           residual({
             id: 'res',
@@ -329,7 +369,7 @@ describe('residuals', () => {
       stack({
         id: 'blocks',
         tier: 'repeat',
-        repeat: { times: 2 },
+        repeat: { brace: true, label: [em('2'), ' ×'] },
         children: [
           residual({
             id: 'res',
@@ -795,7 +835,7 @@ describe('determinism', () => {
             stack({
               id: 'blocks',
               tier: 'repeat',
-              repeat: { times: 12 },
+              repeat: { brace: true, label: [em('12'), ' ×'] },
               children: [
                 residual({
                   id: 'res',
