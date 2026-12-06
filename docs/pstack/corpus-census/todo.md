@@ -25,4 +25,4 @@
 - [x] 23 fix review finding: portable paths in committed corpus reports (done 2026-12-06T17:37:27Z: Census, noise, ledger, and parity paths are package-relative; artifacts regenerated.)
 - [x] 24 fix review finding: dead code, coverage code names, holdout default, sorted reference lookup (done 2026-12-06T17:37:27Z: Removed unused imports and helpers, renamed decoration gaps, made the ledger holdout default match the package script, and sorted the reference lookup.)
 - [x] 25 add a ledger shape check and remove the false regeneration claim (done 2026-12-06T17:37:27Z: Added corpus:ledger:check and replaced the false regeneration claim with a committed-analysis note.)
-- [ ] 26 regenerate artifacts, run gates, re-review comments, push the fix commit
+- [x] 26 regenerate artifacts, run gates, re-review comments, push the fix commit (done 2026-12-06T17:38:48Z: Regenerated artifacts, no-comments PASS, gates green at 3ffaaff, PR body updated.)
