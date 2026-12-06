@@ -438,7 +438,7 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
   const authorDerived = new Map<number, Derived>();
   const editDerived = new Map<number, Derived>();
   if (isScript) {
-    missing('diagnostics: source is a script, re-derivation needs submitted documents');
+    missing('diagnostics: source is a script, so the recorder exit status stands in for re-derived diagnostics');
   } else {
     if (authorRounds.length === 0) missing('diagnostics: no author submissions');
     for (const round of authorRounds) {
@@ -451,7 +451,6 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
 
   let toZeroDiagnostics: number | null = null;
   if (isScript) {
-    missing('diagnostics: source is a script, so the recorder exit status stands in for re-derived diagnostics');
     const clean = authorRounds.find((round) => exitOf(round) === 0);
     toZeroDiagnostics = clean === undefined ? null : clean.n;
   } else if (authorRounds.length === 0) {
@@ -521,7 +520,8 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     if (derived.doc !== null) allKeys(derived.doc, keptKeys);
   }
   if (authorRounds.length === 0 && !isScript) missing('escapeHatches: no author submissions');
-  for (const round of allRounds) {
+  if (isScript) missing('escapeHatches: source is a script; authoredGeometryNumbers is its metered freedom');
+  for (const round of isScript ? [] : allRounds) {
     if (!round.jsonOk) continue;
     const spec = specOf(round);
     if (spec !== DOCUMENT_SPEC) {
@@ -537,7 +537,6 @@ function score(runDir: string, api: AuthoringApi): Scorecard {
     if (derived !== undefined && derived.doc !== null) accepted += found.length;
     else attempted += found.length;
   }
-  if (isScript && authorRounds.length === 0) missing('escapeHatches: source is a script and no document was submitted');
 
   const deterministic: { rerenderIdentical: boolean | null; matchesRecordedHtml: boolean | null } = {
     rerenderIdentical: null,
