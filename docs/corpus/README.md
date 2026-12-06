@@ -107,10 +107,10 @@ committed copy.
 
 | Model | Clean docs | Diagnostics | Mean F1 | Placement statements | Bytes vs control |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| semantic (control) | 132/132 | 0 | 70.04 | 0 | - |
-| free `at: {x, y}` | 57/132 | 1,133 | 68.49 | 1,106 | +16.5% |
-| grid `cell: {col, row}` | 6/132 | 3,075 | 65.53 | 1,106 | +17.9% |
-| anchored `at: {relativeTo, where}` | 4/132 | 740 | 69.62 | 888 | +22.6% |
+| semantic (control) | 132/132 | 0 | 70.34 | 0 | - |
+| free `at: {x, y}` | 57/132 | 1,133 | 68.78 | 1,106 | +16.5% |
+| grid `cell: {col, row}` | 6/132 | 3,075 | 65.82 | 1,106 | +17.9% |
+| anchored `at: {relativeTo, where}` | 4/132 | 740 | 69.91 | 888 | +22.6% |
 
 **Recommendation: keep the semantic model.** Free placement fails to render 75
 of the 132 known-good documents and produces 341 `layout.overlap`, 505

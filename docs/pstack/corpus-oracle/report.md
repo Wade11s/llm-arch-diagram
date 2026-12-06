@@ -90,10 +90,10 @@ Same content, four position models, 132 rows each. A model that fails to render
 
 | Model | Clean | Diagnostics | Mean F1 | Bytes | Statements |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| semantic | 132/132 | 0 | 70.04 | - | 0 |
-| free | 57/132 | 1,133 | 68.49 | +16.5% | 1,106 |
-| grid | 6/132 | 3,075 | 65.53 | +17.9% | 1,106 |
-| anchored | 4/132 | 740 | 69.62 | +22.6% | 888 |
+| semantic | 132/132 | 0 | 70.34 | - | 0 |
+| free | 57/132 | 1,133 | 68.78 | +16.5% | 1,106 |
+| grid | 6/132 | 3,075 | 65.82 | +17.9% | 1,106 |
+| anchored | 4/132 | 740 | 69.91 | +22.6% | 888 |
 
 Free placement produces 341 `layout.overlap`, 505 `connection.crossing`, 10
 `layout.outside-canvas` and 277 `connection.direction`. Grid is worse. Anchored

@@ -12,8 +12,8 @@ placement renders 57, grid 6, anchored 4. A position field that fails to render
 
 The alternatives also cost more to author for identical content: 888 to 1,106
 position statements, +16.5 to +22.6 percent bytes, +18.1 to +18.6 percent
-tokens. Feature fidelity falls for all three (0.7004 to 0.6849 / 0.6553 /
-0.6962), so the override does not buy fidelity either.
+tokens. Feature fidelity falls for all three (0.7034 to 0.6878 / 0.6582 /
+0.6991), so the override does not buy fidelity either.
 
 The package should keep owning the geometry it owns today: the main axis, the
 row y and gap table, stack panel extents, the detail band, note lanes, and wire
@@ -28,8 +28,8 @@ bun .pstack/position-models/run.ts
 - 132 scenes x 4 variants = 528 rows. 132 unique slugs per variant, none missing.
 - `.pstack/position-models/results.json` is byte-identical across two runs. Wall clock is kept in
   `.pstack/position-models/timings.json`, outside the deterministic artifact.
-- Control: semantic mean F1 **0.7004** against `docs/corpus/fidelity.json`
-  **0.7004**, delta **0.0000** (gate: 0.001). 132/132 parse, check, render, and
+- Control: semantic mean F1 **0.7034** against `docs/corpus/fidelity.json`
+  **0.7034**, delta **0.0000** (gate: 0.001). 132/132 parse, check, render, and
   verify clean.
 - Content gate: strip every `at`/`cell` field and the remainder is byte-identical
   to `docs/corpus/documents/<slug>.json` for all **528/528** rows. The 132
@@ -99,10 +99,10 @@ Per-family F1 from `scorePair`, mean of the nine families per row, then mean ove
 
 | Variant | nesting | repeat | residual | side | body | moe | note | crossrow | operator | Mean |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| semantic | 0.883 | 0.827 | 0.689 | 0.559 | 0.723 | 0.687 | 0.410 | 0.000 | 0.738 | **0.7004** |
-| free | 0.879 | 0.827 | 0.689 | 0.559 | 0.723 | 0.687 | 0.408 | 0.254 | 0.738 | 0.6849 |
-| grid | 0.865 | 0.827 | 0.689 | 0.559 | 0.723 | 0.687 | 0.386 | 0.214 | 0.738 | 0.6553 |
-| anchored | 0.883 | 0.827 | 0.689 | 0.559 | 0.723 | 0.687 | 0.406 | 0.281 | 0.738 | 0.6962 |
+| semantic | 0.883 | 0.827 | 0.689 | 0.560 | 0.725 | 0.701 | 0.410 | 0.000 | 0.736 | **0.7034** |
+| free | 0.879 | 0.827 | 0.689 | 0.560 | 0.725 | 0.701 | 0.408 | 0.254 | 0.736 | 0.6878 |
+| grid | 0.865 | 0.827 | 0.689 | 0.560 | 0.725 | 0.701 | 0.386 | 0.214 | 0.736 | 0.6582 |
+| anchored | 0.883 | 0.827 | 0.689 | 0.560 | 0.725 | 0.701 | 0.406 | 0.281 | 0.736 | 0.6991 |
 
 The only family the overrides gain is crossrow, because measured y positions make
 some wires span reference rows. Nesting and note lanes lose more.
@@ -166,7 +166,7 @@ they are not in the package's geometry vocabulary today.
 **anchored — rejected on 4 / 132 documents rendering.**
 740 diagnostics: 264 `layout.overlap`, 4 `layout.outside-canvas`, 326
 `connection.crossing`, 146 `connection.direction`. It is the least destructive
-override (fewest diagnostics, closest fidelity at 0.6962, fewest statements) and
+override (fewest diagnostics, closest fidelity at 0.6991, fewest statements) and
 the only one that preserves the reference's row order without a new coordinate
 system. It still fails almost everywhere because `Stack` has no position field: a
 container wraps its absolutely placed children and pulls its top edge over the
