@@ -1,0 +1,14 @@
+2026-12-07T02:10:00Z	oracle	scene measured with Chromium, not a CSS reimplementation	rereading left/top cannot resolve nested flow or SVG transforms; a browser is the raw measurement	census.json disagreed with the render on residuals and sides
+2026-12-07T02:25:00Z	oracle	depth counts geometric panels only	a DOM wrapper is not a visible tier; panel depth is what a reader sees	llama-3-8b DOM depth 3, geometric tiers 2
+2026-12-07T02:50:00Z	oracle	main axis anchored on the title union, then vertical wire density, then box density	the detail band is denser than the main stack in several references	a bare density vote put qwen3-6-35b-a3b at x=1555 instead of 786
+2026-12-07T03:00:00Z	metric	nine families as multisets per slug	pairs cannot be matched across document and scene, counts can	fidelity.json
+2026-12-07T03:00:00Z	metric	note lanes counted as a set, not a multiset	the scene splits a note into lines; only lane occupancy is comparable	note F1 0.41 baseline
+2026-12-07T03:04:00Z	oracle	scene compacted to 5.9MB	package size matters; defaults are in scene.body	8.3MB to 5.9MB, semantics unchanged
+2026-12-07T03:20:00Z	oracle	image oracle as the second oracle	the DOM can be wrong about its own markup; pixels cannot	operator agreement 0.94 found the SVG operator bug
+2026-12-07T03:24:00Z	oracle	sceneOperators pairs a circle with its glyph text or path	SVG operators have empty text; the text-only reader dropped them	arcee 0 to 4 operators
+2026-12-07T03:40:00Z	position	keep the semantic model	a position field fails 75 to 128 of 132 known-good documents and loses fidelity	position-models.md
+2026-12-07T03:45:00Z	ablation	P9 positive, P5 small positive, P1 too rare, P6 unmeasurable	the only measured gains are 1.26 and 0.72 F1 points	for 28 and 29 lines; P1 is 446 lines for 1 document
+2026-12-07T03:50:00Z	vocabulary	no construct landed	the public vocabulary is the operator's decision and the measured gains are small	README decisions
+2026-12-07T03:55:00Z	pixel	epsilon 0.1290 passes all 132, not chosen	the pixel band is a product call	parity.md
+2026-12-07T04:00:00Z	ci	fidelity not added to bun run check	would make every document edit a golden change; CI cost is the operator's call	README decisions
+2026-12-07T04:05:00Z	holdout	five live authors on slugs outside the tuning set	feature F1, not pixels; 4 of 5 verify clean	holdout-live/README.md
