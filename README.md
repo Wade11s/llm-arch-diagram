@@ -160,6 +160,36 @@ rejected document exits 1 and prints every diagnostic as
 }
 ```
 
+## Authoring scorecard
+
+An authoring run is a directory with `run.json` and a `renders/<phase>/` tree.
+`run.json` carries the run schema, the model, the variant id and its source
+(`document` or `script`), the agent, and the skill. Under `renders/<phase>/`,
+`NNN.json` is a submitted document, `NNN.log` is the recorder log, and
+`NNN.html` is the accepted render. `phase` is `author` or `edit`, and `NNN`
+counts from `001` inside each phase.
+
+Copy `scripts/authoring-recorder.mjs` into the authoring working directory as
+`render.mjs`. It reads the phase from a `.phase` file in that directory
+(missing means `author`), copies the submission, runs
+`node_modules/.bin/llm-arch-diagram` (or `LLM_ARCH_CLI`), passes the CLI output
+through, and exits with the CLI exit code. A rejected submission is recorded
+too.
+
+`node render.mjs doc.json out.html` records one round. Score a run directory:
+
+```sh
+bun scripts/authoring-scorecard.ts <run-dir> --summary
+```
+
+The scorecard re-derives diagnostics through the package API, so a log that
+disagrees is reported instead of trusted. It writes `scorecard.json` with the
+rounds, diagnostics, authored geometry numbers, escape hatches, determinism,
+the final state, and the edit result, and lists every metric the directory
+cannot support. `--api <module>` points it at another module exporting
+`parseDiagram`, `checkDiagram`, and `renderDiagram`. With several run
+directories it prints one comparison table.
+
 ## Validation
 
 Constructors and `parseDiagram` reject structural errors. `checkDiagram`
