@@ -27,7 +27,7 @@ Recommendation, and only a recommendation. Keep the semantic API as the default 
 
 ## E1, two cold authors on the packed skill
 
-Two fresh agents, each given the packed skill and one diagram brief. The dense subject was gemma-3-27b and the MoE subject was qwen3-30b-a3b, and both runs name the same author model, deepseek-v4-1-flash-1017 on provider magpie, in the run manifests under `.pstack/authoring-freedom/diagrams/`.
+Two fresh agents, each given the packed skill and one diagram brief. The dense subject was gemma-3-27b and the MoE subject was qwen3-30b-a3b, and both runs name the same author model, deepseek-v4-1-flash-1017, through the `magpie` local gateway, with upstream provider `mistral-vibe`, in the run manifests under `.pstack/authoring-freedom/diagrams/`.
 
 The gemma run recorded 3 author rounds with the first clean at round 1, and its transcript counted 10 invocations with the first clean one at 2 (`.pstack/authoring-freedom/diagrams/gemma-3-27b/scorecard.json`). The qwen run recorded 7 author rounds, all clean, and its transcript counted 8 invocations (`.pstack/authoring-freedom/diagrams/qwen3-30b-a3b/scorecard.json`). Both graded 5 of 5 and 10 of 10 brief fact lines against `.pstack/authoring-freedom/e1-grades.md`, as recorded in `.pstack/authoring-freedom/e1-grades.md`. For a decision, the semantic API is authorable cold, so recorded rounds are a lower bound rather than the author's real cost.
 
@@ -63,7 +63,7 @@ The measurement is `scripts/style-measurements.json`. It covers 132 corpus pages
 
 ## What this branch does not claim
 
-No claim here crosses a model or a provider. Every run in the branch used one author model on provider magpie, and every role in the pstack role config shares that provider, so the rubric grades and the edit verdicts are the parent's own reading.
+No claim here crosses a model or a provider. Every run in the branch used one author model through the `magpie` gateway, and the pstack role config reaches that gateway for several upstream providers, including `mistral-vibe`, `workbuddy`, `zhipu`, and OpenRouter. The runs did not use the other providers, so the rubric grades and the edit verdicts are the parent's own reading.
 
 No claim here is a trend. There is one author per rung, one edit per run, and two E1 authors, and recorded rounds are a lower bound rather than a cost.
 

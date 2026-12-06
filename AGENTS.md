@@ -35,6 +35,14 @@ image under 100 KB; `docs/` ships in the package.
 
 Stage explicit paths. `.gitignore` keeps generated and external material out of `git status`, which keeps it out of sight: `git add -A` has committed `node_modules` and unrelated work in this repository before.
 
+## Model providers
+
+`magpie` is the operator's local gateway, not a provider. A model id is
+gateway-prefixed, so resolve the provider from the first segment of the model
+id, such as `mistral-vibe`, `workbuddy`, or `zhipu`. `openrouter` model ids are the
+exception: the provider is OpenRouter. Do not compare providers by the gateway
+prefix, and do not claim two runs share a provider without resolving the ids.
+
 ## Boundaries
 
 - `src/` imports nothing outside the package, and `test/architecture.test.ts` fails when a file under `src/` names a non-relative specifier. `cli/` owns the filesystem.

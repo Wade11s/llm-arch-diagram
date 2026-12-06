@@ -59,7 +59,7 @@
     "component:parity": "bun scripts/component-parity.mjs",
     "browser:contract": "bun scripts/contract-browser.ts",
     "corpus:untracked": "bun scripts/corpus-untracked.ts",
-    "corpus:census": "bun scripts/corpus-census.ts",
+    "corpus:census": "bun scripts/corpus-census.ts --holdout-extra glm-5-2",
     "corpus:noise": "bun scripts/corpus-noise-floor.ts",
     "corpus:documents": "bun scripts/corpus-documents.ts",
     "corpus:coverage": "bun scripts/corpus-coverage.ts",

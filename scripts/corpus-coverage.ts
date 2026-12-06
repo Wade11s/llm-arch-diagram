@@ -167,13 +167,13 @@ function compareFeatures(census: CensusRow, doc: DocumentFeature): { matched: st
 function gapOf(mismatched: readonly string[]): { id: string; class: GapClass; evidence: string }[] {
   const gaps: { id: string; class: GapClass; evidence: string }[] = [];
   for (const key of mismatched) {
-    if (key === 'detail-bodies') gaps.push({ id: 'detail.body-closed', class: 'syntax-gap', evidence: 'detail.body accepts only swiglu or moe' });
+    if (key === 'detail-bodies') gaps.push({ id: 'coverage.detail-body-closed', class: 'syntax-gap', evidence: 'detail.body accepts only swiglu or moe' });
     else if (key === 'repeat' || key === 'repeat.brace' || key === 'repeat.label' || key === 'residuals' || key === 'plus' || key === 'multiply') {
-      gaps.push({ id: 'flow.grouping', class: 'layout-gap', evidence: `derived ${key} count differs from the reference` });
+      gaps.push({ id: 'coverage.flow-grouping', class: 'layout-gap', evidence: `derived ${key} count differs from the reference` });
     } else if (key === 'side-input' || key === 'notes') {
-      gaps.push({ id: 'placement.lane', class: 'layout-gap', evidence: `${key} placement differs from the reference` });
-    } else if (key.startsWith('moe.')) gaps.push({ id: 'moe.arity', class: 'syntax-gap', evidence: key });
-    else gaps.push({ id: key, class: 'syntax-gap', evidence: key });
+      gaps.push({ id: 'coverage.placement-lane', class: 'layout-gap', evidence: `${key} placement differs from the reference` });
+    } else if (key.startsWith('moe.')) gaps.push({ id: 'coverage.moe-arity', class: 'syntax-gap', evidence: key });
+    else gaps.push({ id: `coverage.${key}`, class: 'syntax-gap', evidence: key });
   }
   return gaps;
 }

@@ -58,7 +58,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -90,7 +90,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -124,7 +124,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -158,7 +158,7 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         }
@@ -192,7 +192,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -253,12 +253,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -292,7 +292,7 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "side-input placement differs from the reference"
         }
@@ -324,17 +324,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -366,17 +366,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -458,17 +458,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -500,22 +500,22 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -547,7 +547,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -579,7 +579,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -638,12 +638,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -675,7 +675,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -707,7 +707,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -739,7 +739,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -827,7 +827,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -861,7 +861,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -895,18 +895,18 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
       ],
       "representative": false,
-      "holdout": false
+      "holdout": true
     },
     {
       "slug": "glm-5-3-flash",
@@ -932,17 +932,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -976,7 +976,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1010,12 +1010,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1074,7 +1074,7 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -1106,22 +1106,22 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1153,7 +1153,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1187,17 +1187,17 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived plus count differs from the reference"
         }
@@ -1256,17 +1256,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1300,17 +1300,17 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.shared"
         },
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -1369,7 +1369,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1403,7 +1403,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1464,7 +1464,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1498,12 +1498,12 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.shared"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -1537,12 +1537,12 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.shared"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -1574,7 +1574,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -1606,17 +1606,17 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "side-input placement differs from the reference"
         },
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1648,12 +1648,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1685,17 +1685,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -1729,7 +1729,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1763,12 +1763,12 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -1800,17 +1800,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1842,12 +1842,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1879,12 +1879,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -1918,7 +1918,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -1950,7 +1950,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -1982,7 +1982,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -2014,7 +2014,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -2046,17 +2046,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -2088,12 +2088,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2125,12 +2125,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2268,7 +2268,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2300,17 +2300,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -2371,12 +2371,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2410,17 +2410,17 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived plus count differs from the reference"
         }
@@ -2454,12 +2454,12 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -2493,7 +2493,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2554,17 +2554,17 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "side-input placement differs from the reference"
         },
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2596,12 +2596,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2635,17 +2635,17 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2677,17 +2677,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2744,22 +2744,22 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived plus count differs from the reference"
         }
@@ -2818,7 +2818,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -2850,7 +2850,7 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -2882,7 +2882,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2916,12 +2916,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2953,17 +2953,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -2995,22 +2995,22 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3042,7 +3042,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -3074,27 +3074,27 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived plus count differs from the reference"
         }
@@ -3126,27 +3126,27 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived plus count differs from the reference"
         }
@@ -3178,22 +3178,22 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3225,17 +3225,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3269,12 +3269,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         }
@@ -3306,12 +3306,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -3343,7 +3343,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3375,12 +3375,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3412,27 +3412,27 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived residuals count differs from the reference"
         },
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived plus count differs from the reference"
         }
@@ -3464,7 +3464,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3496,12 +3496,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3533,12 +3533,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3597,12 +3597,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         }
@@ -3684,17 +3684,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3726,17 +3726,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3768,12 +3768,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3805,12 +3805,12 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3867,7 +3867,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3901,7 +3901,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -3933,7 +3933,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -3965,22 +3965,22 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4039,12 +4039,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4126,17 +4126,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4170,7 +4170,7 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         }
@@ -4231,12 +4231,12 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.shared"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4270,12 +4270,12 @@
       },
       "gaps": [
         {
-          "id": "moe.arity",
+          "id": "coverage.moe-arity",
           "class": "syntax-gap",
           "evidence": "moe.routed"
         },
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -4307,7 +4307,7 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         }
@@ -4389,7 +4389,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4423,7 +4423,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4484,12 +4484,12 @@
       },
       "gaps": [
         {
-          "id": "placement.lane",
+          "id": "coverage.placement-lane",
           "class": "layout-gap",
           "evidence": "notes placement differs from the reference"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4521,17 +4521,17 @@
       },
       "gaps": [
         {
-          "id": "detail.body-closed",
+          "id": "coverage.detail-body-closed",
           "class": "syntax-gap",
           "evidence": "detail.body accepts only swiglu or moe"
         },
         {
-          "id": "moe",
+          "id": "coverage.moe",
           "class": "syntax-gap",
           "evidence": "moe"
         },
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4590,7 +4590,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4624,7 +4624,7 @@
       },
       "gaps": [
         {
-          "id": "flow.grouping",
+          "id": "coverage.flow-grouping",
           "class": "layout-gap",
           "evidence": "derived multiply count differs from the reference"
         }
@@ -4637,11 +4637,11 @@
     "diagnostics": {},
     "findings": {},
     "gaps": {
-      "layout-gap:flow.grouping": 85,
-      "layout-gap:placement.lane": 38,
-      "syntax-gap:detail.body-closed": 48,
-      "syntax-gap:moe": 21,
-      "syntax-gap:moe.arity": 11
+      "layout-gap:coverage.flow-grouping": 85,
+      "layout-gap:coverage.placement-lane": 38,
+      "syntax-gap:coverage.detail-body-closed": 48,
+      "syntax-gap:coverage.moe": 21,
+      "syntax-gap:coverage.moe-arity": 11
     },
     "featureMismatches": {
       "detail-bodies": 48,

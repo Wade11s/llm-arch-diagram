@@ -30,7 +30,7 @@
 | glm-4-5-air | clean | - | - | - |  |  |
 | glm-4-7-355b | clean | - | - | multiply |  |  |
 | glm-5-1 | clean | - | - | multiply |  |  |
-| glm-5-2 | clean | - | - | notes, multiply |  |  |
+| glm-5-2 | clean | - | - | notes, multiply |  | yes |
 | glm-5-3-flash | clean | - | - | detail-bodies, moe, multiply | yes |  |
 | glm-5-4 | clean | - | - | multiply |  |  |
 | glm-5-744b | clean | - | - | notes, multiply |  |  |

@@ -39,7 +39,7 @@ function ssim(first: string, second: string): { readonly distortion: number; rea
   if (match === null) throw new Error(`cannot parse SSIM: ${raw}`);
   const distortion = Number(match[2]);
   if (!Number.isFinite(distortion)) throw new Error(`non-finite SSIM: ${raw}`);
-  return { distortion, ssim: 1 - distortion, raw };
+  return { distortion, ssim: 1 - 2 * distortion, raw };
 }
 
 const artifacts = resolve(PACKAGE, option('--artifacts', '.pstack/corpus-census/parity-reps'));
@@ -67,8 +67,8 @@ for (const slug of readdirSync(artifacts).sort()) {
     currentVsReference: currentVsReference.ssim,
     delta: currentVsOriginal.ssim - referenceVsOriginal.ssim,
     pass: currentVsOriginal.ssim >= referenceVsOriginal.ssim - epsilon,
-    referencePng: join('..', 'corpus-noise-floor', slug, 'reference.png'),
-    originalPng: referencePng,
+    referencePng: join(PACKAGE, '.pstack', 'corpus-noise-floor', slug, 'reference.png'),
+    originalPng: originalPng,
     currentPng,
   });
 }
@@ -76,7 +76,7 @@ if (samples.length === 0) throw new Error(`no complete samples under ${artifacts
 
 const report = {
   schema: SCHEMA,
-  method: 'Both images are compared at the reference canvas size. referenceVsOriginal is the reference HTML against the webp ground truth. currentVsOriginal is this library against the same webp. pass means current is within epsilon of the reference reconstruction.',
+  method: 'Both images are compared at the reference canvas size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion. referenceVsOriginal is the reference HTML against the webp ground truth. currentVsOriginal is this library against the same webp. pass means current is within epsilon of the reference reconstruction.',
   epsilon,
   count: samples.length,
   passing: samples.filter((sample) => sample.pass).length,

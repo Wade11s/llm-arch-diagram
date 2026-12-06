@@ -2,7 +2,7 @@
   "schema": "llm-arch-diagram.corpus-noise-floor/1",
   "corpus": "/Users/hwj/Desktop/SI/llm-arch-reproduction",
   "count": 132,
-  "method": "Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick SSIM reports normalized distortion; ssim is 1 minus that value, so higher is better.",
+  "method": "Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion and higher is better.",
   "rows": [
     {
       "slug": "antares-1b",
@@ -21,7 +21,7 @@
       "raw": "3860.57 (0.0589086)",
       "distortion": 3860.57,
       "normalizedDistortion": 0.0589086,
-      "ssim": 0.9410914
+      "ssim": 0.8821828
     },
     {
       "slug": "arcee-ai-trinity-large-400b",
@@ -40,7 +40,7 @@
       "raw": "7576.04 (0.115603)",
       "distortion": 7576.04,
       "normalizedDistortion": 0.115603,
-      "ssim": 0.884397
+      "ssim": 0.768794
     },
     {
       "slug": "btl-3-27b",
@@ -59,7 +59,7 @@
       "raw": "6843.07 (0.104418)",
       "distortion": 6843.07,
       "normalizedDistortion": 0.104418,
-      "ssim": 0.895582
+      "ssim": 0.791164
     },
     {
       "slug": "command-a-218b-a25b",
@@ -78,7 +78,7 @@
       "raw": "6977.62 (0.106472)",
       "distortion": 6977.62,
       "normalizedDistortion": 0.106472,
-      "ssim": 0.893528
+      "ssim": 0.787056
     },
     {
       "slug": "datology-xl-30b-a3b",
@@ -97,7 +97,7 @@
       "raw": "4924.54 (0.0751437)",
       "distortion": 4924.54,
       "normalizedDistortion": 0.0751437,
-      "ssim": 0.9248563
+      "ssim": 0.8497126
     },
     {
       "slug": "deepseek-r1",
@@ -116,7 +116,7 @@
       "raw": "7763.4 (0.118462)",
       "distortion": 7763.4,
       "normalizedDistortion": 0.118462,
-      "ssim": 0.881538
+      "ssim": 0.763076
     },
     {
       "slug": "deepseek-v3",
@@ -135,7 +135,7 @@
       "raw": "7368.65 (0.112438)",
       "distortion": 7368.65,
       "normalizedDistortion": 0.112438,
-      "ssim": 0.887562
+      "ssim": 0.775124
     },
     {
       "slug": "deepseek-v3-2",
@@ -154,7 +154,7 @@
       "raw": "7044.01 (0.107485)",
       "distortion": 7044.01,
       "normalizedDistortion": 0.107485,
-      "ssim": 0.892515
+      "ssim": 0.78503
     },
     {
       "slug": "deepseek-v4-1-flash",
@@ -173,7 +173,7 @@
       "raw": "9991.63 (0.152462)",
       "distortion": 9991.63,
       "normalizedDistortion": 0.152462,
-      "ssim": 0.847538
+      "ssim": 0.695076
     },
     {
       "slug": "deepseek-v4-flash",
@@ -192,7 +192,7 @@
       "raw": "8312.84 (0.126846)",
       "distortion": 8312.84,
       "normalizedDistortion": 0.126846,
-      "ssim": 0.873154
+      "ssim": 0.746308
     },
     {
       "slug": "deepseek-v4-pro",
@@ -211,7 +211,7 @@
       "raw": "8655.79 (0.132079)",
       "distortion": 8655.79,
       "normalizedDistortion": 0.132079,
-      "ssim": 0.8679209999999999
+      "ssim": 0.735842
     },
     {
       "slug": "domyn-edge-3-93b",
@@ -230,7 +230,7 @@
       "raw": "5656.69 (0.0863156)",
       "distortion": 5656.69,
       "normalizedDistortion": 0.0863156,
-      "ssim": 0.9136844
+      "ssim": 0.8273688
     },
     {
       "slug": "dory1-0-4b",
@@ -249,7 +249,7 @@
       "raw": "7362.67 (0.112347)",
       "distortion": 7362.67,
       "normalizedDistortion": 0.112347,
-      "ssim": 0.887653
+      "ssim": 0.775306
     },
     {
       "slug": "ember-1",
@@ -268,7 +268,7 @@
       "raw": "8805.41 (0.134362)",
       "distortion": 8805.41,
       "normalizedDistortion": 0.134362,
-      "ssim": 0.865638
+      "ssim": 0.731276
     },
     {
       "slug": "ernie-5-5-flash-base",
@@ -287,7 +287,7 @@
       "raw": "8801.28 (0.134299)",
       "distortion": 8801.28,
       "normalizedDistortion": 0.134299,
-      "ssim": 0.865701
+      "ssim": 0.731402
     },
     {
       "slug": "gemma-3-270m",
@@ -306,7 +306,7 @@
       "raw": "5064.5 (0.0772793)",
       "distortion": 5064.5,
       "normalizedDistortion": 0.0772793,
-      "ssim": 0.9227207
+      "ssim": 0.8454414
     },
     {
       "slug": "gemma-3-27b",
@@ -325,7 +325,7 @@
       "raw": "5187.78 (0.0791605)",
       "distortion": 5187.78,
       "normalizedDistortion": 0.0791605,
-      "ssim": 0.9208395
+      "ssim": 0.8416790000000001
     },
     {
       "slug": "gemma-4-12b",
@@ -344,7 +344,7 @@
       "raw": "5730.16 (0.0874367)",
       "distortion": 5730.16,
       "normalizedDistortion": 0.0874367,
-      "ssim": 0.9125633
+      "ssim": 0.8251265999999999
     },
     {
       "slug": "gemma-4-26b-a4b",
@@ -363,7 +363,7 @@
       "raw": "6689.2 (0.102071)",
       "distortion": 6689.2,
       "normalizedDistortion": 0.102071,
-      "ssim": 0.897929
+      "ssim": 0.795858
     },
     {
       "slug": "gemma-4-31b",
@@ -382,7 +382,7 @@
       "raw": "6592.51 (0.100595)",
       "distortion": 6592.51,
       "normalizedDistortion": 0.100595,
-      "ssim": 0.899405
+      "ssim": 0.79881
     },
     {
       "slug": "gemma-4-e2b",
@@ -401,7 +401,7 @@
       "raw": "6234.61 (0.095134)",
       "distortion": 6234.61,
       "normalizedDistortion": 0.095134,
-      "ssim": 0.904866
+      "ssim": 0.809732
     },
     {
       "slug": "gemma-4-e4b",
@@ -420,7 +420,7 @@
       "raw": "5746.32 (0.0876833)",
       "distortion": 5746.32,
       "normalizedDistortion": 0.0876833,
-      "ssim": 0.9123167
+      "ssim": 0.8246334
     },
     {
       "slug": "glm-4-5-355b",
@@ -439,7 +439,7 @@
       "raw": "7296.49 (0.111337)",
       "distortion": 7296.49,
       "normalizedDistortion": 0.111337,
-      "ssim": 0.888663
+      "ssim": 0.777326
     },
     {
       "slug": "glm-4-5-air",
@@ -458,7 +458,7 @@
       "raw": "7223.7 (0.110227)",
       "distortion": 7223.7,
       "normalizedDistortion": 0.110227,
-      "ssim": 0.889773
+      "ssim": 0.779546
     },
     {
       "slug": "glm-4-7-355b",
@@ -477,7 +477,7 @@
       "raw": "7600.45 (0.115975)",
       "distortion": 7600.45,
       "normalizedDistortion": 0.115975,
-      "ssim": 0.8840250000000001
+      "ssim": 0.76805
     },
     {
       "slug": "glm-5-1",
@@ -496,7 +496,7 @@
       "raw": "7272.28 (0.110968)",
       "distortion": 7272.28,
       "normalizedDistortion": 0.110968,
-      "ssim": 0.889032
+      "ssim": 0.778064
     },
     {
       "slug": "glm-5-2",
@@ -515,7 +515,7 @@
       "raw": "7058 (0.107698)",
       "distortion": 7058,
       "normalizedDistortion": 0.107698,
-      "ssim": 0.892302
+      "ssim": 0.784604
     },
     {
       "slug": "glm-5-3-flash",
@@ -534,7 +534,7 @@
       "raw": "8092.45 (0.123483)",
       "distortion": 8092.45,
       "normalizedDistortion": 0.123483,
-      "ssim": 0.876517
+      "ssim": 0.753034
     },
     {
       "slug": "glm-5-4",
@@ -553,7 +553,7 @@
       "raw": "8558.05 (0.130587)",
       "distortion": 8558.05,
       "normalizedDistortion": 0.130587,
-      "ssim": 0.869413
+      "ssim": 0.738826
     },
     {
       "slug": "glm-5-744b",
@@ -572,7 +572,7 @@
       "raw": "6945.07 (0.105975)",
       "distortion": 6945.07,
       "normalizedDistortion": 0.105975,
-      "ssim": 0.894025
+      "ssim": 0.78805
     },
     {
       "slug": "gpt-2-xl-1-5b",
@@ -591,7 +591,7 @@
       "raw": "5697.95 (0.0869451)",
       "distortion": 5697.95,
       "normalizedDistortion": 0.0869451,
-      "ssim": 0.9130549
+      "ssim": 0.8261098
     },
     {
       "slug": "gpt-oss-120b",
@@ -610,7 +610,7 @@
       "raw": "6244.78 (0.0952893)",
       "distortion": 6244.78,
       "normalizedDistortion": 0.0952893,
-      "ssim": 0.9047107
+      "ssim": 0.8094214
     },
     {
       "slug": "gpt-oss-20b",
@@ -629,7 +629,7 @@
       "raw": "6147.96 (0.0938119)",
       "distortion": 6147.96,
       "normalizedDistortion": 0.0938119,
-      "ssim": 0.9061881
+      "ssim": 0.8123762
     },
     {
       "slug": "granite-4-1-30b",
@@ -648,7 +648,7 @@
       "raw": "4618.29 (0.0704706)",
       "distortion": 4618.29,
       "normalizedDistortion": 0.0704706,
-      "ssim": 0.9295294000000001
+      "ssim": 0.8590588
     },
     {
       "slug": "grok-2-5-270b",
@@ -667,7 +667,7 @@
       "raw": "6687.6 (0.102046)",
       "distortion": 6687.6,
       "normalizedDistortion": 0.102046,
-      "ssim": 0.897954
+      "ssim": 0.7959080000000001
     },
     {
       "slug": "inkling",
@@ -686,7 +686,7 @@
       "raw": "8048.42 (0.122811)",
       "distortion": 8048.42,
       "normalizedDistortion": 0.122811,
-      "ssim": 0.877189
+      "ssim": 0.754378
     },
     {
       "slug": "inkling-2-mini",
@@ -705,7 +705,7 @@
       "raw": "9537.92 (0.145539)",
       "distortion": 9537.92,
       "normalizedDistortion": 0.145539,
-      "ssim": 0.854461
+      "ssim": 0.708922
     },
     {
       "slug": "inkling-2-small",
@@ -724,7 +724,7 @@
       "raw": "8630.18 (0.131688)",
       "distortion": 8630.18,
       "normalizedDistortion": 0.131688,
-      "ssim": 0.868312
+      "ssim": 0.736624
     },
     {
       "slug": "instella-moe-16b-a3b",
@@ -743,7 +743,7 @@
       "raw": "7899.92 (0.120545)",
       "distortion": 7899.92,
       "normalizedDistortion": 0.120545,
-      "ssim": 0.879455
+      "ssim": 0.75891
     },
     {
       "slug": "intellect-3",
@@ -762,7 +762,7 @@
       "raw": "7633.39 (0.116478)",
       "distortion": 7633.39,
       "normalizedDistortion": 0.116478,
-      "ssim": 0.883522
+      "ssim": 0.7670440000000001
     },
     {
       "slug": "jetbrains-mellum2-thinking-12b-a2-5b",
@@ -781,7 +781,7 @@
       "raw": "5566.91 (0.0849456)",
       "distortion": 5566.91,
       "normalizedDistortion": 0.0849456,
-      "ssim": 0.9150544
+      "ssim": 0.8301088
     },
     {
       "slug": "kimi-k2",
@@ -800,7 +800,7 @@
       "raw": "7031.53 (0.107294)",
       "distortion": 7031.53,
       "normalizedDistortion": 0.107294,
-      "ssim": 0.892706
+      "ssim": 0.785412
     },
     {
       "slug": "kimi-k2-5",
@@ -819,7 +819,7 @@
       "raw": "7456.06 (0.113772)",
       "distortion": 7456.06,
       "normalizedDistortion": 0.113772,
-      "ssim": 0.886228
+      "ssim": 0.772456
     },
     {
       "slug": "kimi-k2-6",
@@ -838,7 +838,7 @@
       "raw": "6664.13 (0.101688)",
       "distortion": 6664.13,
       "normalizedDistortion": 0.101688,
-      "ssim": 0.898312
+      "ssim": 0.796624
     },
     {
       "slug": "kimi-k2-7-code",
@@ -857,7 +857,7 @@
       "raw": "6931.28 (0.105765)",
       "distortion": 6931.28,
       "normalizedDistortion": 0.105765,
-      "ssim": 0.894235
+      "ssim": 0.78847
     },
     {
       "slug": "kimi-k3",
@@ -876,7 +876,7 @@
       "raw": "8522.68 (0.130048)",
       "distortion": 8522.68,
       "normalizedDistortion": 0.130048,
-      "ssim": 0.8699520000000001
+      "ssim": 0.739904
     },
     {
       "slug": "kimi-k3-1-pro",
@@ -895,7 +895,7 @@
       "raw": "8744.56 (0.133433)",
       "distortion": 8744.56,
       "normalizedDistortion": 0.133433,
-      "ssim": 0.866567
+      "ssim": 0.733134
     },
     {
       "slug": "kimi-linear-48b-a3b",
@@ -914,7 +914,7 @@
       "raw": "7058.13 (0.1077)",
       "distortion": 7058.13,
       "normalizedDistortion": 0.1077,
-      "ssim": 0.8923
+      "ssim": 0.7846
     },
     {
       "slug": "kolibri-1-78b",
@@ -933,7 +933,7 @@
       "raw": "7720.84 (0.117812)",
       "distortion": 7720.84,
       "normalizedDistortion": 0.117812,
-      "ssim": 0.882188
+      "ssim": 0.7643759999999999
     },
     {
       "slug": "laguna-s-2-1",
@@ -952,7 +952,7 @@
       "raw": "7056.37 (0.107673)",
       "distortion": 7056.37,
       "normalizedDistortion": 0.107673,
-      "ssim": 0.892327
+      "ssim": 0.784654
     },
     {
       "slug": "laguna-xs-2",
@@ -971,7 +971,7 @@
       "raw": "7378.61 (0.11259)",
       "distortion": 7378.61,
       "normalizedDistortion": 0.11259,
-      "ssim": 0.88741
+      "ssim": 0.7748200000000001
     },
     {
       "slug": "laguna-xs-2-1",
@@ -990,7 +990,7 @@
       "raw": "8452.58 (0.128978)",
       "distortion": 8452.58,
       "normalizedDistortion": 0.128978,
-      "ssim": 0.871022
+      "ssim": 0.7420439999999999
     },
     {
       "slug": "lfm2-5-1-2b",
@@ -1009,7 +1009,7 @@
       "raw": "6512.32 (0.0993716)",
       "distortion": 6512.32,
       "normalizedDistortion": 0.0993716,
-      "ssim": 0.9006284
+      "ssim": 0.8012568
     },
     {
       "slug": "lfm2-5-350m",
@@ -1028,7 +1028,7 @@
       "raw": "5123.58 (0.0781809)",
       "distortion": 5123.58,
       "normalizedDistortion": 0.0781809,
-      "ssim": 0.9218191
+      "ssim": 0.8436382
     },
     {
       "slug": "lfm2-5-8b-a1b",
@@ -1047,7 +1047,7 @@
       "raw": "5912.34 (0.0902165)",
       "distortion": 5912.34,
       "normalizedDistortion": 0.0902165,
-      "ssim": 0.9097835
+      "ssim": 0.8195669999999999
     },
     {
       "slug": "lfm3-1-7b",
@@ -1066,7 +1066,7 @@
       "raw": "6004.33 (0.0916201)",
       "distortion": 6004.33,
       "normalizedDistortion": 0.0916201,
-      "ssim": 0.9083799
+      "ssim": 0.8167598
     },
     {
       "slug": "ling-2-5-1t",
@@ -1085,7 +1085,7 @@
       "raw": "7567.65 (0.115475)",
       "distortion": 7567.65,
       "normalizedDistortion": 0.115475,
-      "ssim": 0.884525
+      "ssim": 0.76905
     },
     {
       "slug": "ling-2-6-1t",
@@ -1104,7 +1104,7 @@
       "raw": "7615.8 (0.11621)",
       "distortion": 7615.8,
       "normalizedDistortion": 0.11621,
-      "ssim": 0.88379
+      "ssim": 0.76758
     },
     {
       "slug": "ling-3-0-flash",
@@ -1123,7 +1123,7 @@
       "raw": "8023.02 (0.122423)",
       "distortion": 8023.02,
       "normalizedDistortion": 0.122423,
-      "ssim": 0.877577
+      "ssim": 0.755154
     },
     {
       "slug": "ling-3-1-flash",
@@ -1142,7 +1142,7 @@
       "raw": "8285.67 (0.126431)",
       "distortion": 8285.67,
       "normalizedDistortion": 0.126431,
-      "ssim": 0.873569
+      "ssim": 0.7471380000000001
     },
     {
       "slug": "llama-3-2-1b",
@@ -1161,7 +1161,7 @@
       "raw": "4847.36 (0.073966)",
       "distortion": 4847.36,
       "normalizedDistortion": 0.073966,
-      "ssim": 0.926034
+      "ssim": 0.852068
     },
     {
       "slug": "llama-3-2-3b",
@@ -1180,7 +1180,7 @@
       "raw": "4145.17 (0.0632512)",
       "distortion": 4145.17,
       "normalizedDistortion": 0.0632512,
-      "ssim": 0.9367488
+      "ssim": 0.8734976
     },
     {
       "slug": "llama-3-8b",
@@ -1199,7 +1199,7 @@
       "raw": "4477.28 (0.0683189)",
       "distortion": 4477.28,
       "normalizedDistortion": 0.0683189,
-      "ssim": 0.9316811
+      "ssim": 0.8633622
     },
     {
       "slug": "llama-4-maverick",
@@ -1218,7 +1218,7 @@
       "raw": "6401.07 (0.0976741)",
       "distortion": 6401.07,
       "normalizedDistortion": 0.0976741,
-      "ssim": 0.9023259
+      "ssim": 0.8046518
     },
     {
       "slug": "longcat-2-5-1-6t-a48b",
@@ -1237,7 +1237,7 @@
       "raw": "7015.33 (0.107047)",
       "distortion": 7015.33,
       "normalizedDistortion": 0.107047,
-      "ssim": 0.892953
+      "ssim": 0.785906
     },
     {
       "slug": "longcat-flash-lite-68-5b-a3b",
@@ -1256,7 +1256,7 @@
       "raw": "7086.95 (0.10814)",
       "distortion": 7086.95,
       "normalizedDistortion": 0.10814,
-      "ssim": 0.89186
+      "ssim": 0.78372
     },
     {
       "slug": "marin-mochi-535b-a23b",
@@ -1275,7 +1275,7 @@
       "raw": "8809.74 (0.134428)",
       "distortion": 8809.74,
       "normalizedDistortion": 0.134428,
-      "ssim": 0.865572
+      "ssim": 0.731144
     },
     {
       "slug": "minimax-m2-230b",
@@ -1294,7 +1294,7 @@
       "raw": "7038.76 (0.107405)",
       "distortion": 7038.76,
       "normalizedDistortion": 0.107405,
-      "ssim": 0.892595
+      "ssim": 0.78519
     },
     {
       "slug": "minimax-m2-5-230b",
@@ -1313,7 +1313,7 @@
       "raw": "6694.96 (0.102159)",
       "distortion": 6694.96,
       "normalizedDistortion": 0.102159,
-      "ssim": 0.897841
+      "ssim": 0.795682
     },
     {
       "slug": "minimax-m2-7-230b",
@@ -1332,7 +1332,7 @@
       "raw": "7219.51 (0.110163)",
       "distortion": 7219.51,
       "normalizedDistortion": 0.110163,
-      "ssim": 0.889837
+      "ssim": 0.779674
     },
     {
       "slug": "minimax-m3-1-flash-428b",
@@ -1351,7 +1351,7 @@
       "raw": "7473.8 (0.114043)",
       "distortion": 7473.8,
       "normalizedDistortion": 0.114043,
-      "ssim": 0.885957
+      "ssim": 0.771914
     },
     {
       "slug": "minimax-m3-428b",
@@ -1370,7 +1370,7 @@
       "raw": "6089.81 (0.0929245)",
       "distortion": 6089.81,
       "normalizedDistortion": 0.0929245,
-      "ssim": 0.9070755
+      "ssim": 0.8141510000000001
     },
     {
       "slug": "mistral-large-3",
@@ -1389,7 +1389,7 @@
       "raw": "7262.4 (0.110817)",
       "distortion": 7262.4,
       "normalizedDistortion": 0.110817,
-      "ssim": 0.8891830000000001
+      "ssim": 0.778366
     },
     {
       "slug": "mistral-large-4",
@@ -1408,7 +1408,7 @@
       "raw": "6536.51 (0.0997407)",
       "distortion": 6536.51,
       "normalizedDistortion": 0.0997407,
-      "ssim": 0.9002593
+      "ssim": 0.8005186
     },
     {
       "slug": "mistral-small-3-1-24b",
@@ -1427,7 +1427,7 @@
       "raw": "4550.8 (0.0694408)",
       "distortion": 4550.8,
       "normalizedDistortion": 0.0694408,
-      "ssim": 0.9305592
+      "ssim": 0.8611184000000001
     },
     {
       "slug": "mistral-small-4",
@@ -1446,7 +1446,7 @@
       "raw": "6885.84 (0.105071)",
       "distortion": 6885.84,
       "normalizedDistortion": 0.105071,
-      "ssim": 0.894929
+      "ssim": 0.789858
     },
     {
       "slug": "motif-3-beta",
@@ -1465,7 +1465,7 @@
       "raw": "7741.92 (0.118134)",
       "distortion": 7741.92,
       "normalizedDistortion": 0.118134,
-      "ssim": 0.881866
+      "ssim": 0.763732
     },
     {
       "slug": "muse-glimmer-30b",
@@ -1484,7 +1484,7 @@
       "raw": "6188.58 (0.0944317)",
       "distortion": 6188.58,
       "normalizedDistortion": 0.0944317,
-      "ssim": 0.9055683
+      "ssim": 0.8111366
     },
     {
       "slug": "muse-spark-open-816b-a42b",
@@ -1503,7 +1503,7 @@
       "raw": "8126.41 (0.124001)",
       "distortion": 8126.41,
       "normalizedDistortion": 0.124001,
-      "ssim": 0.875999
+      "ssim": 0.7519979999999999
     },
     {
       "slug": "naive-n0-5-flash-309b",
@@ -1522,7 +1522,7 @@
       "raw": "6896.26 (0.10523)",
       "distortion": 6896.26,
       "normalizedDistortion": 0.10523,
-      "ssim": 0.89477
+      "ssim": 0.78954
     },
     {
       "slug": "nanbeige-4-1-3b",
@@ -1541,7 +1541,7 @@
       "raw": "5124.11 (0.0781889)",
       "distortion": 5124.11,
       "normalizedDistortion": 0.0781889,
-      "ssim": 0.9218111
+      "ssim": 0.8436222
     },
     {
       "slug": "nanbeige-4-2-3b",
@@ -1560,7 +1560,7 @@
       "raw": "5028.09 (0.0767237)",
       "distortion": 5028.09,
       "normalizedDistortion": 0.0767237,
-      "ssim": 0.9232762999999999
+      "ssim": 0.8465526
     },
     {
       "slug": "nanbeige-4-3-33b",
@@ -1579,7 +1579,7 @@
       "raw": "5717.18 (0.0872386)",
       "distortion": 5717.18,
       "normalizedDistortion": 0.0872386,
-      "ssim": 0.9127614
+      "ssim": 0.8255228
     },
     {
       "slug": "nemotron-3-5-lightning-30b-a3b",
@@ -1598,7 +1598,7 @@
       "raw": "6503.22 (0.0992328)",
       "distortion": 6503.22,
       "normalizedDistortion": 0.0992328,
-      "ssim": 0.9007672
+      "ssim": 0.8015344
     },
     {
       "slug": "nemotron-3-5-super-vl-120b-a12b",
@@ -1617,7 +1617,7 @@
       "raw": "7211 (0.110033)",
       "distortion": 7211,
       "normalizedDistortion": 0.110033,
-      "ssim": 0.889967
+      "ssim": 0.779934
     },
     {
       "slug": "nemotron-3-nano-30b-a3b",
@@ -1636,7 +1636,7 @@
       "raw": "7747.69 (0.118222)",
       "distortion": 7747.69,
       "normalizedDistortion": 0.118222,
-      "ssim": 0.881778
+      "ssim": 0.763556
     },
     {
       "slug": "nemotron-3-nano-4b",
@@ -1655,7 +1655,7 @@
       "raw": "8668.79 (0.132277)",
       "distortion": 8668.79,
       "normalizedDistortion": 0.132277,
-      "ssim": 0.867723
+      "ssim": 0.735446
     },
     {
       "slug": "nemotron-3-super-120b-a12b",
@@ -1674,7 +1674,7 @@
       "raw": "8348.98 (0.127397)",
       "distortion": 8348.98,
       "normalizedDistortion": 0.127397,
-      "ssim": 0.872603
+      "ssim": 0.745206
     },
     {
       "slug": "nemotron-3-ultra-550b-a55b",
@@ -1693,7 +1693,7 @@
       "raw": "7246.56 (0.110575)",
       "distortion": 7246.56,
       "normalizedDistortion": 0.110575,
-      "ssim": 0.889425
+      "ssim": 0.77885
     },
     {
       "slug": "north-mini-code-30b-a3b",
@@ -1712,7 +1712,7 @@
       "raw": "7609.45 (0.116113)",
       "distortion": 7609.45,
       "normalizedDistortion": 0.116113,
-      "ssim": 0.883887
+      "ssim": 0.767774
     },
     {
       "slug": "nous-research-arete-27b",
@@ -1731,7 +1731,7 @@
       "raw": "6543.27 (0.0998439)",
       "distortion": 6543.27,
       "normalizedDistortion": 0.0998439,
-      "ssim": 0.9001561
+      "ssim": 0.8003122
     },
     {
       "slug": "olala-v1-0-mini-7a1b",
@@ -1750,7 +1750,7 @@
       "raw": "6239.32 (0.0952059)",
       "distortion": 6239.32,
       "normalizedDistortion": 0.0952059,
-      "ssim": 0.9047941
+      "ssim": 0.8095882
     },
     {
       "slug": "olmo-2-7b",
@@ -1769,7 +1769,7 @@
       "raw": "4101.23 (0.0625808)",
       "distortion": 4101.23,
       "normalizedDistortion": 0.0625808,
-      "ssim": 0.9374192
+      "ssim": 0.8748384
     },
     {
       "slug": "olmo-3-32b",
@@ -1788,7 +1788,7 @@
       "raw": "5756.57 (0.0878397)",
       "distortion": 5756.57,
       "normalizedDistortion": 0.0878397,
-      "ssim": 0.9121603
+      "ssim": 0.8243206
     },
     {
       "slug": "olmo-3-7b",
@@ -1807,7 +1807,7 @@
       "raw": "6051.26 (0.0923363)",
       "distortion": 6051.26,
       "normalizedDistortion": 0.0923363,
-      "ssim": 0.9076637
+      "ssim": 0.8153274
     },
     {
       "slug": "ornith-1-5-35b-a3b",
@@ -1826,7 +1826,7 @@
       "raw": "7474.83 (0.114059)",
       "distortion": 7474.83,
       "normalizedDistortion": 0.114059,
-      "ssim": 0.885941
+      "ssim": 0.771882
     },
     {
       "slug": "ouro-thinking-2-6b",
@@ -1845,7 +1845,7 @@
       "raw": "6574.78 (0.100325)",
       "distortion": 6574.78,
       "normalizedDistortion": 0.100325,
-      "ssim": 0.899675
+      "ssim": 0.79935
     },
     {
       "slug": "phi-4",
@@ -1864,7 +1864,7 @@
       "raw": "4541.53 (0.0692993)",
       "distortion": 4541.53,
       "normalizedDistortion": 0.0692993,
-      "ssim": 0.9307007
+      "ssim": 0.8614014
     },
     {
       "slug": "qwen3-0-6b",
@@ -1883,7 +1883,7 @@
       "raw": "4693.27 (0.0716147)",
       "distortion": 4693.27,
       "normalizedDistortion": 0.0716147,
-      "ssim": 0.9283853
+      "ssim": 0.8567705999999999
     },
     {
       "slug": "qwen3-235b-a22b",
@@ -1902,7 +1902,7 @@
       "raw": "6542.27 (0.0998286)",
       "distortion": 6542.27,
       "normalizedDistortion": 0.0998286,
-      "ssim": 0.9001714
+      "ssim": 0.8003428
     },
     {
       "slug": "qwen3-30b-a3b",
@@ -1921,7 +1921,7 @@
       "raw": "5441.38 (0.0830301)",
       "distortion": 5441.38,
       "normalizedDistortion": 0.0830301,
-      "ssim": 0.9169699
+      "ssim": 0.8339398
     },
     {
       "slug": "qwen3-32b",
@@ -1940,7 +1940,7 @@
       "raw": "5020.73 (0.0766115)",
       "distortion": 5020.73,
       "normalizedDistortion": 0.0766115,
-      "ssim": 0.9233885
+      "ssim": 0.846777
     },
     {
       "slug": "qwen3-4b",
@@ -1959,7 +1959,7 @@
       "raw": "5627.18 (0.0858652)",
       "distortion": 5627.18,
       "normalizedDistortion": 0.0858652,
-      "ssim": 0.9141348
+      "ssim": 0.8282696
     },
     {
       "slug": "qwen3-5-397b",
@@ -1978,7 +1978,7 @@
       "raw": "7429.86 (0.113372)",
       "distortion": 7429.86,
       "normalizedDistortion": 0.113372,
-      "ssim": 0.886628
+      "ssim": 0.7732559999999999
     },
     {
       "slug": "qwen3-6-27b",
@@ -1997,7 +1997,7 @@
       "raw": "7142.35 (0.108985)",
       "distortion": 7142.35,
       "normalizedDistortion": 0.108985,
-      "ssim": 0.891015
+      "ssim": 0.78203
     },
     {
       "slug": "qwen3-6-35b-a3b",
@@ -2016,7 +2016,7 @@
       "raw": "7473.87 (0.114044)",
       "distortion": 7473.87,
       "normalizedDistortion": 0.114044,
-      "ssim": 0.885956
+      "ssim": 0.7719119999999999
     },
     {
       "slug": "qwen3-8-27b",
@@ -2035,7 +2035,7 @@
       "raw": "6950.86 (0.106063)",
       "distortion": 6950.86,
       "normalizedDistortion": 0.106063,
-      "ssim": 0.893937
+      "ssim": 0.787874
     },
     {
       "slug": "qwen3-8-flash-next-125b-a6b",
@@ -2054,7 +2054,7 @@
       "raw": "7914.89 (0.120774)",
       "distortion": 7914.89,
       "normalizedDistortion": 0.120774,
-      "ssim": 0.879226
+      "ssim": 0.758452
     },
     {
       "slug": "qwen3-8b",
@@ -2073,7 +2073,7 @@
       "raw": "5423.47 (0.0827568)",
       "distortion": 5423.47,
       "normalizedDistortion": 0.0827568,
-      "ssim": 0.9172432
+      "ssim": 0.8344864
     },
     {
       "slug": "qwen3-coder-flash-30b-a3b",
@@ -2092,7 +2092,7 @@
       "raw": "6454.24 (0.0984854)",
       "distortion": 6454.24,
       "normalizedDistortion": 0.0984854,
-      "ssim": 0.9015146
+      "ssim": 0.8030292
     },
     {
       "slug": "qwen3-next-80b-a3b",
@@ -2111,7 +2111,7 @@
       "raw": "6967.77 (0.106321)",
       "distortion": 6967.77,
       "normalizedDistortion": 0.106321,
-      "ssim": 0.893679
+      "ssim": 0.787358
     },
     {
       "slug": "recursive-flint-40b-a2-5b",
@@ -2130,7 +2130,7 @@
       "raw": "7502.66 (0.114483)",
       "distortion": 7502.66,
       "normalizedDistortion": 0.114483,
-      "ssim": 0.885517
+      "ssim": 0.771034
     },
     {
       "slug": "reflection-beam-501b",
@@ -2149,7 +2149,7 @@
       "raw": "8043.02 (0.122729)",
       "distortion": 8043.02,
       "normalizedDistortion": 0.122729,
-      "ssim": 0.877271
+      "ssim": 0.754542
     },
     {
       "slug": "sarvam-105b",
@@ -2168,7 +2168,7 @@
       "raw": "7257.78 (0.110747)",
       "distortion": 7257.78,
       "normalizedDistortion": 0.110747,
-      "ssim": 0.889253
+      "ssim": 0.778506
     },
     {
       "slug": "sarvam-30b",
@@ -2187,7 +2187,7 @@
       "raw": "6762.23 (0.103185)",
       "distortion": 6762.23,
       "normalizedDistortion": 0.103185,
-      "ssim": 0.896815
+      "ssim": 0.7936300000000001
     },
     {
       "slug": "smollm3-3b",
@@ -2206,7 +2206,7 @@
       "raw": "4041.83 (0.0616744)",
       "distortion": 4041.83,
       "normalizedDistortion": 0.0616744,
-      "ssim": 0.9383256
+      "ssim": 0.8766512
     },
     {
       "slug": "solar-open-2",
@@ -2225,7 +2225,7 @@
       "raw": "6685.96 (0.102021)",
       "distortion": 6685.96,
       "normalizedDistortion": 0.102021,
-      "ssim": 0.897979
+      "ssim": 0.7959579999999999
     },
     {
       "slug": "soofi-s-30b-a3b",
@@ -2244,7 +2244,7 @@
       "raw": "7888.92 (0.120377)",
       "distortion": 7888.92,
       "normalizedDistortion": 0.120377,
-      "ssim": 0.879623
+      "ssim": 0.759246
     },
     {
       "slug": "step-3-5-flash-196b",
@@ -2263,7 +2263,7 @@
       "raw": "8551.09 (0.130481)",
       "distortion": 8551.09,
       "normalizedDistortion": 0.130481,
-      "ssim": 0.8695189999999999
+      "ssim": 0.739038
     },
     {
       "slug": "step-5-preview-600b",
@@ -2282,7 +2282,7 @@
       "raw": "7223.36 (0.110221)",
       "distortion": 7223.36,
       "normalizedDistortion": 0.110221,
-      "ssim": 0.889779
+      "ssim": 0.779558
     },
     {
       "slug": "tencent-hy3-preview-295b-a21b",
@@ -2301,7 +2301,7 @@
       "raw": "7407.38 (0.113029)",
       "distortion": 7407.38,
       "normalizedDistortion": 0.113029,
-      "ssim": 0.886971
+      "ssim": 0.773942
     },
     {
       "slug": "tencent-hy4-770b-a49b",
@@ -2320,7 +2320,7 @@
       "raw": "9431.88 (0.143921)",
       "distortion": 9431.88,
       "normalizedDistortion": 0.143921,
-      "ssim": 0.856079
+      "ssim": 0.7121580000000001
     },
     {
       "slug": "tencent-hy4-preview-770b-a49b",
@@ -2339,7 +2339,7 @@
       "raw": "8914.74 (0.13603)",
       "distortion": 8914.74,
       "normalizedDistortion": 0.13603,
-      "ssim": 0.86397
+      "ssim": 0.72794
     },
     {
       "slug": "tiny-aya-3-35b",
@@ -2358,7 +2358,7 @@
       "raw": "5154.06 (0.078646)",
       "distortion": 5154.06,
       "normalizedDistortion": 0.078646,
-      "ssim": 0.921354
+      "ssim": 0.842708
     },
     {
       "slug": "vibethinker-3b",
@@ -2377,7 +2377,7 @@
       "raw": "4898.91 (0.0747526)",
       "distortion": 4898.91,
       "normalizedDistortion": 0.0747526,
-      "ssim": 0.9252473999999999
+      "ssim": 0.8504948
     },
     {
       "slug": "xiaomi-mimo-v2-5-310b",
@@ -2396,7 +2396,7 @@
       "raw": "6824.71 (0.104138)",
       "distortion": 6824.71,
       "normalizedDistortion": 0.104138,
-      "ssim": 0.895862
+      "ssim": 0.791724
     },
     {
       "slug": "xiaomi-mimo-v2-5-pro-1-02t",
@@ -2415,7 +2415,7 @@
       "raw": "6736.92 (0.102799)",
       "distortion": 6736.92,
       "normalizedDistortion": 0.102799,
-      "ssim": 0.897201
+      "ssim": 0.794402
     },
     {
       "slug": "xiaomi-mimo-v2-6-flash-rl-309b",
@@ -2434,7 +2434,7 @@
       "raw": "6917.73 (0.105558)",
       "distortion": 6917.73,
       "normalizedDistortion": 0.105558,
-      "ssim": 0.894442
+      "ssim": 0.788884
     },
     {
       "slug": "xiaomi-mimo-v2-6-pro-rl-1-02t",
@@ -2453,7 +2453,7 @@
       "raw": "7281.94 (0.111115)",
       "distortion": 7281.94,
       "normalizedDistortion": 0.111115,
-      "ssim": 0.888885
+      "ssim": 0.77777
     },
     {
       "slug": "xiaomi-mimo-v2-flash-309b",
@@ -2472,7 +2472,7 @@
       "raw": "7130.21 (0.1088)",
       "distortion": 7130.21,
       "normalizedDistortion": 0.1088,
-      "ssim": 0.8912
+      "ssim": 0.7824
     },
     {
       "slug": "xlstm-7b",
@@ -2491,7 +2491,7 @@
       "raw": "6110.15 (0.0932349)",
       "distortion": 6110.15,
       "normalizedDistortion": 0.0932349,
-      "ssim": 0.9067651
+      "ssim": 0.8135302
     },
     {
       "slug": "zaya1-8b",
@@ -2510,17 +2510,17 @@
       "raw": "6976.86 (0.10646)",
       "distortion": 6976.86,
       "normalizedDistortion": 0.10646,
-      "ssim": 0.89354
+      "ssim": 0.78708
     }
   ],
   "summary": {
     "ssim": {
-      "min": 0.847538,
-      "p25": 0.8839905,
-      "median": 0.8932405,
-      "p75": 0.9068427,
-      "max": 0.9410914,
-      "mean": 0.8954050659090913
+      "min": 0.695076,
+      "p25": 0.767981,
+      "median": 0.786481,
+      "p75": 0.8136854,
+      "max": 0.8821828,
+      "mean": 0.7908101318181817
     },
     "distortion": {
       "min": 3860.57,

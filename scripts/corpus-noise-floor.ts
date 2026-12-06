@@ -90,7 +90,7 @@ function parseSsim(raw: string): { readonly distortion: number; readonly normali
   if (!Number.isFinite(distortion) || !Number.isFinite(normalizedDistortion)) {
     throw new Error(`non-finite SSIM output: ${raw}`);
   }
-  return { distortion, normalizedDistortion, ssim: 1 - normalizedDistortion };
+  return { distortion, normalizedDistortion, ssim: 1 - 2 * normalizedDistortion };
 }
 
 function quantile(sorted: readonly number[], fraction: number): number {
@@ -193,7 +193,7 @@ const report: NoiseFloor = {
   schema: SCHEMA,
   corpus,
   count: measured.length,
-  method: 'Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick SSIM reports normalized distortion; ssim is 1 minus that value, so higher is better.',
+  method: 'Reference HTML is rendered at its repro-canvas size. The WebP is resized to the same size. ImageMagick reports normalized SSIM distortion as (1 - SSIM) / 2, so ssim = 1 - 2 * distortion and higher is better.',
   rows: measured,
   summary: {
     ssim: summarize(measured.map((row) => row.ssim)),

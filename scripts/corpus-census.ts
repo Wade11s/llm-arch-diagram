@@ -933,7 +933,9 @@ if (slugs.length !== expected) throw new Error(`expected ${expected} reference H
 const measured = slugs.map((slug) => measureSlug(corpus, slug));
 const rows = measured.map((entry) => entry.row);
 const representatives = greedyRepresentatives(rows);
-const holdout = selectHoldout(rows, representatives, 5);
+const extraHoldout = option('--holdout-extra', '').split(',').filter(Boolean);
+const holdout = [...new Set([...selectHoldout(rows, representatives, 5), ...extraHoldout])]
+  .filter((slug) => rows.some((row) => row.slug === slug) && !representatives.includes(slug));
 const census: Census = {
   schema: SCHEMA,
   corpus,
