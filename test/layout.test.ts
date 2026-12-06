@@ -182,7 +182,7 @@ describe('containers', () => {
           stack({
             id: 'inner',
             tier: 'repeat',
-            repeat: { times: 32 },
+            repeat: { brace: true, label: [em('32'), ' ×'] },
             children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
           }),
         ],
@@ -204,7 +204,7 @@ describe('containers', () => {
       stack({
         id: 'inner',
         tier: 'repeat',
-        repeat: { times: 61 },
+        repeat: { brace: true, label: [em('61'), ' ×'] },
         children: [operation({ id: 'b', role: 'norm', label: ['B'] })],
       }),
     ]);
@@ -293,7 +293,7 @@ describe('residuals', () => {
       stack({
         id: 'blocks',
         tier: 'repeat',
-        repeat: { times: 2 },
+        repeat: { brace: true, label: [em('2'), ' ×'] },
         children: [
           residual({
             id: 'res',
@@ -329,7 +329,7 @@ describe('residuals', () => {
       stack({
         id: 'blocks',
         tier: 'repeat',
-        repeat: { times: 2 },
+        repeat: { brace: true, label: [em('2'), ' ×'] },
         children: [
           residual({
             id: 'res',
@@ -795,7 +795,7 @@ describe('determinism', () => {
             stack({
               id: 'blocks',
               tier: 'repeat',
-              repeat: { times: 12 },
+              repeat: { brace: true, label: [em('12'), ' ×'] },
               children: [
                 residual({
                   id: 'res',

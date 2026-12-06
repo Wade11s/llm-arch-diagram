@@ -46,7 +46,7 @@ A panel around a group of flow nodes. A repeated stack draws one body with a bra
 
 - `id`: `string` **(required)** - Stable node id.
 - `tier`: `'outer' | 'repeat'` **(required)** - The panel tier, `outer` for the grey panel and `repeat` for the document repeat colour.
-- `repeat`: `{times: number}` - Draw one body, a brace, and the count when times is an integer of at least 2.
+- `repeat`: `Repeat` - Draw the shared repeat decoration. `brace` draws the measured brace and `label` draws rich text at the count position. At least one is required. The label is not parsed, so a count of 1 or a prefix such as `×2` is legal.
 - `children`: `NonEmpty<FlowNode>` **(required)** - The nodes inside the panel.
 
 ## detail

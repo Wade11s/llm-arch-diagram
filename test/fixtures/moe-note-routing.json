@@ -31,7 +31,13 @@
           "id": "blocks",
           "tier": "repeat",
           "repeat": {
-            "times": 6
+            "brace": true,
+            "label": [
+              {
+                "em": "6"
+              },
+              " ×"
+            ]
           },
           "children": [
             {

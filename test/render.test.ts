@@ -369,7 +369,7 @@ describe('paint coverage', () => {
           stack({
             id: 'blocks',
             tier: 'repeat',
-            repeat: { times: 32 },
+            repeat: { brace: true, label: [em('32'), ' ×'] },
             children: [operation({ id: 'a', role: 'generic', label: ['A'] })],
           }),
         ],
@@ -464,7 +464,7 @@ describe('paint order and text semantics', () => {
         children: [stack({
           id: 'repeat',
           tier: 'repeat',
-          repeat: { times: 2 },
+          repeat: { brace: true, label: [em('2'), ' ×'] },
           children: [operation({ id: 'a', role: 'generic', label: ['A'] })],
         })],
       }),

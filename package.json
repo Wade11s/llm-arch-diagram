@@ -59,6 +59,11 @@
     "component:parity": "bun scripts/component-parity.mjs",
     "browser:contract": "bun scripts/contract-browser.ts",
     "corpus:untracked": "bun scripts/corpus-untracked.ts",
+    "corpus:census": "bun scripts/corpus-census.ts",
+    "corpus:noise": "bun scripts/corpus-noise-floor.ts",
+    "corpus:documents": "bun scripts/corpus-documents.ts",
+    "corpus:coverage": "bun scripts/corpus-coverage.ts",
+    "corpus:parity": "bun scripts/corpus-parity.ts",
     "check": "bun run typecheck && bun run docs:check && bun run text-width:check && bun run brace:check && bun run python:check && bun run corpus:untracked && bun test && bun run examples && bun run golden:check"
   },
   "devDependencies": {

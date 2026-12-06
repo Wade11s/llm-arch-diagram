@@ -12,6 +12,7 @@ import type {
   Operation,
   OperationRole,
   Palette,
+  Repeat,
   Residual,
   RichRun,
   RichText,
@@ -305,8 +306,12 @@ export interface StackInput {
   readonly id: string;
   /** The panel tier, `outer` for the grey panel and `repeat` for the document repeat colour. */
   readonly tier: StackTier;
-  /** Draw one body, a brace, and the count when times is an integer of at least 2. */
-  readonly repeat?: { readonly times: number };
+  /**
+   * Draw the shared repeat decoration. `brace` draws the measured brace and
+   * `label` draws rich text at the count position. At least one is required.
+   * The label is not parsed, so a count of 1 or a prefix such as `×2` is legal.
+   */
+  readonly repeat?: Repeat;
   /** The nodes inside the panel. */
   readonly children: NonEmpty<FlowNode>;
 }
@@ -325,16 +330,25 @@ export function stack(input: StackInput): Stack {
     'children',
   );
 
-  let repeat: { readonly times: number } | undefined;
+  let repeat: Repeat | undefined;
   if (input.repeat !== undefined) {
     if (!isRecord(input.repeat)) {
-      fail('repeat.invalid', 'repeat', 'repeat must be an object with a "times" count');
+      fail('repeat.invalid', 'repeat', 'repeat must be an object with a "brace" flag and/or a "label"');
     }
-    const times = readFiniteNumber(input.repeat.times, 'repeat.times');
-    if (!Number.isInteger(times) || times < 2) {
-      fail('repeat.invalid', 'repeat.times', 'a repeat count must be an integer of at least 2');
+    const brace = input.repeat.brace;
+    if (brace !== undefined && typeof brace !== 'boolean') {
+      fail('field.invalid', 'repeat.brace', 'brace must be a boolean');
     }
-    repeat = { times };
+    const label = input.repeat.label === undefined
+      ? undefined
+      : readRichText(input.repeat.label, 'repeat.label');
+    if (brace !== true && label === undefined) {
+      fail('repeat.invalid', 'repeat', 'repeat needs a brace, a label, or both');
+    }
+    repeat = {
+      ...(brace === undefined ? {} : { brace }),
+      ...(label === undefined ? {} : { label }),
+    };
   }
 
   return {

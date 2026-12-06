@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -55,12 +55,19 @@ function dimensions(path) {
   return { width, height };
 }
 
+function referenceHtml(slug) {
+  const dir = join(CORPUS, 'reproduction', slug);
+  const name = readdirSync(dir).filter((entry) => /^workbuddy__.*\.html$/.test(entry)).sort()[0];
+  if (name === undefined) throw new Error(`${slug}: no workbuddy reference HTML in ${dir}`);
+  return name;
+}
+
 const samples = selected.map((slug) => {
   const targets = COMPONENT_TARGETS[slug];
   if (!targets) throw new Error(`no component targets for ${slug}`);
   return {
     slug,
-    reference: join(CORPUS, 'reproduction', slug, 'workbuddy__hy4flash-free.html'),
+    reference: join(CORPUS, 'reproduction', slug, referenceHtml(slug)),
     current: join(currentDir, `${currentPrefix}${slug}.html`),
     original: join(CORPUS, 'images', `${slug}.webp`),
     output: join(output, slug),
