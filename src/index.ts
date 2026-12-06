@@ -93,6 +93,9 @@ export { checkDiagram, checkPlaced } from './check.ts';
 export { renderDiagram } from './render.ts';
 export type { RenderOptions } from './render.ts';
 
+export { MIN_TEXT_CONTRAST, verifyHtml } from './verify.ts';
+export type { VerifyResult } from './verify.ts';
+
 export { DEFAULT_TOKENS, metricsFromTokens, mixWithWhite } from './theme.ts';
 export type { DiagramTokens } from './theme.ts';
 

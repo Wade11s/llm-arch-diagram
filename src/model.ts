@@ -189,7 +189,13 @@ export type DiagnosticCode =
   | 'layout.overlap'
   | 'layout.outside-canvas'
   | 'text.overflow'
-  | 'text.measurement-stale';
+  | 'text.measurement-stale'
+  | 'paint.order'
+  | 'runs.layout'
+  | 'text.emphasis'
+  | 'badge.overlap'
+  | 'text.contrast'
+  | 'relation.band';
 
 /** A rejected document. The first diagnostic is exposed as { code} and { path}. */
 export const DIAGNOSTIC_CODES = [
@@ -218,6 +224,12 @@ export const DIAGNOSTIC_CODES = [
   'layout.outside-canvas',
   'text.overflow',
   'text.measurement-stale',
+  'paint.order',
+  'runs.layout',
+  'text.emphasis',
+  'badge.overlap',
+  'text.contrast',
+  'relation.band',
 ] as const satisfies readonly DiagnosticCode[];
 
 export class DiagramError extends Error {
