@@ -11,7 +11,7 @@ Install the package in the project that runs the diagram: `bun add llm-arch-diag
 
 ## 1. Choose a recipe
 
-Use llm-arch-diagram for semantic LLM models, not free-form drawing. Read [references/constructors.md](references/constructors.md) for the scene constructors and [references/rich-text.md](references/rich-text.md) for emphasis and line breaks. Write `main`, `details`, and `notes` in visual order. Give the document, every node, and every detail part a stable id.
+Use llm-arch-diagram for semantic LLM models, not free-form drawing. Read [references/constructors.md](references/constructors.md) for the scene constructors, [references/rich-text.md](references/rich-text.md) for emphasis and line breaks, and [references/style.md](references/style.md) for the measured visual language of the reference diagrams. Write `main`, `details`, and `notes` in visual order. Give the document, every node, and every detail part a stable id.
 
 - Use `stack` for a containing or repeated panel. Set `repeat.times` when one panel represents repeated blocks.
 - Use `residual` when an add and a bypass surround operations. Put operations in visual order and attach a side input through `operation.side`.

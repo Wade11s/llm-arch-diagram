@@ -2,12 +2,17 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DEFAULT_METRICS } from '../src/metrics.ts';
+import { DEFAULT_TOKENS } from '../src/theme.ts';
+
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const AUTHOR = join(ROOT, 'src', 'author.ts');
 const MODEL = join(ROOT, 'src', 'model.ts');
 const SKILL_DIR = join(ROOT, 'skills', 'draw-llm-architecture');
 const CONSTRUCTORS = join(SKILL_DIR, 'references', 'constructors.md');
 const RICH_TEXT = join(SKILL_DIR, 'references', 'rich-text.md');
+const STYLE = join(SKILL_DIR, 'references', 'style.md');
+const MEASUREMENTS = join(ROOT, 'scripts', 'style-measurements.json');
 const SKILL = join(SKILL_DIR, 'SKILL.md');
 
 const CONSTRUCTOR_ORDER = [
@@ -22,6 +27,26 @@ const CONSTRUCTOR_ORDER = [
 ] as const;
 
 const RICH_TEXT_ORDER = ['em', 'br'] as const;
+
+const STYLE_ORDER = [
+  'title',
+  'emphasis',
+  'nodes',
+  'notes',
+  'panels',
+  'badges',
+  'leaders',
+  'accent',
+  'rhythm',
+] as const;
+
+const SOURCE_TAGS = ['[measured html]', '[measured image]', '[package]'] as const;
+
+interface StyleSection {
+  readonly name: string;
+  readonly heading: string;
+  readonly doc: string;
+}
 
 const TYPES_PRINTED_AS_SHAPE = new Set([
   'OperationRole',
@@ -329,7 +354,153 @@ function renderRichText(docs: ReadonlyMap<string, FunctionDoc>): string {
   return `${out.join('\n').trimEnd()}\n`;
 }
 
-function build(): { constructors: string; richText: string } {
+function styleSections(source: string): StyleSection[] {
+  const start = source.indexOf('export const STYLE_GUIDANCE');
+  if (start < 0) throw new Error('src/author.ts has no exported STYLE_GUIDANCE const');
+  const open = source.indexOf('{', start);
+  const close = matchingBrace(source, open);
+  const body = source.slice(open + 1, close);
+  const sections: StyleSection[] = [];
+  let offset = 0;
+  for (const line of body.split('\n')) {
+    const match = /^(\w+): '([^']*)',$/.exec(line.trim());
+    if (match !== null) {
+      const name = match[1] ?? '';
+      const heading = match[2] ?? '';
+      if (/\d/.test(heading)) throw new Error(`STYLE_GUIDANCE.${name} heading contains a digit`);
+      const doc = docBefore(body, offset);
+      if (doc === '') throw new Error(`STYLE_GUIDANCE.${name} needs a JSDoc block`);
+      const summary = readDoc(doc).summary;
+      if (/\d/.test(summary.replace(/\{\{[^}]*\}\}/g, ''))) {
+        throw new Error(
+          `STYLE_GUIDANCE.${name} contains a literal digit; every number must come from a {{...}} placeholder`,
+        );
+      }
+      sections.push({ name, heading, doc: summary });
+    }
+    offset += line.length + 1;
+  }
+  return sections;
+}
+
+function flattenNumbers(value: unknown, prefix: string, out: Map<string, number>): void {
+  if (typeof value === 'number') {
+    out.set(prefix, value);
+    return;
+  }
+  if (value === null || typeof value !== 'object') return;
+  for (const [key, entry] of Object.entries(value)) {
+    flattenNumbers(entry, prefix === '' ? key : `${prefix}.${key}`, out);
+  }
+}
+
+function measureValue(measurements: unknown, path: string): number | undefined {
+  let current: unknown = measurements;
+  for (const part of path.split('.')) {
+    if (part === 'length' && Array.isArray(current)) {
+      current = current.length;
+      continue;
+    }
+    if (current === null || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return typeof current === 'number' ? current : undefined;
+}
+
+interface StyleSources {
+  readonly measurements: unknown;
+  readonly packageValues: ReadonlyMap<string, number>;
+  readonly allowed: ReadonlySet<number>;
+}
+
+function styleSources(): StyleSources {
+  if (!existsSync(MEASUREMENTS)) {
+    throw new Error(`${MEASUREMENTS} is missing; run bun run style:measure against the corpus`);
+  }
+  const measurements: unknown = JSON.parse(read(MEASUREMENTS));
+  const packageValues = new Map<string, number>();
+  flattenNumbers(DEFAULT_METRICS, 'metrics', packageValues);
+  flattenNumbers(DEFAULT_TOKENS, 'tokens', packageValues);
+  const allowed = new Set<number>(packageValues.values());
+  const measured = new Map<string, number>();
+  flattenNumbers(measurements, '', measured);
+  for (const value of measured.values()) allowed.add(value);
+  return { measurements, packageValues, allowed };
+}
+
+function resolveStyle(text: string, sources: StyleSources): string {
+  return text.replace(/\{\{([a-z]+)\.([\w.]+)\}\}/g, (token, scope: string, path: string) => {
+    if (scope === 'package') {
+      const value = sources.packageValues.get(path);
+      if (value === undefined) {
+        throw new Error(`STYLE_GUIDANCE uses ${token}, which names no value in DEFAULT_METRICS or DEFAULT_TOKENS`);
+      }
+      return String(value);
+    }
+    if (scope === 'html' || scope === 'image' || scope === 'corpus') {
+      const value = measureValue(sources.measurements, `${scope}.${path}`);
+      if (value === undefined) {
+        throw new Error(`STYLE_GUIDANCE uses ${token}, which names no value in scripts/style-measurements.json`);
+      }
+      return String(value);
+    }
+    throw new Error(`STYLE_GUIDANCE uses ${token} with an unknown source ${scope}`);
+  });
+}
+
+function styleProblems(text: string, allowed: ReadonlySet<number>): string[] {
+  const problems: string[] = [];
+  const numbers = [...text.matchAll(/\d+/g)];
+  for (const [index, match] of numbers.entries()) {
+    const value = Number(match[0]);
+    if (!allowed.has(value)) {
+      problems.push(`${match[0]} at line ${String(lineOf(text, match.index ?? 0))} is in no source`);
+    }
+    const start = (match.index ?? 0) + match[0].length;
+    const end = index + 1 < numbers.length ? numbers[index + 1]?.index ?? text.length : text.length;
+    const window = text.slice(start, end);
+    if (!SOURCE_TAGS.some((tag) => window.includes(tag))) {
+      problems.push(`${match[0]} at line ${String(lineOf(text, match.index ?? 0))} has no source tag after it`);
+    }
+  }
+  for (const tag of SOURCE_TAGS) {
+    if (!text.includes(tag)) problems.push(`style.md never mentions ${tag}`);
+  }
+  return problems;
+}
+
+function lineOf(text: string, offset: number): number {
+  return text.slice(0, offset).split('\n').length;
+}
+
+function renderStyle(sources: StyleSources): string {
+  const sections = styleSections(read(AUTHOR));
+  const found = sections.map((section) => section.name).sort();
+  const expected = [...STYLE_ORDER].sort();
+  if (JSON.stringify(found) !== JSON.stringify(expected)) {
+    throw new Error(
+      `style guidance drift: src/author.ts lists ${found.join(', ')}, the reference lists ${expected.join(', ')}`,
+    );
+  }
+  const byName = new Map(sections.map((section) => [section.name, section]));
+  const out: string[] = [];
+  out.push('# Style reference');
+  out.push('');
+  out.push(
+    'The visual language of the reference diagrams, as an author needs it. Every number carries its source: [measured html] from the reference pages, [measured image] from the corpus images, or [package] from the measured default tables. `bun run style:measure` rewrites the measurement table and `bun run style:check` refuses a number that is in none of those sources.',
+  );
+  for (const name of STYLE_ORDER) {
+    const section = byName.get(name);
+    if (section === undefined) throw new Error(`style guidance has no ${name}`);
+    out.push('');
+    out.push(`## ${section.heading}`);
+    out.push('');
+    out.push(resolveStyle(section.doc, sources));
+  }
+  return `${out.join('\n').trimEnd()}\n`;
+}
+
+function build(): { constructors: string; richText: string; style: string; sources: StyleSources } {
   const author = read(AUTHOR);
   const inputs = parseDeclarations(author);
   for (const [name, declaration] of inputs) {
@@ -349,9 +520,12 @@ function build(): { constructors: string; richText: string } {
     );
   }
 
+  const sources = styleSources();
   return {
     constructors: renderConstructors(docs, declarations),
     richText: renderRichText(docs),
+    style: renderStyle(sources),
+    sources,
   };
 }
 
@@ -365,14 +539,16 @@ function firstDifference(actual: string, expected: string): string {
   return 'bytes differ';
 }
 
-function check(): void {
-  const { constructors, richText } = build();
+function check(only: 'all' | 'style' = 'all'): void {
+  const { constructors, richText, style, sources } = build();
   const targets: [string, string][] = [
     [CONSTRUCTORS, constructors],
     [RICH_TEXT, richText],
+    [STYLE, style],
   ];
   const problems: string[] = [];
   for (const [path, expected] of targets) {
+    if (only === 'style' && path !== STYLE) continue;
     if (!existsSync(path)) {
       problems.push(`${path} is missing; run bun run skill:build`);
       continue;
@@ -383,16 +559,17 @@ function check(): void {
     }
   }
 
-  if (!existsSync(SKILL)) {
+  if (only === 'all' && !existsSync(SKILL)) {
     problems.push(`${SKILL} is missing`);
-  } else {
+  } else if (only === 'all') {
     const skill = read(SKILL);
     for (const needle of ['name: draw-llm-architecture', 'llm-arch-diagram/2']) {
       if (!skill.includes(needle)) problems.push(`${SKILL} does not mention ${JSON.stringify(needle)}`);
     }
   }
 
-  for (const path of [SKILL, CONSTRUCTORS, RICH_TEXT]) {
+  const links = only === 'style' ? [STYLE] : [SKILL, CONSTRUCTORS, RICH_TEXT, STYLE];
+  for (const path of links) {
     if (!existsSync(path)) continue;
     for (const match of read(path).matchAll(/\]\(([^)#]+)(#[^)]*)?\)/g)) {
       const target = match[1] ?? '';
@@ -404,21 +581,31 @@ function check(): void {
     }
   }
 
+  if (existsSync(STYLE)) {
+    for (const problem of styleProblems(read(STYLE), sources.allowed)) problems.push(`style.md: ${problem}`);
+  }
+
   if (problems.length > 0) {
     for (const problem of problems) console.error(`skill:check: ${problem}`);
     process.exit(1);
   }
-  console.log(`skill:check: ok (${CONSTRUCTOR_ORDER.length} constructors, 2 references)`);
+  console.log(
+    only === 'style'
+      ? `skill:check: ok (style.md, ${String(SOURCE_TAGS.length)} source tags)`
+      : `skill:check: ok (${CONSTRUCTOR_ORDER.length} constructors, 3 references)`,
+  );
 }
 
 function write(): void {
-  const { constructors, richText } = build();
+  const { constructors, richText, style } = build();
   mkdirSync(dirname(CONSTRUCTORS), { recursive: true });
   writeFileSync(CONSTRUCTORS, constructors);
   writeFileSync(RICH_TEXT, richText);
+  writeFileSync(STYLE, style);
   console.log(`wrote ${CONSTRUCTORS}`);
   console.log(`wrote ${RICH_TEXT}`);
+  console.log(`wrote ${STYLE}`);
 }
 
 if (process.argv.includes('--write')) write();
-else check();
+else check(process.argv.includes('--check-style') ? 'style' : 'all');

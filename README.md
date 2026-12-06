@@ -289,11 +289,19 @@ or, for a project that already depends on the package, by naming it in
 bunx skills sync -y
 ```
 
-The skill's `references/constructors.md` and `references/rich-text.md` are
-generated from the JSDoc on `src/author.ts` by `bun run skill:build`.
-`bun run skill:check` fails when the committed reference disagrees with the
-source, and it runs inside `bun run typecheck`. The package needs no
-`@astryxdesign` package.
+The skill's `references/constructors.md`, `references/rich-text.md`, and
+`references/style.md` are generated from the JSDoc on `src/author.ts` by
+`bun run skill:build`. `bun run skill:check` fails when the committed reference
+disagrees with the source, and it runs inside `bun run typecheck`. The package
+needs no `@astryxdesign` package.
+
+`references/style.md` carries the measured visual language of the reference
+diagrams, and every number in it resolves to `scripts/style-measurements.json`
+or to `DEFAULT_METRICS` and `DEFAULT_TOKENS`. `bun run style:measure` rewrites
+that table from the evidence corpus (`--corpus <dir>` or `LLM_ARCH_CORPUS`);
+`bun run style:check` fails when a number in the reference resolves to neither
+source. It reads the committed table, so it needs no corpus, and it also runs
+inside `bun run skill:check`.
 
 ## Verify
 
