@@ -98,17 +98,17 @@ Gap families with at least three requesting slugs.
 
 | Gap | Slugs | Proposal | Kind |
 | --- | ---: | --- | --- |
-| side.multiple | 31 | P4 side list | operation field |
+| side.multiple | 31 | P5 side list | operation field |
 | body.attention | 29 | P1 lanes body | detail body |
-| paint.fill | 16 | P8 tone table | style field |
+| paint.fill | 16 | P8 role fills | palette field |
 | body.linear-attention | 11 | P1 lanes body | detail body |
-| panel.dash | 9 | P5 group panel | stack field |
-| body.hyper | 9 | P1 lanes body | detail body |
+| panel.dash | 9 | P6 group panel | stack field |
+| body.hyper | 9 | P3 streams body | detail body |
 | body.mamba | 8 | P2 sequence body | detail body |
-| column.second | 8 | P6 second column | node kind |
-| moe.arity | 4 | P3 expert list | body field |
-| note.beside | 4 | P7 beside note | note position |
-| panel.title | 3 | P5 group panel | stack field |
+| column.second | 8 | P7 second column | node kind |
+| moe.arity | 4 | P4 expert list | body field |
+| note.beside | 4 | P9 beside note | note position |
+| panel.title | 3 | P6 group panel | stack field |
 
 `detail.band-left` and `side.sum` request one slug each and stay excluded by the three-slug budget.
 

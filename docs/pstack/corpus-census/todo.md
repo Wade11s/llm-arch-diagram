@@ -10,10 +10,10 @@
 - [x] 08 write the 132-row failure ledger and a candidate component budget with rejected alternatives (done 2026-12-06T12:09:29Z: Ledger: 57 expressible, 74 syntax gaps, 1 layout gap; 7 proposals each with >=3 requesting slugs and rejected alternatives.)
 - [x] 09 prototype each unresolved API fork and compare diagnostics, verifyHtml codes, and authoring cost (done 2026-12-06T12:09:29Z: Three prototype harnesses: residual plus (keep derived), detail body (open union recommended), note placement (keep hybrid), repeat decoration (separate brace and label).)
 - [x] 10 implement only the selected semantic and layout changes needed by the ledger (done 2026-12-06T12:09:29Z: Landed the repeat decoration split only; detail body, side list, dashed panels, second column and note-beside stay behind the operator vocabulary decision.)
-- [ ] 11 map all 132 slugs to semantic documents and require zero checkDiagram diagnostics and zero verifyHtml codes
-- [ ] 12 run component and visual parity on representatives and compare current SSIM against the reference noise floor
-- [ ] 13 run fresh-agent holdout authoring from read-only docs and original images, then compare feature sets
-- [ ] 14 measure authoring token and minute cost before and after for each representative layer
-- [ ] 15 run bun run check and bun run consumer:check on the final tree
-- [ ] 16 write the coverage report, prototype recommendations, noise floors, holdout results, and open decisions
-- [ ] 17 audit the decision trail and hand back verified results
+- [x] 11 map all 132 slugs to semantic documents and require zero checkDiagram diagnostics and zero verifyHtml codes (done 2026-12-06T12:49:54Z: 132 documents: 132 pass checkDiagram and verifyHtml, 31 match every compared feature, mismatches are named per row.)
+- [x] 12 run component and visual parity on representatives and compare current SSIM against the reference noise floor (done 2026-12-06T12:49:54Z: 19 representatives: 0 pass at epsilon 0; epsilon 0.052 needed for 19 of 19. Component parity matched 24/25 and 36/37 targets.)
+- [x] 13 run fresh-agent holdout authoring from read-only docs and original images, then compare feature sets (done 2026-12-06T12:49:54Z: Fresh holdout author read docs and images only: 5 of 5 valid, 1 of 5 feature-exact, gaps named by API symbol.)
+- [x] 14 measure authoring token and minute cost before and after for each representative layer (done 2026-12-06T12:49:54Z: Repeat split costs +120 to +144 bytes and +9 tokens per document; holdout mean 534 tokens and about 5 inferred minutes per document.)
+- [x] 15 run bun run check and bun run consumer:check on the final tree (done 2026-12-06T12:49:54Z: bun run check and bun run consumer:check exit 0 on the final tree; logs under docs/pstack/corpus-census.)
+- [x] 16 write the coverage report, prototype recommendations, noise floors, holdout results, and open decisions (done 2026-12-06T12:49:54Z: docs/corpus/README.md carries the report, budget table, prototype recommendations, noise floor, holdout result and open decisions.)
+- [x] 17 audit the decision trail and hand back verified results (done 2026-12-06T12:50:14Z: 13 decision rows audited; every evidence pointer resolves; transcript contains the recorded actions.)
